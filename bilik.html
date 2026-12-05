@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Pilih Bilik Foto Online | KilasBooth</title><meta name="description" content="Pilih bilik foto: sendiri, berdua, atau rame-rame. Gratis, tanpa aplikasi, tanpa akun.">
+<style>.opt{cursor:pointer;text-align:left;position:relative;transition:transform .12s}.opt:hover{transform:translateY(-3px)}.opt .go{font-weight:800;margin-top:10px;display:inline-block}.opt .pill{position:absolute;top:14px;right:14px;background:var(--acc3);color:#fff}
+.code{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}@media(max-width:700px){.code{grid-template-columns:1fr}}#kode{text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center}</style></head><body>
+<div id="flow"></div>
+<main class="wrap sec center" style="padding-top:40px">
+<h1 style="font-size:clamp(1.9rem,5vw,3rem)">Mau <span class="hand">jepret</span> sama siapa?</h1>
+<p class="lead">Selalu gratis. Tanpa cap air. Tanpa perlu akun.</p>
+<div class="grid g3" style="margin-top:26px">
+<button class="card opt" data-m="solo"><div class="ico">🙋</div><h3 style="margin-top:14px">Bilik Sendiri</h3><p class="mute" style="margin:0">Cukup kamu dan kamera. Gaya, jepret, simpan.</p><span class="go">Mulai sendiri ↗</span></button>
+<button class="card opt" data-m="duo"><span class="pill">🔥 Populer</span><div class="ico" style="background:#ff8fb8">👫</div><h3 style="margin-top:14px">Bilik Berdua</h3><p class="mute" style="margin:0">Untuk dua orang: pasangan, sahabat, atau keluarga yang jauh.</p><span class="go">Mulai berdua ↗</span></button>
+<button class="card opt" data-m="squad"><div class="ico" style="background:#8ed1fc">👨‍👩‍👧‍👦</div><h3 style="margin-top:14px">Bilik Rame-rame</h3><p class="mute" style="margin:0">Untuk 3 atau 4 orang. Teman satu geng atau keluarga.</p><span class="go">Mulai rame-rame ↗</span></button>
+</div>
+<div class="card code" style="margin-top:18px;text-align:left"><div class="row"><div class="ico" style="background:var(--acc);color:#fff">🔑</div><div><h3 style="margin:0">Punya kode?</h3><span class="mute">Masukkan kode bilik untuk bergabung.</span></div></div>
+<div class="row" style="flex-wrap:nowrap"><input id="kode" class="inp" maxlength="8" placeholder="mis. K8X4P2" aria-label="Kode bilik"><button class="btn sm flat" id="tempel">📋 Tempel</button></div><button class="btn pri" id="gabung">→ Gabung</button></div>
+</main>
+<section class="wrap prose" style="padding-bottom:30px">
+<h2>Bilik foto sungguhan di peramban kamu</h2><p>Buka, bergaya, lalu bawa pulang strip fotomu. Tidak ada aplikasi yang perlu dipasang, tidak perlu mendaftar, dan hasilnya tanpa cap air. Jepret sendiri, atau buka Bilik Berdua untuk berfoto langsung dengan orang yang jauh di sana.</p>
+<h2>Cara kerja Bilik Berdua</h2><ul><li><b>Buka bilik.</b> Pilih Bilik Berdua. KilasBooth membuat tautan pribadi dan kode pendek.</li><li><b>Kirim undangan.</b> Bagikan tautan atau kodenya. Temanmu cukup membukanya di ponsel atau laptop.</li><li><b>Jepret bareng.</b> Kalian saling terlihat di layar. Hitung mundur berjalan bersamaan di kedua sisi.</li><li><b>Unduh hasilnya.</b> Begitu strip jadi, kalian berdua bisa mengunduhnya dalam resolusi tinggi.</li></ul>
+<p>Kode Bilik Berdua terdiri dari 6 karakter, Bilik Rame-rame 8 karakter. Video terhubung langsung antarperangkat, jadi sesi tetap cepat dan pribadi.</p>
+<h2>Yang perlu disiapkan</h2><ul><li>Ponsel, tablet, atau komputer berkamera.</li><li>Peramban modern: Chrome, Safari, Firefox, atau Edge.</li><li>Izin kamera saat diminta. Kalau kamera tidak menyala, baca <a href="cerita.html?a=kamera-bermasalah">panduan kamera bermasalah</a>.</li><li>Jika membuka tautan dari Instagram atau Facebook, pilih "Buka di peramban" agar lancar.</li></ul>
+</section><div id="ftr"></div>
+<script type="module">
+import {$,$$,flowHeader,toast,modal,uid,qs,shell} from './js/common.js';
+$('#flow').outerHTML=flowHeader(1);shell();
+const join=(k)=>{k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6&&k.length!==8)return toast('Kode harus 6 atau 8 karakter');location.href='kamera.html?kode='+k};
+if(qs('gabung'))join(qs('gabung'));
+const go=(s)=>{sessionStorage.setItem('kb_sess',JSON.stringify(s));location.href='gaya.html'};
+$$('.opt').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+ if(m==='solo')return go({mode:'solo'});
+ if(m==='duo')return go({mode:'duo',cap:2,host:true,code:uid(6)});
+ const d=modal('<h3>Berapa orang?</h3><p class="mute">Pilih ukuran bilik rame-rame.</p><div class="row jc"><button class="btn yel" data-n="3">3 orang</button><button class="btn yel" data-n="4">4 orang</button></div>');
+ $$('[data-n]',d.box).forEach(x=>x.onclick=()=>go({mode:'squad',cap:+x.dataset.n,host:true,code:uid(8)}));});
+$('#gabung').onclick=()=>join($('#kode').value);$('#kode').onkeydown=e=>e.key==='Enter'&&join($('#kode').value);
+$('#tempel').onclick=async()=>{try{$('#kode').value=(await navigator.clipboard.readText()).trim().slice(-8)}catch{toast('Tidak bisa membaca papan klip')}};
+</script></body></html>

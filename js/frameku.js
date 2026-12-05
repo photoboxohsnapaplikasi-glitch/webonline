@@ -1,0 +1,94 @@
+// Frame Sendiri: akses (developer gratis, lainnya pakai kode buka), deteksi slot, dan render.
+import { $, esc, toast, modal, loadImg, canvasBlob, uid, CFG } from './common.js';
+import { supa } from './rt.js';
+import { upload } from './awan.js';
+import { drawPhoto } from './frames.js';
+
+const rpc = async (fn, args = {}) => { const sb = await supa(); const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
+export const perangkat = () => { let d = localStorage.getItem('kb_dev'); if (!d) { d = uid(20); localStorage.setItem('kb_dev', d); } return d; };
+export const sandiAdmin = () => localStorage.getItem('kb_admin') || '';
+export const admin = {
+  masuk: async (s) => { const ok = (await rpc('kb_admin_kode_daftar', { p_sandi: s })) !== null; if (ok) localStorage.setItem('kb_admin', s); return ok; },
+  keluar: () => localStorage.removeItem('kb_admin'),
+  awal: (s) => rpc('kb_admin_awal', { p_sandi: s }),
+  gantiSandi: async (baru) => { const ok = await rpc('kb_admin_sandi', { p_sandi: sandiAdmin(), p_baru: baru }); if (ok) localStorage.setItem('kb_admin', baru); return ok; },
+  setelan: (data) => rpc('kb_admin_setelan', { p_sandi: sandiAdmin(), p_data: data }),
+  kodeBuat: (catatan) => rpc('kb_admin_kode_buat', { p_sandi: sandiAdmin(), p_catatan: catatan || '' }),
+  kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
+  kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),
+};
+export const setelanPublik = () => rpc('kb_setelan_publik');
+// 'admin' | 'kode' | null
+export async function akses() {
+  if (sandiAdmin() && (await admin.kodeDaftar()) !== null) return 'admin';
+  const k = localStorage.getItem('kb_kode');
+  if (k && await rpc('kb_kode_cek', { p_kode: k, p_perangkat: perangkat() })) return 'kode';
+  return null;
+}
+export async function pakaiKode(k) {
+  k = (k || '').trim().toUpperCase(); if (!k) return false;
+  const ok = await rpc('kb_kode_cek', { p_kode: k, p_perangkat: perangkat() });
+  if (ok) localStorage.setItem('kb_kode', k); return ok;
+}
+// Layar bayar: QRIS + WhatsApp admin + isian kode buka. Resolve true jika kode diterima.
+export async function layarBayar() {
+  const s = await setelanPublik() || {};
+  const wa = String(s.wa || '').replace(/\D/g, '');
+  const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses Frame Sendiri (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);
+  return new Promise((res) => {
+    const d = modal(`<h3>Buka Frame Sendiri</h3><p class="mute">Fitur berbayar${s.harga ? ` · <b>${esc(s.harga)}</b>` : ''}. ${esc(s.catatan || '')}</p>
+${s.qris ? `<img src="${esc(s.qris)}" alt="QRIS" style="width:min(240px,70%);display:block;margin:10px auto;border:2px solid var(--ink);border-radius:12px"><p class="small mute center">1. Pindai QRIS di atas dan bayar. 2. Kirim bukti ke WhatsApp admin. 3. Masukkan kode buka dari admin.</p>` : '<p class="small mute">Hubungi admin lewat WhatsApp untuk pembayaran, lalu masukkan kode buka yang kamu terima.</p>'}
+${wa ? `<a class="btn pri" style="width:100%;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${teks}">💬 WhatsApp admin</a>` : ''}
+<label class="f" style="margin-top:14px">Sudah punya kode buka?</label><div class="row"><input class="inp" id="kk" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="kok">Buka</button></div>
+<div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti saja</button></div>`);
+    let ok = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
+    $('#kok', d.box).onclick = async () => {
+      try { if (await pakaiKode($('#kk', d.box).value)) { ok = true; toast('Frame Sendiri terbuka 🎉'); d.close(); } else toast('Kode salah, dicabut, atau sudah dipakai di perangkat lain'); } catch { toast('Gagal memeriksa kode. Coba lagi.'); }
+    };
+  });
+}
+
+/* ---------- daftar frame (disimpan di perangkat) ---------- */
+export const daftar = () => JSON.parse(localStorage.getItem('kb_frames') || '[]');
+const simpan = (l) => localStorage.setItem('kb_frames', JSON.stringify(l));
+export const hapus = (id) => simpan(daftar().filter((f) => f.id !== id));
+// Slot foto = area transparan pada gambar (PNG). Urut atas ke bawah, kiri ke kanan.
+export function cariSlot(img) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, 320 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+  const a = g.getImageData(0, 0, w, h).data, seen = new Uint8Array(w * h), out = [];
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] || a[i * 4 + 3] > 100) continue;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0; const st = [i]; seen[i] = 1;
+    while (st.length) {
+      const p = st.pop(), x = p % w, y = (p - x) / w; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) if (q >= 0 && !seen[q] && a[q * 4 + 3] <= 100) { seen[q] = 1; st.push(q); }
+    }
+    if (n > w * h * .02) out.push({ x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k });
+  }
+  const row = H * .06; return out.sort((p, q) => (Math.abs(p.y - q.y) < row ? p.x - q.x : p.y - q.y)).slice(0, 6).map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), w: Math.round(s.w), h: Math.round(s.h) }));
+}
+// Tanpa area transparan: foto ditempel di atas gambar dalam n kotak bertumpuk.
+export function slotBawaan(W, H, n) {
+  const mx = W * .08, top = H * .06, bot = H * .14, gap = H * .025, h = (H - top - bot - gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i) => ({ x: Math.round(mx), y: Math.round(top + i * (h + gap)), w: Math.round(W - mx * 2), h: Math.round(h) }));
+}
+export async function tambah(file, nama, n = 3) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Format harus PNG, JPG, atau WebP');
+  const u = URL.createObjectURL(file); let img; try { img = await loadImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  let slots = cariSlot(c); const atas = !slots.length; if (atas) slots = slotBawaan(c.width, c.height, n);
+  const url = await upload(await canvasBlob(c, 'image/png'), 'frame');
+  const f = { id: uid(8), nama: (nama || 'Frame-ku').slice(0, 30), url, w: c.width, h: c.height, slots, atas };
+  simpan([f, ...daftar()]); return f;
+}
+const cache = new Map();
+export const muat = (f) => { if (!cache.has(f.url)) cache.set(f.url, loadImg(f.url)); return cache.get(f.url); };
+// img: hasil muat(f). Slot kosong diberi warna netral.
+export function renderKustom(f, img, shots = [], { filter = 'none' } = {}) {
+  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const g = c.getContext('2d');
+  const foto = () => f.slots.forEach((s, i) => { if (shots[i]) drawPhoto(g, shots[i], s.x, s.y, s.w, s.h, filter, f.atas ? Math.min(s.w, s.h) * .04 : 0); else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.fillRect(s.x, s.y, s.w, s.h); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, s.x + s.w / 2, s.y + s.h / 2); } });
+  if (f.atas) { g.drawImage(img, 0, 0, f.w, f.h); foto(); } else { foto(); g.drawImage(img, 0, 0, f.w, f.h); }
+  return c;
+}

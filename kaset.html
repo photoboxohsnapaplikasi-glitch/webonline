@@ -1,0 +1,37 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Kaset Suara | KilasBooth</title><meta name="description" content="Rekam pesan suara, hias kasetnya, dan kirim sebagai tautan."><style>.cas{width:100%;display:block}.clab{font:700 15px 'Kalam',cursive;color:#161b33;text-align:center;white-space:nowrap;overflow:hidden;line-height:26px}.spin .reel{animation:rl 2s linear infinite}@keyframes rl{to{transform:rotate(360deg)}}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);cursor:pointer}.rec{display:flex;gap:12px;align-items:center;flex-wrap:wrap}</style></head><body>
+<div id="hdr"></div>
+<main class="wrap sec" style="max-width:860px">
+<div id="make"><h1 class="center">Kaset <span class="hand">Suara</span></h1><p class="lead center">Rekam sampai 60 detik. Penerima memutarnya dari tautan, tanpa akun.</p>
+<div class="grid g2" style="align-items:start"><div class="card center"><div id="cv"><svg viewBox="0 0 320 200" class="cas"><rect x="4" y="4" width="312" height="192" rx="16" fill="var(--cc,#ffc531)" stroke="#161b33" stroke-width="4"/><rect x="26" y="22" width="268" height="112" rx="8" fill="#fffdf8" stroke="#161b33" stroke-width="3"/><line x1="40" y1="52" x2="280" y2="52" stroke="#161b33" stroke-width="1.5" opacity=".35"/>
+<foreignObject x="36" y="26" width="248" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="clab"></div></foreignObject>
+<rect x="70" y="64" width="180" height="56" rx="28" fill="#161b33"/><g class="reel" style="transform-origin:110px 92px"><circle cx="110" cy="92" r="20" fill="#fffdf8"/><path d="M110 74v10M110 100v10M92 92h10M118 92h10" stroke="#161b33" stroke-width="4"/></g><g class="reel" style="transform-origin:210px 92px"><circle cx="210" cy="92" r="20" fill="#fffdf8"/><path d="M210 74v10M210 100v10M192 92h10M218 92h10" stroke="#161b33" stroke-width="4"/></g>
+<path d="M60 196l14-44h172l14 44" fill="rgba(22,27,51,.18)" stroke="#161b33" stroke-width="3"/><circle cx="100" cy="176" r="5" fill="#161b33"/><circle cx="220" cy="176" r="5" fill="#161b33"/></svg></div><div class="row jc" id="cols" style="margin-top:12px"></div></div>
+<div class="card col"><label class="f">Judul kaset<input class="inp" id="ti" maxlength="40" placeholder="mis. Buat kamu yang lagi capek"></label><label class="f">Dari<input class="inp" id="fr" maxlength="24" placeholder="Nama panggilan"></label><label class="f">Untuk<input class="inp" id="to" maxlength="24" placeholder="Nama penerima"></label>
+<div class="rec"><button class="btn red" id="rec">● Rekam</button><b id="tm">0:00</b><span class="mute small">maks. 1:00</span></div><audio id="pv" controls class="hide" style="width:100%"></audio>
+<label class="btn sm flat">atau unggah berkas audio<input type="file" id="af" accept="audio/*" hidden></label>
+<button class="btn pri" id="go" disabled>Buat tautan kaset</button></div></div></div>
+<div id="view" class="hide center"><p class="mute" id="vfrom"></p><h1 id="vti" style="margin-top:0"></h1><div style="max-width:420px;margin:0 auto" id="vc"><svg viewBox="0 0 320 200" class="cas"><rect x="4" y="4" width="312" height="192" rx="16" fill="var(--cc,#ffc531)" stroke="#161b33" stroke-width="4"/><rect x="26" y="22" width="268" height="112" rx="8" fill="#fffdf8" stroke="#161b33" stroke-width="3"/><line x1="40" y1="52" x2="280" y2="52" stroke="#161b33" stroke-width="1.5" opacity=".35"/>
+<foreignObject x="36" y="26" width="248" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="clab"></div></foreignObject>
+<rect x="70" y="64" width="180" height="56" rx="28" fill="#161b33"/><g class="reel" style="transform-origin:110px 92px"><circle cx="110" cy="92" r="20" fill="#fffdf8"/><path d="M110 74v10M110 100v10M92 92h10M118 92h10" stroke="#161b33" stroke-width="4"/></g><g class="reel" style="transform-origin:210px 92px"><circle cx="210" cy="92" r="20" fill="#fffdf8"/><path d="M210 74v10M210 100v10M192 92h10M218 92h10" stroke="#161b33" stroke-width="4"/></g>
+<path d="M60 196l14-44h172l14 44" fill="rgba(22,27,51,.18)" stroke="#161b33" stroke-width="3"/><circle cx="100" cy="176" r="5" fill="#161b33"/><circle cx="220" cy="176" r="5" fill="#161b33"/></svg></div>
+<div class="row jc" style="margin-top:18px"><button class="btn pri" id="pl">▶ Putar</button><b id="vt">0:00</b></div><audio id="au" preload="auto"></audio>
+<p style="margin-top:26px"><a class="btn sm" href="kaset.html">Balas dengan kasetmu</a></p></div></main>
+<div id="ftr"></div>
+<script type="module">import './js/common.js';
+import {$,$$,qs,toast,shareSheet,pageUrl,esc} from './js/common.js';import {recorder,mmss} from './js/rekam.js';
+const C=['#ffc531','#ff6b4a','#0e9f9a','#7c6cf2','#ff8fb8','#8ed1fc','#b7e4a0','#fffdf8'];
+const id=qs('k');
+if(id){$('#make').classList.add('hide');$('#view').classList.remove('hide');
+ const {getItem}=await import('./js/awan.js');let it;try{it=await getItem(id)}catch{}
+ if(!it){$('#vti').textContent='Kaset tidak ditemukan';$('#pl').classList.add('hide')}else{const d=it.data;$('#vti').textContent=d.judul||'Kaset untukmu';$('#vfrom').textContent=(d.dari?'Dari '+d.dari:'Seseorang')+(d.untuk?' untuk '+d.untuk:'')+' mengirim kaset';$('#vc').style.setProperty('--cc',d.warna);$('#vc .clab').textContent=d.judul||'';
+  const au=$('#au');au.src=d.url;const sync=()=>{$('#vc').classList.toggle('spin',!au.paused);$('#pl').textContent=au.paused?'▶ Putar':'❚❚ Jeda'};$('#pl').onclick=()=>au.paused?au.play():au.pause();au.onplay=au.onpause=au.onended=sync;au.ontimeupdate=()=>$('#vt').textContent=mmss(au.currentTime)}
+}else{
+ let col=C[0],blob=null;const cv=$('#cv');C.forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.onclick=()=>{col=c;cv.style.setProperty('--cc',c)};$('#cols').append(b)});
+ $('#fr').value=localStorage.kb_nama||'';$('#ti').oninput=()=>$('#cv .clab').textContent=$('#ti').value;
+ const set=b=>{blob=b;$('#pv').src=URL.createObjectURL(b);$('#pv').classList.remove('hide');$('#go').disabled=false};
+ const r=recorder(60,s=>$('#tm').textContent=mmss(s));
+ $('#rec').onclick=async()=>{if(r.active){$('#rec').textContent='● Rekam ulang';cv.classList.remove('spin');set(await r.stop());return}try{await r.start();$('#rec').textContent='■ Selesai';cv.classList.add('spin');r.result.then(b=>{$('#rec').textContent='● Rekam ulang';cv.classList.remove('spin');set(b)})}catch{toast('Mikrofon tidak bisa diakses. Periksa izinnya.')}};
+ $('#af').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8e6)return toast('Berkas terlalu besar (maks. 8 MB)');set(f)};
+ $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;b.textContent='Mengunggah…';try{const {upload,putItem}=await import('./js/awan.js');const url=await upload(blob,'kaset');const k=await putItem('kaset',{url,judul:$('#ti').value,dari:$('#fr').value,untuk:$('#to').value,warna:col});shareSheet(pageUrl('kaset.html?k='+k),'Ada kaset suara untukmu di KilasBooth 📼')}catch(e){console.error(e);toast('Gagal membuat tautan. Coba lagi.')}b.disabled=false;b.textContent='Buat tautan kaset'};
+}</script></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Surat | KilasBooth</title><meta name="description" content="Tulis surat beramplop dan kirim sebagai tautan."><style>.paper{background:#fffdf8;border:2px solid var(--ink);border-radius:10px;box-shadow:var(--sh);padding:26px 28px;font:1.15rem/32px 'Kalam',cursive;min-height:420px;color:#161b33}
+.paper[data-p=garis]{background-image:repeating-linear-gradient(transparent 0 31px,#b9c3e6 31px 32px);background-position:0 26px}.paper[data-p=kotak]{background-image:linear-gradient(#d8dcec 1px,transparent 1px),linear-gradient(90deg,#d8dcec 1px,transparent 1px);background-size:32px 32px}.paper[data-p=krem]{background:#f3e3bf}.paper[data-p=pink]{background:#ffe1ec}.paper[data-p=malam]{background:#1d2347;color:#fff}
+.ln{display:block;width:100%;border:0;background:transparent;font:inherit;color:inherit;outline:0;resize:none;line-height:32px;padding:0}.ln.r{text-align:right}.ln::placeholder{color:currentColor;opacity:.4}
+.env{--ec:#ffc531;position:relative;width:min(420px,90%);aspect-ratio:3/2;margin:20px auto;background:var(--ec);border:3px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);cursor:pointer;perspective:800px}
+.flap{position:absolute;inset:0 0 45% 0;background:var(--ec);filter:brightness(.9);clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:0;transform-origin:top;transition:transform .7s}.env.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:#fffdf8;border:3px solid var(--ink);display:grid;place-items:center;font-size:1.8rem;transition:opacity .3s}.env.open .seal{opacity:0}
+.addr{position:absolute;left:0;right:0;bottom:12%;font:700 1.2rem 'Kalam',cursive}.rise{animation:rs .6s}@keyframes rs{from{opacity:0;transform:translateY(30px)}}</style></head><body>
+<div id="hdr"></div>
+<main class="wrap sec" style="max-width:900px">
+<div id="make"><h1 class="center">Tulis <span class="hand">surat</span></h1><p class="lead center">Pilih kertas dan amplop. Penerima membuka amplopnya sendiri.</p>
+<div class="grid g2" style="align-items:start"><div class="paper" id="pp"><input id="to" class="ln" maxlength="30" placeholder="Untuk: …"><textarea id="bd" class="ln" rows="11" maxlength="1500" placeholder="Tulis suratmu di sini…"></textarea><input id="fr" class="ln r" maxlength="30" placeholder="Dari: …"></div>
+<div class="card col"><div><b>Kertas</b><div class="row" id="papers" style="margin-top:6px"></div></div><div><b>Tulisan</b><div class="row" id="fonts" style="margin-top:6px"></div></div><div><b>Amplop</b><div class="row" id="envs" style="margin-top:6px"></div></div><div><b>Segel</b><div class="row" id="seals" style="margin-top:6px"></div></div>
+<span class="mute small"><span id="cnt">0</span>/1500 karakter</span><button class="btn pri" id="go">Segel & buat tautan</button></div></div></div>
+<div id="view" class="hide center"><p class="mute" id="vh">Ada surat untukmu</p><div class="env" id="env" role="button" tabindex="0"><div class="flap"></div><div class="seal" id="vs">💌</div><div class="addr" id="va"></div></div><p class="mute small" id="hint">Ketuk amplop untuk membuka</p>
+<div class="paper hide" id="vp" style="max-width:560px;margin:0 auto;text-align:left"><p id="vto" style="font-weight:700"></p><p id="vb" style="white-space:pre-wrap"></p><p id="vf" style="text-align:right;font-weight:700"></p></div>
+<p style="margin-top:26px"><a class="btn sm" href="surat.html">Tulis surat balasan</a></p></div></main>
+<div id="ftr"></div>
+<script type="module">import './js/common.js';
+import {$,$$,qs,toast,shareSheet,pageUrl} from './js/common.js';
+const P={garis:'Bergaris',polos:'Polos',kotak:'Kotak',krem:'Krem',pink:'Merah muda',malam:'Malam'},F={Kalam:'Kalam','Indie Flower':'Indie Flower','Shadows Into Light':'Shadows','Plus Jakarta Sans':'Ketik'},E=['#ffc531','#ff6b4a','#0e9f9a','#7c6cf2','#ff8fb8','#e9d5b5'],SL=['💌','❤️','⭐','🌻','🐱','🔒'];
+const apply=(el,d)=>{el.dataset.p=d.kertas;el.style.fontFamily="'"+d.huruf+"',cursive"};
+const id=qs('s');
+if(id){$('#make').classList.add('hide');$('#view').classList.remove('hide');const {getItem}=await import('./js/awan.js');let it;try{it=await getItem(id)}catch{}
+ if(!it){$('#vh').textContent='Surat tidak ditemukan';$('#env').classList.add('hide');$('#hint').classList.add('hide')}else{const d=it.data;$('#env').style.setProperty('--ec',d.amplop);$('#vs').textContent=d.segel;$('#va').textContent=d.untuk?'Untuk: '+d.untuk:'';apply($('#vp'),d);$('#vto').textContent=d.untuk?'Untuk '+d.untuk+',':'';$('#vb').textContent=d.isi;$('#vf').textContent=d.dari?'— '+d.dari:'';
+  const open=()=>{$('#env').classList.add('open');$('#hint').classList.add('hide');setTimeout(()=>{$('#env').classList.add('hide');$('#vp').classList.remove('hide');$('#vp').classList.add('rise')},900)};$('#env').onclick=open;$('#env').onkeydown=e=>e.key==='Enter'&&open()}
+}else{const d={kertas:'garis',huruf:'Kalam',amplop:E[0],segel:SL[0]};const pp=$('#pp');
+ const chips=(box,list,key,lab)=>list.forEach(v=>{const b=document.createElement('button');b.className='chip'+(d[key]===v?' on':'');b.textContent=lab?lab(v):v;if(key==='amplop'){b.style.background=v;b.textContent=' ';b.style.width='34px'}b.onclick=()=>{d[key]=v;$$('button',box).forEach(x=>x.classList.toggle('on',x===b));apply(pp,d)};box.append(b)});
+ chips($('#papers'),Object.keys(P),'kertas',v=>P[v]);chips($('#fonts'),Object.keys(F),'huruf',v=>F[v]);chips($('#envs'),E,'amplop');chips($('#seals'),SL,'segel');apply(pp,d);
+ if(localStorage.kb_nama)$('#fr').value='Dari: '+localStorage.kb_nama;$('#bd').oninput=()=>$('#cnt').textContent=$('#bd').value.length;
+ const strip=(s,p)=>s.replace(new RegExp('^'+p+':\\s*','i'),'').trim();
+ $('#go').onclick=async()=>{const isi=$('#bd').value.trim();if(!isi)return toast('Suratnya masih kosong');const b=$('#go');b.disabled=true;try{const {putItem}=await import('./js/awan.js');const k=await putItem('surat',{...d,isi,untuk:strip($('#to').value,'Untuk'),dari:strip($('#fr').value,'Dari')});shareSheet(pageUrl('surat.html?s='+k),'Ada surat untukmu di KilasBooth 💌')}catch(e){console.error(e);toast('Gagal membuat tautan. Coba lagi.')}b.disabled=false};
+}</script></body></html>

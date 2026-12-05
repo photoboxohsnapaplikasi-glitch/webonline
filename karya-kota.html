@@ -1,0 +1,89 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Jelajah Kota | KilasBooth</title><meta name="description" content="Keliling kota 3D mungil bareng teman dan ambil foto.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>html,body{height:100%;margin:0;overflow:hidden;background:#bfe6f5}#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tl{top:12px;left:12px}.tr{top:12px;right:12px;justify-content:flex-end}.bc{bottom:14px;left:50%;transform:translateX(-50%);justify-content:center;max-width:96vw}
+.tag{background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:.3em .9em;font-weight:700;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}#joy{position:fixed;left:18px;bottom:76px;width:110px;height:110px;border-radius:50%;background:rgba(255,253,248,.6);border:2px solid var(--ink);z-index:5;touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:var(--acc2);border:2px solid var(--ink)}
+#spot{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:5;background:var(--acc2)}.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--ink);cursor:pointer}.sw.on{outline:3px solid var(--acc);outline-offset:2px}</style></head><body>
+<canvas id="c"></canvas>
+<div class="hud tl"><a class="sq" href="karya.html" aria-label="Kembali">←</a><span class="tag">🏙️ Jelajah Kota</span><span class="tag" id="cnt">1 orang</span></div>
+<div class="hud tr"><button class="btn sm yel" id="inv">Undang · <b id="code"></b></button><button class="btn sm" id="join">Gabung kode</button></div>
+<div class="hud bc"><button class="btn sm" id="wave">👋 Lambai</button><button class="btn sm" id="jump">⤴ Lompat</button><button class="btn pri" id="snap">📸 Foto</button><button class="btn sm" id="sky">🌤 Suasana</button></div>
+<div id="joy"><i></i></div><div id="spot" class="tag hide"></div>
+<div id="intro" class="ov"><div class="box center"><h2 style="margin-top:0">Jelajah <span class="hand">Kota</span></h2><p class="mute">Jalan-jalan di kota mungil. Ajak teman dengan kode, lalu foto bareng di titik foto.</p><input class="inp" id="nm" maxlength="16" placeholder="Nama panggilan"><div class="row jc" id="cols" style="margin:12px 0"></div><p class="mute small">Gerak: WASD / panah, atau tuas di kiri bawah. Seret layar untuk memutar kamera.</p><button class="btn pri" id="start">Masuk kota</button></div></div>
+<script type="module">
+import * as T from 'three';
+import {$,$$,qs,uid,toast,modal,shareSheet,pageUrl,download,gallery,canvasBlob} from './js/common.js';
+const COLS=['#ff6b4a','#ffc531','#0e9f9a','#7c6cf2','#ff8fb8','#8ed1fc','#161b33'];
+document.fonts.load('700 30px Kalam');
+let me={name:localStorage.kb_nama||'',col:localStorage.kb_kcol||COLS[0]};
+const code=(qs('k')||uid(6)).toUpperCase();$('#code').textContent=code;
+COLS.forEach(c=>{const b=document.createElement('button');b.className='sw'+(c===me.col?' on':'');b.style.background=c;b.onclick=()=>{me.col=c;$$('#cols .sw').forEach(x=>x.classList.toggle('on',x===b))};$('#cols').append(b)});$('#nm').value=me.name;
+
+const cv=$('#c'),R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,400);
+const hemi=new T.HemisphereLight(0xffffff,0x8899aa,1.1),sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(40,60,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,far:200});S.add(hemi,sun);
+const SK=[['Siang',0xbfe6f5,1.1,1.6,0xffffff],['Senja',0xffb38a,.8,1.3,0xffa060],['Malam',0x1a2040,.45,.5,0x8fa8ff]];let sk=0;
+const setSky=()=>{const s=SK[sk];S.background=new T.Color(s[1]);S.fog=new T.Fog(s[1],60,170);hemi.intensity=s[2];sun.intensity=s[3];sun.color.set(s[4]);lamps.forEach(l=>l.material.emissiveIntensity=sk===2?2.2:sk===1?1:0);wins.emissiveIntensity=sk===2?1:sk===1?.35:0};
+const M=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.85,...o});const box=(w,h,d,m)=>{const x=new T.Mesh(new T.BoxGeometry(w,h,d),m);x.castShadow=x.receiveShadow=true;return x};
+// --- kota prosedural ---
+let seed=20261;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const HALF=66,BL=22,RD=8;const solids=[],lamps=[],spots=[];const wins=M(0xffe9a8,{emissive:0xffd36b,emissiveIntensity:0});
+const ground=new T.Mesh(new T.PlaneGeometry(400,400),M(0x9fd28a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+const road=M(0x4a4f63),walk=M(0xd9d4c6),line=M(0xfff2b0);
+for(let i=-2;i<=2;i++){const p=i*(BL+RD);const a=box(HALF*2+RD,.1,RD,road);a.position.set(0,.05,p);const b=box(RD,.1,HALF*2+RD,road);b.position.set(p,.06,0);S.add(a,b);for(let k=-HALF;k<HALF;k+=6){const l1=box(2.4,.02,.25,line);l1.position.set(k,.13,p);const l2=box(.25,.02,2.4,line);l2.position.set(p,.13,k);l1.castShadow=l2.castShadow=false;S.add(l1,l2)}}
+const PAL=[0xff8f6b,0xffd166,0x7fd1c7,0xa99cf5,0xffa8c5,0x9ad0f5,0xf2e8d5,0xe07a5f];
+const tree=(x,z)=>{const g=new T.Group();const t=box(.6,2,.6,M(0x7a5230));t.position.y=1;const l=new T.Mesh(new T.IcosahedronGeometry(1.7,0),M([0x4caf6a,0x66bb6a,0x2e9d5b][Math.floor(rnd()*3)],{flatShading:true}));l.position.y=3.2;l.castShadow=true;g.add(t,l);g.position.set(x,0,z);S.add(g);solids.push([x,z,.8,.8])};
+const lamp=(x,z)=>{const p=box(.2,4,.2,M(0x30354d));p.position.set(x,2,z);const b=new T.Mesh(new T.SphereGeometry(.38,10,8),new T.MeshStandardMaterial({color:0xfff1c0,emissive:0xffd978,emissiveIntensity:0}));b.position.set(x,4.2,z);S.add(p,b);lamps.push(b)};
+const sign=(txt,x,z,col='#ffc531')=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,512,128);g.strokeStyle='#161b33';g.lineWidth=10;g.strokeRect(5,5,502,118);g.fillStyle='#161b33';g.font='800 62px "Plus Jakarta Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,256,68);const m=new T.Mesh(new T.PlaneGeometry(6,1.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));m.position.set(x,3.4,z);return m};
+const BX=[-2,-1,0,1].map(i=>i*(BL+RD)+(BL+RD)/2);
+BX.forEach((bx,ix)=>BX.forEach((bz,iz)=>{const pad=box(BL,.3,BL,walk);pad.position.set(bx,.15,bz);S.add(pad);
+ const park=(ix===1&&iz===1)||(ix===2&&iz===2),plaza=(ix===2&&iz===1);
+ if(park){const gr=box(BL-3,.2,BL-3,M(0x86c97a));gr.position.set(bx,.32,bz);S.add(gr);for(let k=0;k<7;k++)tree(bx+(rnd()-.5)*(BL-6),bz+(rnd()-.5)*(BL-6));const pond=new T.Mesh(new T.CylinderGeometry(3,3,.1,20),M(0x6ec6ff,{roughness:.2}));pond.position.set(bx,.45,bz);S.add(pond);spots.push({n:iz===1?'Taman Kilas':'Taman Senja',x:bx+5,z:bz+5})}
+ else if(plaza){const st=box(6,.6,6,M(0xffc531));st.position.set(bx,.6,bz);S.add(st);solids.push([bx,bz,3,3]);const bo=box(3,3.4,.4,M(0x161b33));bo.position.set(bx,2.6,bz-2.4);S.add(bo);S.add(sign('BILIK FOTO',bx,bz-2.15));const cu=box(3,2.6,.15,M(0xff6b4a));cu.position.set(bx,2.2,bz-2.1);S.add(cu);spots.push({n:'Panggung Bilik Foto',x:bx,z:bz+5});for(const [dx,dz] of [[-8,-8],[8,-8],[-8,8],[8,8]])lamp(bx+dx,bz+dz)}
+ else{const n=1+Math.floor(rnd()*3);for(let k=0;k<n;k++){const w=6+rnd()*5,d=6+rnd()*5,h=5+rnd()*16,x=bx+(k-(n-1)/2)*(BL/n)*.9,z=bz+(rnd()-.5)*4;const b=box(Math.min(w,BL/n-1),h,d,M(PAL[Math.floor(rnd()*PAL.length)]));b.position.set(x,h/2+.3,z);S.add(b);solids.push([x,z,Math.min(w,BL/n-1)/2,d/2]);
+   for(let y=2.2;y<h-1;y+=2.6)for(const s of [1,-1]){const wn=box(Math.min(w,BL/n-1)*.75,1,.08,wins);wn.castShadow=false;wn.position.set(x,y+.3,z+s*(d/2+.03));S.add(wn)}
+   const rf=box(Math.min(w,BL/n-1)+.5,.4,d+.5,M(0x30354d));rf.position.set(x,h+.5,z);S.add(rf)}
+  if(rnd()>.5){const aw=box(4,.25,1.6,M([0xff6b4a,0x0e9f9a,0x7c6cf2][Math.floor(rnd()*3)]));aw.position.set(bx,2.8,bz+BL/2-1.2);S.add(aw)}
+  lamp(bx-BL/2+1,bz+BL/2-1);tree(bx+BL/2-1.5,bz-BL/2+1.5)}}));
+spots.push({n:'Perempatan Tengah',x:0,z:0});
+for(const s of spots){const r=new T.Mesh(new T.RingGeometry(1.5,1.9,28),new T.MeshBasicMaterial({color:0xff6b4a,side:T.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(s.x,.36,s.z);S.add(r);const ic=new T.Mesh(new T.OctahedronGeometry(.5),new T.MeshStandardMaterial({color:0xffc531,emissive:0xffa000,emissiveIntensity:.6}));ic.position.set(s.x,2.6,s.z);S.add(ic);s.ic=ic}
+setSky();
+// --- avatar ---
+function label(t){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='700 30px "Plus Jakarta Sans",sans-serif';const w=Math.min(240,g.measureText(t).width+28);g.fillStyle='rgba(22,27,51,.85)';g.beginPath();g.roundRect(128-w/2,8,w,48,24);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,33,220);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));s.scale.set(3,.75,1);s.position.y=3.1;return s}
+function avatar(col,name){const g=new T.Group();const body=new T.Mesh(new T.CapsuleGeometry(.5,.9,4,10),M(col));body.position.y=1;body.castShadow=true;const head=new T.Mesh(new T.SphereGeometry(.48,14,12),M(0xffe0bd));head.position.y=2.15;head.castShadow=true;
+ const e=M(0x161b33);for(const s of [-1,1]){const ey=new T.Mesh(new T.SphereGeometry(.07,8,8),e);ey.position.set(s*.17,2.2,.43);g.add(ey)}
+ const arm=new T.Mesh(new T.CapsuleGeometry(.14,.6,4,8),M(col));arm.geometry.translate(0,.4,0);arm.position.set(.62,1.35,0);arm.rotation.z=-2.6;g.add(body,head,arm);g.userData={arm,body,lab:label(name||'Tamu'),wave:0,vy:0};g.add(g.userData.lab);S.add(g);return g}
+let my,room;const others=new Map();const pos={x:4,z:6,ry:0};const keys={};let yaw=.6,pitch=.5,dist=11;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let drag=null;cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.006;pitch=Math.max(.12,Math.min(1.3,pitch+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]};cv.onpointerup=()=>drag=null;cv.onwheel=e=>{dist=Math.max(5,Math.min(26,dist+e.deltaY*.01))};
+const joy=$('#joy'),nub=joy.firstChild;let jv=[0,0];const jm=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jv=[x,y];nub.style.transform=`translate(${x*34}px,${y*34}px)`};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.dataset.on=1;jm(e)};joy.onpointermove=e=>joy.dataset.on&&jm(e);joy.onpointerup=joy.onpointercancel=()=>{delete joy.dataset.on;jv=[0,0];nub.style.transform=''};
+const hit=(x,z)=>Math.abs(x)>HALF+6||Math.abs(z)>HALF+6||solids.some(([sx,sz,hw,hd])=>Math.abs(x-sx)<hw+.5&&Math.abs(z-sz)<hd+.5);
+const jump=()=>{if(my&&my.position.y<=.01){my.userData.vy=7;room?.send({t:'j'})}};const wave=(g)=>{g.userData.wave=1.6};
+$('#jump').onclick=jump;$('#wave').onclick=()=>{if(my){wave(my);room?.send({t:'w'})}};$('#sky').onclick=()=>{sk=(sk+1)%3;setSky();toast(SK[sk][0])};
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let last=performance.now(),sendT=0,near=null;
+function anim(g,dt,t,moving){const u=g.userData;if(u.wave>0){u.wave-=dt;u.arm.rotation.z=-2.6+Math.sin(t*14)*.5}else u.arm.rotation.z=-.25;u.vy-=18*dt;g.position.y=Math.max(0,g.position.y+u.vy*dt);if(g.position.y===0)u.vy=0;u.body.position.y=1+(moving?Math.abs(Math.sin(t*10))*.12:0)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ if(my){let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jv[0],fz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jv[1];const l=Math.hypot(fx,fz);const mv=l>.08;
+  if(mv){fx/=Math.max(1,l);fz/=Math.max(1,l);const sn=Math.sin(yaw),cs=Math.cos(yaw);const dx=(fx*cs+fz*sn)*9*dt,dz=(-fx*sn+fz*cs)*9*dt;if(!hit(pos.x+dx,pos.z))pos.x+=dx;if(!hit(pos.x,pos.z+dz))pos.z+=dz;pos.ry=Math.atan2(dx,dz)}
+  my.position.x=pos.x;my.position.z=pos.z;my.rotation.y+=(((pos.ry-my.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*.2;anim(my,dt,t,mv);
+  const cx=pos.x+Math.sin(yaw)*Math.cos(pitch)*dist,cz=pos.z+Math.cos(yaw)*Math.cos(pitch)*dist,cy=2+Math.sin(pitch)*dist;cam.position.lerp(new T.Vector3(cx,cy,cz),.18);cam.lookAt(pos.x,2,pos.z);
+  if(room&&now-sendT>90){sendT=now;room.send({t:'p',x:+pos.x.toFixed(2),z:+pos.z.toFixed(2),r:+pos.ry.toFixed(2),m:mv?1:0})}
+  near=spots.find(s=>Math.hypot(s.x-pos.x,s.z-pos.z)<3.2)||null;$('#spot').classList.toggle('hide',!near);if(near)$('#spot').textContent='📍 '+near.n+' — tekan Foto'}
+ else{cam.position.set(Math.sin(t*.1)*70,45,Math.cos(t*.1)*70);cam.lookAt(0,0,0)}
+ for(const o of others.values()){o.g.position.x+=(o.x-o.g.position.x)*.2;o.g.position.z+=(o.z-o.g.position.z)*.2;o.g.rotation.y+=(((o.r-o.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*.2;anim(o.g,dt,t,o.m)}
+ for(const s of spots){s.ic.rotation.y=t*2;s.ic.position.y=2.6+Math.sin(t*2)*.2}
+ R.render(S,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+async function connect(c){const {joinRoom}=await import('./js/rt.js');try{room=await joinRoom('kota-'+c,{create:true,cap:12,rtc:false,meta:{name:me.name,col:me.col}})}catch{toast('Tidak tersambung ke ruang bersama. Kamu tetap bisa jalan-jalan sendiri.');return}
+ room.on('peers',l=>{$('#cnt').textContent=l.length+' orang';const ids=new Set(l.map(p=>p.id));for(const p of l){if(p.id===room.id||others.has(p.id))continue;const g=avatar(p.col||'#8ed1fc',p.name);g.position.set(4,0,6);others.set(p.id,{g,x:4,z:6,r:0,m:0});toast((p.name||'Tamu')+' masuk kota')}for(const [id,o] of others)if(!ids.has(id)){S.remove(o.g);others.delete(id)}});
+ room.on('msg',m=>{const o=others.get(m.from);if(!o)return;if(m.t==='p'){o.x=m.x;o.z=m.z;o.r=m.r;o.m=m.m}if(m.t==='w')wave(o.g);if(m.t==='j'&&o.g.position.y<=.01)o.g.userData.vy=7})}
+addEventListener('pagehide',()=>room?.leave());
+$('#start').onclick=()=>{me.name=($('#nm').value.trim()||'Tamu').slice(0,16);localStorage.kb_nama=me.name;localStorage.kb_kcol=me.col;$('#intro').remove();my=avatar(me.col,me.name);my.position.set(pos.x,0,pos.z);connect(code)};
+const link=()=>pageUrl('karya-kota.html?k='+code);$('#inv').onclick=()=>shareSheet(link(),'Yuk jalan-jalan di Jelajah Kota KilasBooth! Kode: '+code);
+$('#join').onclick=()=>{const m=modal('<h3>Gabung kota teman</h3><input class="inp" id="jc" maxlength="6" placeholder="Kode 6 karakter" style="text-transform:uppercase;text-align:center;letter-spacing:.2em"><div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Batal</button><button class="btn sm pri" id="jg">Gabung</button></div>');$('#jg',m.box).onclick=()=>{const v=$('#jc',m.box).value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==6)return toast('Kode harus 6 karakter');location.href='karya-kota.html?k='+v}};
+$('#snap').onclick=async()=>{R.render(S,cam);const c=document.createElement('canvas');const w=cv.width,h=cv.height;const s=Math.min(1,1600/w);c.width=w*s;c.height=h*s+70*s*2;const g=c.getContext('2d');g.fillStyle='#fffdf8';g.fillRect(0,0,c.width,c.height);const p=18*s;g.drawImage(cv,p,p,c.width-2*p,h*s-p);g.fillStyle='#161b33';g.font=`700 ${34*s}px "Kalam",cursive`;g.textBaseline='middle';g.fillText((near?near.n:'Jelajah Kota')+' · '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}),p+6,h*s+70*s);g.textAlign='right';g.font=`800 ${26*s}px "Plus Jakarta Sans",sans-serif`;g.fillText('KilasBooth',c.width-p-6,h*s+70*s);
+ const blob=await canvasBlob(c,'image/jpeg',.9);await gallery.add(blob,{kind:'kota'});const u=URL.createObjectURL(blob);const m=modal('<h3>Foto kota</h3><img src="'+u+'" style="border-radius:8px;border:2px solid var(--ink)"><p class="mute small">Tersimpan di galeri profilmu.</p><div class="row jc"><button class="btn sm pri" id="dl">⬇ Unduh</button><button class="btn sm" data-close>Tutup</button></div>');$('#dl',m.box).onclick=()=>download(blob,'kilasbooth-kota.jpg')};
+window.__kota={pos,others,spots,get room(){return room}};
+</script></body></html>

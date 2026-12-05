@@ -1,0 +1,40 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Profil | KilasBooth</title><meta name="description" content="Nama panggilan, galeri strip tersimpan, sorotan komunitas, dan masukan."><style>.ava{width:64px;height:64px;border-radius:50%;background:var(--acc2);border:2px solid var(--ink);display:grid;place-items:center;font-size:2rem}
+.stats{margin-top:16px;text-align:center}.stats div{background:var(--soft);border-radius:12px;padding:10px}.stats b{display:block;font-size:1.4rem}.stats span{font-size:.8rem;color:var(--mute)}
+.spv{width:130px;min-height:150px;border:2px dashed var(--ink);border-radius:12px;display:grid;place-items:center;text-align:center;font-size:.8rem;color:var(--mute);padding:8px}.spv img{max-height:220px;border-radius:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;margin-top:18px}.gal .it{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px;text-align:center}.gal .it img{max-height:300px;margin:0 auto 6px;border-radius:6px;cursor:zoom-in}.gal .it .row{gap:4px;margin-top:6px}.gal .it .btn{padding:.3em .6em}</style></head><body>
+<div id="hdr"></div>
+<main class="wrap sec"><div class="grid g2" style="align-items:start">
+<div class="card"><div class="row"><div class="ava" id="ava">🙂</div><div style="flex:1"><h1 style="font-size:1.6rem;margin:0" id="hi">Halo!</h1><span class="mute small">Profil tersimpan di perangkat ini saja.</span></div></div>
+<label class="f" style="margin-top:14px">Nama panggilan<input class="inp" id="nm" maxlength="24" placeholder="mis. Rara"></label>
+<div class="f">Avatar</div><div class="row" id="avs"></div>
+<div class="grid g3 stats"><div><b id="sN">0</b><span>strip</span></div><div><b id="sS">0</b><span>sorotan</span></div><div><b id="sD">-</b><span>terakhir</span></div></div></div>
+<div class="card" id="sorotan"><h2 style="margin-top:0">Kirim ke <span class="hand">Sorotan</span></h2><p class="mute small">Strip pilihan tampil di beranda. Baca <a href="pedoman.html"><u>Pedoman Komunitas</u></a> dulu, ya.</p>
+<div class="row" style="align-items:flex-start"><div id="spv" class="spv">Pilih strip dari galeri di bawah, atau unggah gambar.</div><div class="col" style="flex:1;min-width:180px"><input class="inp" id="scap" maxlength="80" placeholder="Keterangan singkat (opsional)"><label class="btn sm">Unggah gambar<input type="file" id="sf" accept="image/*" hidden></label><button class="btn sm pri" id="ssend" disabled>⭐ Kirim</button></div></div></div></div>
+
+<div class="between row" style="margin-top:34px"><h2 style="margin:0">Galeri <span class="hand">stripku</span></h2><div class="row"><a class="btn sm pri" href="bilik.html">+ Jepret baru</a><button class="btn sm flat" id="clr">Hapus semua</button></div></div>
+<div class="gal" id="gal"></div>
+
+<div class="card" style="margin-top:34px;max-width:720px"><h2 style="margin-top:0">Masukan</h2><p class="mute small">Ada yang kurang enak dipakai atau fitur yang kamu harapkan?</p><textarea class="inp" id="fb" rows="4" maxlength="1500" placeholder="Tulis masukanmu"></textarea><div class="row" style="margin-top:10px"><div class="row" id="rate"></div><button class="btn sm pri" id="fbs">Kirim masukan</button></div></div></main>
+<div id="ftr"></div>
+<script type="module">import './js/common.js';
+import {$,$$,toast,confirmBox,download,share,gallery,modal} from './js/common.js';import {putItem,upload} from './js/awan.js';
+const AV=['🙂','😎','🐱','🦊','🐼','🌻','🍉','🚀','🎧','🌈'];
+const nm=$('#nm');nm.value=localStorage.kb_nama||'';const hi=()=>{$('#hi').textContent=nm.value?'Halo, '+nm.value+'!':'Halo!'};hi();nm.oninput=()=>{localStorage.kb_nama=nm.value.trim();hi()};
+const setAv=a=>{localStorage.kb_ava=a;$('#ava').textContent=a;$$('#avs button').forEach(b=>b.classList.toggle('on',b.textContent===a))};
+AV.forEach(a=>{const b=document.createElement('button');b.className='chip';b.textContent=a;b.onclick=()=>setAv(a);$('#avs').append(b)});setAv(localStorage.kb_ava||AV[0]);
+$('#sS').textContent=localStorage.kb_nspot||0;
+let pick=null;const setPick=(blob)=>{pick=blob;const i=new Image();i.src=URL.createObjectURL(blob);$('#spv').innerHTML='';$('#spv').append(i);$('#ssend').disabled=false};
+async function draw(){const l=await gallery.all();$('#sN').textContent=l.length;$('#sD').textContent=l[0]?new Date(l[0].at).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'-';const g=$('#gal');g.innerHTML='';
+ if(!l.length){g.innerHTML='<div class="card center" style="grid-column:1/-1"><p class="mute">Belum ada strip tersimpan. Strip yang kamu buat otomatis muncul di sini.</p><a class="btn pri sm" href="bilik.html">📸 Masuk Bilik</a></div>';return}
+ for(const it of l){const d=document.createElement('div');d.className='it';const u=URL.createObjectURL(it.blob);d.innerHTML='<img alt="Strip tersimpan" src="'+u+'"><small>'+new Date(it.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+'</small><div class="row jc"><button class="btn sm" data-a="dl">⬇</button><button class="btn sm" data-a="sh">Bagikan</button><button class="btn sm" data-a="sp">⭐</button><button class="btn sm flat" data-a="rm">Hapus</button></div>';
+  d.querySelector('img').onclick=()=>modal('<img src="'+u+'" style="max-height:74vh;margin:0 auto;border-radius:8px"><div class="center" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>');
+  d.onclick=async e=>{const a=e.target.dataset.a;if(!a)return;if(a==='dl')download(it.blob,'kilasbooth-'+it.id+'.jpg');if(a==='sh')share({title:'KilasBooth',blob:it.blob,name:'kilasbooth.jpg'});if(a==='sp'){setPick(it.blob);$('#sorotan').scrollIntoView({behavior:'smooth'})}if(a==='rm'&&await confirmBox('Hapus strip ini?','Strip akan hilang dari perangkat ini.','Hapus')){await gallery.del(it.id);draw()}};g.append(d)}}
+draw();
+$('#clr').onclick=async()=>{if(await confirmBox('Hapus semua strip?','Tindakan ini tidak bisa dibatalkan.','Hapus semua')){await gallery.clear();draw()}};
+const pre=sessionStorage.getItem('kb_spot');if(pre){sessionStorage.removeItem('kb_spot');fetch(pre).then(r=>r.blob()).then(setPick)}
+$('#sf').onchange=e=>{const f=e.target.files[0];if(f)setPick(f)};
+async function shrink(blob){const bm=await createImageBitmap(blob);const k=Math.min(1,1400/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=bm.width*k;c.height=bm.height*k;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+$('#ssend').onclick=async()=>{if(!pick)return;const b=$('#ssend');b.disabled=true;b.textContent='Mengirim…';try{const url=await upload(await shrink(pick),'sorotan');await putItem('sorotan',{url,nama:(localStorage.kb_nama||'Anonim').slice(0,24),cap:$('#scap').value});localStorage.kb_nspot=(+localStorage.kb_nspot||0)+1;$('#sS').textContent=localStorage.kb_nspot;toast('Terkirim ke Sorotan. Terima kasih!');$('#spv').textContent='Terkirim ✓';pick=null}catch(e){console.error(e);toast('Gagal mengirim. Coba lagi.');b.disabled=false}b.textContent='⭐ Kirim'};
+let rate=0;for(let i=1;i<=5;i++){const b=document.createElement('button');b.className='chip';b.textContent='★';b.onclick=()=>{rate=i;$$('#rate button').forEach((x,j)=>x.classList.toggle('on',j<i))};$('#rate').append(b)}
+$('#fbs').onclick=async()=>{const t=$('#fb').value.trim();if(!t&&!rate)return toast('Tulis masukan atau beri bintang dulu');try{await putItem('masukan',{pesan:t,bintang:rate,nama:localStorage.kb_nama||'',hal:'profil'});$('#fb').value='';toast('Masukan terkirim. Terima kasih!')}catch{toast('Gagal mengirim. Coba lagi.')}};
+if(location.hash==='#sorotan')setTimeout(()=>$('#sorotan').scrollIntoView(),200);</script></body></html>

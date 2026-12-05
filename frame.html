@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Frame Sendiri | KilasBooth</title><meta name="description" content="Unggah frame buatanmu sendiri dan pakai di bilik foto.">
+<style>.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:22px}.it{border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:10px;box-shadow:3px 3px 0 var(--ink);text-align:center}.it canvas{width:100%;display:block;border-radius:6px;cursor:pointer}.it b{display:block;font-size:.86rem;margin:6px 0}</style></head><body>
+<main class="wrap sec" style="max-width:860px"><div class="center"><h1 style="font-size:clamp(1.9rem,5vw,3rem)">Frame <span class="hand">Sendiri</span></h1><p class="lead center">Unggah desain frame buatanmu, lalu pakai di bilik foto.</p><p id="st" class="pill">Memeriksa akses…</p></div>
+<div id="kunci" class="card center hide" style="margin-top:22px"><h3>🔒 Fitur berbayar</h3><p class="mute">Frame Sendiri bisa dipakai setelah membayar ke admin dan memasukkan kode buka.</p><button class="btn pri" id="beli">Lihat cara bayar</button></div>
+<div id="isi" class="hide">
+<form class="card col" id="fm" style="margin-top:22px"><h3>Tambah frame</h3>
+<label class="f">Nama frame</label><input class="inp" id="nm" maxlength="30" placeholder="Misal: Wisuda 2026">
+<label class="f">Gambar frame (PNG, JPG, atau WebP)</label><input class="inp" type="file" id="fl" accept="image/png,image/jpeg,image/webp" required>
+<label class="f">Jumlah foto (dipakai kalau gambar tidak punya lubang transparan)</label><select class="inp" id="n"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
+<p class="small mute">Paling rapi: PNG dengan <b>lubang transparan</b> di tiap tempat foto. Lubang dikenali otomatis dan foto muncul di belakang frame. Gambar tanpa lubang dipakai sebagai latar, foto ditempel di atasnya.</p>
+<button class="btn pri">Unggah frame</button></form>
+<h2 style="margin-top:30px">Frame-ku</h2><p class="mute small" id="ksg">Belum ada frame.</p><div class="gal" id="gal"></div></div></main>
+<div id="ftr"></div>
+<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom} from './js/frameku.js';
+let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
+const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
+async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').classList.toggle('hide',!!l.length);
+ for(const f of l){const d=document.createElement('div');d.className='it';g.append(d);
+  try{const cv=renderKustom(f,await muat(f));cv.onclick=()=>pakai(f);d.append(cv)}catch{d.insertAdjacentHTML('beforeend','<p class="small mute">Gambar gagal dimuat</p>')}
+  d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+f.slots.length+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
+  d.querySelector('[data-a=p]').onclick=()=>pakai(f);d.querySelector('[data-a=h]').onclick=async()=>{if(await confirmBox('Hapus frame?',f.nama,'Hapus')){hapus(f.id);gambar()}};}}
+async function cek(){let a=null;try{a=await akses()}catch{$('#st').textContent='Gagal memeriksa akses. Muat ulang halaman.';return}
+ $('#st').textContent=a==='admin'?'Mode developer · gratis':a?'Akses aktif di perangkat ini':'Belum punya akses';
+ $('#kunci').classList.toggle('hide',!!a);$('#isi').classList.toggle('hide',!a);if(a)gambar()}
+$('#beli').onclick=async()=>{try{if(await layarBayar())cek()}catch{toast('Gagal memuat info pembayaran')}};
+$('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Mengunggah…';
+ try{if(!await akses())throw new Error('Akses tidak aktif');const f=await tambah($('#fl').files[0],$('#nm').value,+$('#n').value);toast('Frame ditambahkan · '+f.slots.length+' tempat foto'+(f.atas?' (tanpa lubang)':''));e.target.reset();gambar()}catch(x){toast(x.message||'Gagal mengunggah')}
+ b.disabled=false;b.textContent='Unggah frame'};
+cek();</script></body></html>
