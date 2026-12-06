@@ -174,4 +174,4 @@ export function wrapText(c, text, x, y, maxW, lh) {
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
   const y0 = y - (lines.length - 1) * lh / 2; lines.forEach((l, i) => c.fillText(l, x, y0 + i * lh)); return lines.length;
 }
-export const STICKERS = { Wajah: '😀😍🥰😎🤩😜🥳😇🤭😴🥺😭', Hati: '❤️🧡💛💚💙💜🖤🤍💖💘💝💞', Hewan: '🐱🐶🐰🐻🐼🦊🐸🐥🦋🐝🐢🐬', Makanan: '🍓🍒🍉🍕🍔🍟🍩🍰🧋☕🍜🍦', Alam: '🌸🌼🌻🌈⭐🌙☀️☁️🔥❄️🍀🌴', Pesta: '🎉🎈🎂🎁🪩🎶👑💎📸✨💫🎀' };
+export const STICKERS = { Wajah: '😀😍🥰😎🤩😜🥳😇🤭😴🥺😭', Hati: '❤️🧡💛💚💙💜🖤🤍💖💘💝💞', Hewan: '🐱🐶🐰🐻🐼🦊🐸🐥🦋🐝🐢🐬', Makanan: '🍓🍒🍉🍕🍔🍟🍩🍰🍪☕🍜🍦', Alam: '🌸🌼🌻🌈⭐🌙☀️☁️🔥❄️🍀🌴', Pesta: '🎉🎈🎂🎁🎊🎶👑💎📸✨💫🎀' };

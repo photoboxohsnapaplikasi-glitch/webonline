@@ -122,9 +122,9 @@ let outCanvas;
 function render() {
   outCanvas = sess.kind === 'kustom' ? renderKustom(sess.frame, fimg, S.shots, { filter: S.filter }) : sess.kind === 'strip' ? renderStrip(sess.style, S.shots, { filter: S.filter, date: S.date, scale: 2 }) : renderInstant(sess.style, S.shots, { ...S.opt, filter: S.filter, date: S.date });
   if (sess.kind !== 'instant') { // stiker & coretan untuk hasil foto dan frame sendiri
-    const c = outCanvas.getContext('2d'); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
-    for (const k of S.opt.stickers) { c.font = `${k.s}px serif`; c.fillText(k.e, k.x, k.y); }
+    for (const k of S.opt.stickers) { c.font = `${k.s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.fillText(k.e, k.x, k.y); }
   }
   const pv = $('#pv'); pv.innerHTML = ''; pv.append(outCanvas); bindCanvas(outCanvas); $('#pv2').src = ''; 
 }
