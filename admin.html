@@ -7,7 +7,7 @@
 <p class="center"><span class="pill">Masuk sebagai developer · Frame Buatanmu gratis di perangkat ini</span></p><p class="center"><a class="btn sm pri" href="frame.html">Buka Frame Buatanmu</a> <button class="btn sm" id="out">Keluar</button></p>
 <form class="card col" id="set" style="margin-top:18px"><h3>Pembayaran</h3>
 <label class="f">Nomor WhatsApp admin (format 628…)</label><input class="inp" id="wa" inputmode="numeric" required>
-<label class="f">Harga yang ditampilkan</label><input class="inp" id="harga" maxlength="40">
+<label class="f">Harga premium (Frame Buatanmu, Live, GIF, download tanpa watermark)</label><input class="inp" id="harga" maxlength="40">
 <label class="f">Catatan untuk pembeli</label><input class="inp" id="cat" maxlength="200">
 <label class="f">Gambar QRIS</label><img id="qv" alt="QRIS" class="hide" style="width:180px;border:1.5px solid var(--bd);border-radius:10px"><input class="inp" type="file" id="qf" accept="image/png,image/jpeg,image/webp">
 <button class="btn pri">Simpan</button></form>
@@ -18,18 +18,19 @@
 <label class="f" style="margin-top:6px">Cabang pengambilan</label><div id="cbL" class="col" style="gap:8px"></div>
 <div class="row"><button type="button" class="btn sm" id="cbT">+ Tambah cabang</button></div>
 <button class="btn pri">Simpan info usaha</button></form>
+<form class="card col" id="unduh" style="margin-top:18px"><h3>Kode unduh gratis</h3><p class="mute small">Pasang kode ini di bio atau story IG &amp; TikTok. Pengunjung wajib masukin kode ini buat download gratis (dengan watermark). Ganti kapan aja; kode lama langsung nggak berlaku.</p><p class="small" id="unSt"></p><input class="inp" id="unK" maxlength="20" minlength="3" placeholder="mis. SNAP25" style="text-transform:uppercase" required><button class="btn pri">Simpan kode unduh</button></form>
 <div class="card" style="margin-top:18px"><h3>Kode aktivasi</h3><p class="mute small">Buat satu kode untuk tiap pembeli setelah pembayaran masuk, lalu kirim lewat WhatsApp. Kode terkunci ke perangkat pertama yang memakainya.</p>
 <div class="row"><input class="inp" id="kc" maxlength="80" placeholder="Catatan (nama/nomor pembeli)" style="flex:1"><button class="btn sm pri" id="kb">Buat kode</button></div>
 <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Kode</th><th>Catatan</th><th>Status</th><th></th></tr></thead><tbody id="kl"></tbody></table></div></div>
 <form class="card col" id="gs" style="margin-top:18px"><h3>Ganti sandi</h3><input class="inp" type="password" id="s2" minlength="8" required placeholder="Sandi baru" autocomplete="new-password"><button class="btn">Ganti</button></form>
 </div></main><div id="ftr"></div>
-<script type="module">import {$,toast,esc,copyText,confirmBox} from './js/common.js';import {admin,sandiAdmin,setelanPublik} from './js/frameku.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan} from './js/setelan.js';
+<script type="module">import {$,toast,esc,copyText,confirmBox} from './js/common.js';import {admin,sandiAdmin,setelanPublik} from './js/frameku.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh} from './js/setelan.js';
 let cur={};const simpan=async patch=>{const {siap,...base}=cur;const ok=await admin.setelan({...base,...patch});if(ok)lupakanSetelan();return ok};
 const cbRow=(c={})=>{const r=document.createElement('div');r.className='row cbr';r.style.flexWrap='nowrap';r.innerHTML='<input class="inp" data-k placeholder="Kode" maxlength="6" style="width:96px;text-transform:uppercase"><input class="inp" data-n placeholder="Nama cabang" maxlength="40" style="flex:1;min-width:0"><button type="button" class="btn sm" aria-label="Hapus cabang">✕</button>';r.querySelector('[data-k]').value=c.kode||'';r.querySelector('[data-n]').value=c.nama||'';r.querySelector('button').onclick=()=>r.remove();$('#cbL').append(r)};
 $('#cbT').onclick=()=>cbRow();const show=id=>['awal','masuk','panel'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
 async function kode(){const l=await admin.kodeDaftar()||[];$('#kl').innerHTML=l.map(k=>'<tr><td><code>'+esc(k.kode)+'</code></td><td>'+esc(k.catatan||'')+'</td><td>'+(!k.aktif?'Dicabut':k.perangkat?'Terpakai':'Belum dipakai')+'</td><td style="white-space:nowrap"><button class="btn sm" data-k="'+esc(k.kode)+'" data-a="salin">Salin</button> '+(k.perangkat?'<button class="btn sm" data-k="'+esc(k.kode)+'" data-a="lepas" title="Izinkan dipakai di perangkat lain">Lepas</button> ':'')+'<button class="btn sm" data-k="'+esc(k.kode)+'" data-a="'+(k.aktif?'cabut':'aktif')+'">'+(k.aktif?'Cabut':'Aktifkan')+'</button> <button class="btn sm" data-k="'+esc(k.kode)+'" data-a="hapus">Hapus</button></td></tr>').join('')||'<tr><td colspan="4" class="mute">Belum ada kode.</td></tr>'}
 $('#kl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const {k,a}=b.dataset;if(a==='salin')return copyText(k);if(a==='hapus'&&!await confirmBox('Hapus kode?',k,'Hapus'))return;await admin.kodeUbah(k,a);kode()};
-async function mulai(){let s;try{s=await setelanPublik()}catch{return toast('Gagal terhubung ke server')}cur=s||{};
+async function mulai(){let s;try{s=await setelanPublik()}catch{return toast('Gagal terhubung ke server')}cur=s||{};{const lk=localStorage.getItem('kb_unduh_admin')||'';$('#unSt').textContent=s&&s.unduhHash?'Kode aktif: '+(lk&&localStorage.getItem('kb_unduh_h')===s.unduhHash?lk:'sudah diatur')+(s.unduhTgl?' · diubah '+s.unduhTgl:''):'Belum ada kode. Sementara ini pengunjung cukup klik follow untuk download gratis.'}
  if(!s.siap)return show('awal');
  if(!sandiAdmin()||await admin.kodeDaftar()===null)return show('masuk');
  show('panel');$('#wa').value=s.wa||'';$('#harga').value=s.harga||'';$('#cat').value=s.catatan||'';if(s.qris){$('#qv').src=s.qris;$('#qv').classList.remove('hide')}
@@ -43,4 +44,5 @@ $('#usaha').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector
  try{const at=v=>v.trim().replace(/^@/,'');const ok=await simpan({instagram:at($('#uIg').value),tiktok:at($('#uTt').value),email:$('#uEm').value.trim(),ukuranCetak:$('#uUk').value.trim()||'6x4',hargaCetak:Math.max(0,Math.round(+$('#uHr').value||0)),cabang});toast(ok?'Info usaha tersimpan':'Gagal menyimpan');if(ok)mulai()}catch{toast('Gagal menyimpan')}b.disabled=false};
 $('#kb').onclick=async()=>{const k=await admin.kodeBuat($('#kc').value);if(k){$('#kc').value='';copyText(k);toast('Kode '+k+' disalin');kode()}else toast('Gagal membuat kode')};
 $('#gs').onsubmit=async e=>{e.preventDefault();toast(await admin.gantiSandi($('#s2').value)?'Sandi diganti':'Gagal mengganti sandi');$('#s2').value=''};
-mulai();</script></body></html>
+mulai();$('#unduh').onsubmit=async e=>{e.preventDefault();const k=$('#unK').value.trim().toUpperCase();if(k.length<3)return toast('Minimal 3 karakter');const h=await hashUnduh(k);const ok=await simpan({unduhHash:h,unduhTgl:new Date().toLocaleDateString('id-ID')});toast(ok?'Kode unduh tersimpan':'Gagal menyimpan');if(ok){localStorage.setItem('kb_unduh_admin',k);localStorage.setItem('kb_unduh_h',h);$('#unK').value='';mulai()}};
+</script></body></html>

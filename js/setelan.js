@@ -6,7 +6,7 @@ let janji;
 export function terapkan(s = {}) {
   if (Array.isArray(s.cabang) && s.cabang.length) CFG.cabang = s.cabang;
   if (+s.hargaCetak > 0) CFG.hargaCetak = +s.hargaCetak;
-  for (const k of ['ukuranCetak', 'instagram', 'tiktok', 'wa', 'email']) if (s[k]) CFG[k] = String(s[k]);
+  for (const k of ['ukuranCetak', 'instagram', 'tiktok', 'wa', 'email', 'harga', 'unduhHash']) if (s[k]) CFG[k] = String(s[k]);
   return CFG;
 }
 export function muatSetelan() {
@@ -20,3 +20,7 @@ export function muatSetelan() {
 }
 export const lupakanSetelan = () => { sessionStorage.removeItem('kb_set'); janji = null; };
 export const namaCabang = (c) => (typeof c === 'string' ? c : `${c.kode} · ${c.nama}`);
+export async function hashUnduh(k) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kb-unduh:' + String(k).trim().toUpperCase()));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}

@@ -2,7 +2,7 @@ import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, 
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto } from './frames.js';
 import { muat, renderKustom, akses, layarBayar } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
-import { muatSetelan } from './setelan.js';
+import { muatSetelan, hashUnduh } from './setelan.js';
 muatSetelan();
 
 let sess = JSON.parse(sessionStorage.getItem('kb_sess') || 'null') || { mode: 'solo' };
@@ -145,8 +145,8 @@ async function showResult() {
 function backToCam() { toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
-$('#save').onclick = async () => { if (!(await gerbang())) return; download(await canvasBlob(outCanvas), fname()); toast('Udah ke-save ✨'); };
-$('#shareR').onclick = async () => (await gerbang()) && share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(outCanvas), name: fname() });
+$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); toast('Udah ke-save ✨'); };
+$('#shareR').onclick = async () => { const g = await gerbang(); if (g) share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
 $('#spot').onclick = async () => { sessionStorage.setItem('kb_spot', outCanvas.toDataURL('image/jpeg', .85)); location.href = 'profil.html#sorotan'; };
 
 function buildTools() {
@@ -181,25 +181,39 @@ function buildTools() {
 /* ---------- cetak ---------- */
 const toCetak = (on) => { $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); $('#bLive').disabled = !liveBlob; window.scrollTo(0, 0); };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
-// Unduh gratis: follow IG/TikTok (sekali saja) atau tonton iklan.
+// Unduh: gratis pakai kode unduh dari bio IG/TikTok (dengan watermark) atau premium tanpa watermark.
 async function gerbang() {
-  if (localStorage.getItem('kb_follow')) return true;
   await muatSetelan();
+  try { if (await akses()) return 'pro'; } catch { }
+  const H = CFG.unduhHash;
+  if (H ? localStorage.getItem('kb_unduh') === H : localStorage.getItem('kb_follow')) return 'free';
   return new Promise((res) => {
-    const d = modal(`<h3>Unduh gratis</h3><p class="mute">Pilih salah satu untuk membuka unduhan.</p>
-<a class="btn pri blk" id="gIg" target="_blank" rel="noopener" href="https://instagram.com/${esc(CFG.instagram)}">📷 Follow Instagram @${esc(CFG.instagram)}</a>
-<a class="btn blk" style="margin-top:10px" id="gTt" target="_blank" rel="noopener" href="https://www.tiktok.com/@${esc(CFG.tiktok)}">🎵 Follow TikTok @${esc(CFG.tiktok)}</a>
-<button class="btn blk yel" style="margin-top:10px" id="gAd">▶ Tonton iklan 5 detik</button>
-<div id="iklan" class="hide" style="margin-top:12px;border:1.5px dashed var(--bd);border-radius:14px;min-height:120px;display:grid;place-items:center;background:var(--soft)"><span class="mute small" id="ikT">Iklan</span></div>
+    const ig = `https://instagram.com/${esc(CFG.instagram)}`, tt = `https://www.tiktok.com/@${esc(CFG.tiktok)}`;
+    const d = modal(`<h3>Download fotomu</h3>
+<div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Gratis · ada watermark kecil</span>
+<p class="small mute" style="margin:6px 0 10px">${H ? 'Kode unduhnya ada di bio IG &amp; TikTok kita. Mampir, follow, terus masukin kodenya di sini.' : 'Follow IG atau TikTok kita, unduhan langsung kebuka.'}</p>
+<div class="row"><a class="btn sm" id="gIg" target="_blank" rel="noopener" href="${ig}">📷 @${esc(CFG.instagram)}</a><a class="btn sm" id="gTt" target="_blank" rel="noopener" href="${tt}">🎵 @${esc(CFG.tiktok)}</a></div>
+${H ? '<div class="row" style="margin-top:10px"><input class="inp" id="gK" placeholder="Kode unduh" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="gOk">Buka</button></div>' : ''}</div>
+<div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Premium${CFG.harga ? ' · ' + esc(CFG.harga) : ''}</span>
+<p class="small mute" style="margin:6px 0 10px">Tanpa watermark, plus buka Live, GIF, dan Frame Buatanmu.</p><button class="btn pri blk" id="gPro">✨ Download tanpa watermark</button></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Batal</button></div>`);
-    let ok = false; const fin = () => { ok = true; d.close(); };
+    let ok = null; const fin = (v) => { ok = v; d.close(); };
     const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
-    const fol = () => { localStorage.setItem('kb_follow', '1'); setTimeout(fin, 600); };
-    $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol;
-    $('#gAd', d.box).onclick = async () => { $('#gAd', d.box).disabled = true; $('#iklan', d.box).classList.remove('hide'); for (let i = 5; i > 0; i--) { $('#ikT', d.box).textContent = `Iklan · unduhan terbuka dalam ${i}`; await sleep(1000); } fin(); };
+    if (!H) { const fol = () => { localStorage.setItem('kb_follow', '1'); setTimeout(() => fin('free'), 600); }; $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol; }
+    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { localStorage.setItem('kb_unduh', h); toast('Kodenya bener, makasih udah mampir 💖'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
+    $('#gPro', d.box).onclick = async () => { if (await premium()) fin('pro'); };
   });
 }
-async function premium() { try { if (await akses()) return true; return await layarBayar() && !!(await akses()); } catch { toast('Gagal memeriksa akses premium'); return false; } }
+function watermark(cv) {
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0);
+  const fs = Math.round(c.width * .036), t = '📸 @' + CFG.instagram; g.font = `800 ${fs}px 'Plus Jakarta Sans',sans-serif`;
+  const w = g.measureText(t).width + fs * 1.4, h = fs * 1.9, x = (c.width - w) / 2, y = c.height - h - c.height * .07;
+  g.globalAlpha = .85; g.fillStyle = '#e8447f'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+  g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, y + h / 2);
+  return c;
+}
+const hasil = (g) => g === 'pro' ? outCanvas : watermark(outCanvas);
+async function premium() { try { if (await akses()) return true; return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Gagal memeriksa akses premium'); return false; } }
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const W = 480, H = 360, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
