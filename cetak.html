@@ -1,0 +1,32 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Pesan Cetakan | Long Distance Photobox</title>
+<style>.fg{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.fg .w2{grid-column:1/-1}@media(max-width:560px){.fg{grid-template-columns:1fr}}.sum{position:sticky;top:90px}@media(max-width:720px){.sum{position:static;order:-1}}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}@media(max-width:720px){.two{grid-template-columns:1fr}}.struk{font-family:ui-monospace,monospace;background:#fff;border:1.5px dashed var(--bd);border-radius:14px;padding:18px}.struk div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.struk b.t{font-size:1.15rem}</style></head><body>
+<div id="flow"></div>
+<main class="wrap sec" style="padding-top:34px;max-width:980px"><div class="phead"><h1>Cetak <span class="hand">fotomu</span></h1><p>Isi form-nya dulu, ya. Fotomu kami cetak di booth Oh Snap dan bisa diambil di tanggal yang kamu pilih.</p></div>
+<div class="two"><div><form class="card" id="fm"><h3>Data kamu</h3><div class="fg">
+<div class="w2"><label class="f">Nama</label><input class="inp" id="nama" maxlength="60" required autocomplete="name" placeholder="Nama yang dipanggil di booth"></div>
+<div><label class="f">Nomor HP / WhatsApp</label><input class="inp" id="hp" inputmode="tel" pattern="[0-9+ ]{9,16}" required placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+<div><label class="f">Cabang pengambilan</label><select class="inp" id="lok" required></select></div>
+<div><label class="f">Tanggal ambil</label><input class="inp" type="date" id="tgl" required></div>
+<div><label class="f">Jumlah lembar</label><input class="inp" type="number" id="jml" min="1" max="50" value="1" required></div></div>
+<button class="btn pri blk" style="margin-top:18px">Lanjut bayar →</button></form>
+<div class="card hide" id="hasil"><h3>Rincian pesanan</h3><div class="struk" id="struk"></div><p class="small mute" style="margin-top:10px">Bayar otomatis belum aktif. Buat sekarang, kirim rincian ini ke admin via WhatsApp buat beresin pembayarannya.</p><div class="row"><a class="btn pri" id="wa" target="_blank" rel="noopener">Chat admin di WhatsApp</a><button class="btn sm" id="ubah">Edit data</button></div></div></div>
+<aside class="card sum"><span class="eyebrow">Ringkasan</span><img id="ft" alt="Foto yang akan dicetak" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto"><p class="small mute" id="noft">Belum ada fotonya nih. <a href="bilik.html">Foto dulu, yuk</a>.</p>
+<p class="small mute" id="info" style="margin:12px 0 0;text-align:center"></p><div class="row between" style="margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--bd)"><span class="mute">Total bayar</span><b id="nom" style="font-size:1.5rem;color:var(--acc);font-family:'Fredoka',sans-serif"></b></div></aside></div></main>
+<div id="ftr"></div>
+<script type="module">import {$,flowHeader,toast,esc,uid,CFG} from './js/common.js';import {muatSetelan,namaCabang} from './js/setelan.js';
+$('#flow').outerHTML=flowHeader(6,'kamera.html');
+const rp=n=>'Rp'+n.toLocaleString('id-ID');const img=sessionStorage.getItem('kb_cetak');
+if(img){$('#ft').src=img;$('#noft').remove()}else $('#ft').remove();
+await muatSetelan();$('#lok').innerHTML='<option value="">Pilih cabang…</option>'+CFG.cabang.map(c=>'<option>'+esc(namaCabang(c))+'</option>').join('');$('#info').textContent='Ukuran '+CFG.ukuranCetak+' · '+rp(CFG.hargaCetak)+' per lembar';
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#tgl').min=$('#tgl').value=d.toISOString().slice(0,10);
+$('#nama').value=localStorage.kb_nama||'';
+const total=()=>Math.max(1,Math.min(50,+$('#jml').value||1))*CFG.hargaCetak;const upd=()=>$('#nom').textContent=rp(total());$('#jml').oninput=upd;upd();
+$('#fm').onsubmit=async e=>{e.preventDefault();if(!img)return toast('Foto dulu, baru bisa pesan cetak');const b=e.target.querySelector('button');b.disabled=true;b.textContent='Bentar…';
+ const o={no:'OS-'+uid(6),nama:$('#nama').value.trim(),hp:$('#hp').value.trim(),lok:$('#lok').value,tgl:$('#tgl').value,jml:Math.max(1,Math.min(50,+$('#jml').value||1)),total:total()};
+ let url='';try{const {upload}=await import('./js/awan.js');url=await upload(await (await fetch(img)).blob(),'cetak')}catch{}
+ const wa=String(CFG.wa||'').replace(/\D/g,'').replace(/^0/,'62');
+ $('#struk').innerHTML=[['Kode pesanan',o.no],['Pemesan',o.nama],['Nomor HP',o.hp],['Cabang',o.lok],['Diambil',o.tgl],['Ukuran',CFG.ukuranCetak],['Lembar',o.jml],['Status','Belum dibayar']].map(([a,c])=>'<div><span>'+a+'</span><b>'+esc(String(c))+'</b></div>').join('')+'<div style="border-top:1.5px dashed var(--bd);margin-top:6px;padding-top:8px"><span>Total bayar</span><b class="t">'+rp(o.total)+'</b></div>';
+ const t='Halo Oh Snap, saya ingin mencetak foto dari Long Distance Photobox.\nKode pesanan: '+o.no+'\nNama: '+o.nama+'\nNo. HP: '+o.hp+'\nCabang: '+o.lok+'\nDiambil: '+o.tgl+'\nJumlah: '+o.jml+' lembar ('+CFG.ukuranCetak+')\nTotal: '+rp(o.total)+(url?'\nFoto: '+url:'\n(Foto saya kirim setelah ini)');
+ $('#wa').href='https://wa.me/'+wa+'?text='+encodeURIComponent(t);$('#fm').classList.add('hide');$('#hasil').classList.remove('hide');b.disabled=false;b.textContent='Lanjut bayar →'};
+$('#ubah').onclick=()=>{$('#hasil').classList.add('hide');$('#fm').classList.remove('hide')};
+</script></body></html>

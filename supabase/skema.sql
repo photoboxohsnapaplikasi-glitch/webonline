@@ -6,6 +6,7 @@ create table if not exists public.kb_items (
   created_at timestamptz not null default now()
 );
 create index if not exists kb_items_kind_idx on public.kb_items (kind, created_at desc);
+grant select, insert on public.kb_items to anon, authenticated;
 alter table public.kb_items enable row level security;
 drop policy if exists kb_insert on public.kb_items;
 create policy kb_insert on public.kb_items for insert to anon, authenticated with check (char_length(id) between 8 and 40);

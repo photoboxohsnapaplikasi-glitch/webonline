@@ -1,4 +1,4 @@
-// Frame Sendiri: akses (developer gratis, lainnya pakai kode buka), deteksi slot, dan render.
+// Frame Buatanmu: akses (developer gratis, lainnya pakai kode aktivasi), deteksi slot, dan render.
 import { $, esc, toast, modal, loadImg, canvasBlob, uid, CFG } from './common.js';
 import { supa } from './rt.js';
 import { upload } from './awan.js';
@@ -30,20 +30,20 @@ export async function pakaiKode(k) {
   const ok = await rpc('kb_kode_cek', { p_kode: k, p_perangkat: perangkat() });
   if (ok) localStorage.setItem('kb_kode', k); return ok;
 }
-// Layar bayar: QRIS + WhatsApp admin + isian kode buka. Resolve true jika kode diterima.
+// Layar bayar: QRIS + WhatsApp admin + isian kode aktivasi. Resolve true jika kode diterima.
 export async function layarBayar() {
   const s = await setelanPublik() || {};
   const wa = String(s.wa || '').replace(/\D/g, '');
-  const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses Frame Sendiri (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);
+  const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses Frame Buatanmu (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);
   return new Promise((res) => {
-    const d = modal(`<h3>Buka Frame Sendiri</h3><p class="mute">Fitur berbayar${s.harga ? ` · <b>${esc(s.harga)}</b>` : ''}. ${esc(s.catatan || '')}</p>
-${s.qris ? `<img src="${esc(s.qris)}" alt="QRIS" style="width:min(240px,70%);display:block;margin:10px auto;border:2px solid var(--ink);border-radius:12px"><p class="small mute center">1. Pindai QRIS di atas dan bayar. 2. Kirim bukti ke WhatsApp admin. 3. Masukkan kode buka dari admin.</p>` : '<p class="small mute">Hubungi admin lewat WhatsApp untuk pembayaran, lalu masukkan kode buka yang kamu terima.</p>'}
+    const d = modal(`<h3>Buka Frame Buatanmu</h3><p class="mute">Fitur berbayar${s.harga ? ` · <b>${esc(s.harga)}</b>` : ''}. ${esc(s.catatan || '')}</p>
+${s.qris ? `<img src="${esc(s.qris)}" alt="QRIS" style="width:min(240px,70%);display:block;margin:10px auto;border:1.5px solid var(--bd);border-radius:12px"><p class="small mute center">1. Pindai QRIS di atas dan bayar. 2. Kirim bukti ke WhatsApp admin. 3. Masukkan kode aktivasi dari admin.</p>` : '<p class="small mute">Hubungi admin lewat WhatsApp untuk pembayaran, lalu masukkan kode aktivasi yang kamu terima.</p>'}
 ${wa ? `<a class="btn pri" style="width:100%;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${teks}">💬 WhatsApp admin</a>` : ''}
-<label class="f" style="margin-top:14px">Sudah punya kode buka?</label><div class="row"><input class="inp" id="kk" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="kok">Buka</button></div>
+<label class="f" style="margin-top:14px">Sudah punya kode aktivasi?</label><div class="row"><input class="inp" id="kk" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="kok">Buka</button></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti saja</button></div>`);
     let ok = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
     $('#kok', d.box).onclick = async () => {
-      try { if (await pakaiKode($('#kk', d.box).value)) { ok = true; toast('Frame Sendiri terbuka 🎉'); d.close(); } else toast('Kode salah, dicabut, atau sudah dipakai di perangkat lain'); } catch { toast('Gagal memeriksa kode. Coba lagi.'); }
+      try { if (await pakaiKode($('#kk', d.box).value)) { ok = true; toast('Frame Buatanmu terbuka 🎉'); d.close(); } else toast('Kode salah, dicabut, atau sudah dipakai di perangkat lain'); } catch { toast('Gagal memeriksa kode. Coba lagi.'); }
     };
   });
 }

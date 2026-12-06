@@ -1,20 +1,24 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Pilih Gaya Strip Foto | KilasBooth</title><meta name="description" content="Pilih gaya strip foto atau bingkai instan, lalu mulai jepret.">
-<style>.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:26px}.it{cursor:pointer;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:10px 10px 6px;position:relative;transition:transform .12s;box-shadow:3px 3px 0 var(--ink)}.it:hover{transform:translateY(-4px) rotate(-1deg)}.it canvas{width:100%;display:block;border-radius:6px}.it b{display:block;font-size:.86rem;margin-top:6px}.it small{color:var(--mute)}.it .tape{position:absolute;top:-10px;right:-8px;z-index:2;font-size:.7rem}</style></head><body>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Pilih Frame | Long Distance Photobox</title><meta name="description" content="Koleksi frame Long Distance Photobox: frame memanjang, frame kartu, dan frame buatan sendiri.">
+<style>.lay{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:90px}
+.seg{display:flex;flex-direction:column;border-radius:20px;padding:6px;margin-top:16px}.seg button{text-align:left;border-radius:14px;padding:.75em 1em}
+.lay>*{min-width:0}@media(max-width:860px){.lay{grid-template-columns:1fr;gap:16px}.seg button{padding:.6em .7em;font-size:.9rem}.side{position:static}.seg{flex-direction:row;overflow-x:auto}.seg button{white-space:nowrap;text-align:center;flex:1}.side .tip{display:none}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.it{cursor:pointer;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);padding:10px 10px 8px;position:relative;transition:transform .12s,border-color .12s,box-shadow .12s;text-align:center}.it:hover,.it:focus{transform:translateY(-4px);border-color:var(--acc);box-shadow:var(--sh);outline:0}.it canvas{width:100%;display:block;border-radius:6px}.it b{display:block;font-size:.88rem;margin-top:8px}.it small{color:var(--mute);font-size:.78rem}.it .tape{position:absolute;top:-8px;left:10px;z-index:2;font-size:.68rem;transform:none;border:0;background:var(--acc);color:#fff;border-radius:99px}</style></head><body>
 <div id="flow"></div>
-<main class="wrap sec center" style="padding-top:40px">
-<h1 style="font-size:clamp(1.9rem,5vw,3rem)">Pilih <span class="hand">gayamu</span></h1><p class="lead">Strip foto klasik atau bingkai instan yang bisa kamu hias.</p>
-<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Strip Foto</button><button data-k="instant">🖼️ Bingkai Instan</button><button onclick="location.href='frame.html'">✨ Frame Sendiri</button></div>
-<div class="gal" id="gal"></div></main>
-<section class="wrap prose" id="info" style="padding-bottom:30px"><h2>Dua cara membuat kenangan</h2><h3>Strip Foto</h3><p>Strip vertikal ala bilik foto: 3 atau 4 foto berurutan dengan hitung mundur sebelum tiap jepretan. Ada gaya rol film, batik, piksel, perangko lawas, sampai tema musiman.</p><h3>Bingkai Instan</h3><p>Kartu foto bergaya instan: satu potret besar, dua foto bertumpuk, tiga foto bercerita, atau kolase 2×2. Cocok untuk layar kunci, cerita Instagram, atau buku kenangan.</p><p>Belum tahu ukuran cetaknya? Baca <a href="cerita.html?a=ukuran-strip">panduan ukuran strip</a>.</p></section><div id="ftr"></div>
+<main class="wrap sec" style="padding-top:34px"><div class="lay">
+<aside class="side"><div class="phead" style="margin:0"><h1>Pilih <span class="hand">frame</span></h1><p>Tap yang paling kamu banget, langsung lanjut foto.</p></div>
+<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button onclick="location.href='frame.html'">✨ Punyamu</button></div>
+<div class="card tip small mute" style="margin-top:16px;padding:16px"><b style="color:var(--ink)">Bedanya apaan?</b><br>Memanjang itu 3–4 kotak foto ke bawah, ala photobox klasik. Kartu itu lembaran isi 1–4 foto plus space buat caption. <a href="cerita.html?a=ukuran-strip">Lihat ukuran cetak</a>.</div></aside>
+<div class="gal" id="gal"></div></div></main>
+<div id="ftr"></div>
 <script type="module">
 import {$,$$,flowHeader,shell} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
-$('#flow').outerHTML=flowHeader(2,'bilik.html');shell();
+$('#flow').outerHTML=flowHeader(3,'ritme.html');shell();
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pick=(kind,style)=>{sess={...sess,kind,style};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
 function draw(k){const g=$('#gal');g.innerHTML='';
  for(const s of (k==='strip'?STRIPS:INSTANTS)){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');
   const cv=k==='strip'?renderStrip(s.id,[],{}):renderInstant(s.id,[],{});d.append(cv);
-  d.insertAdjacentHTML('beforeend',(s.tag?'<span class="tape">'+s.tag+'</span>':'')+'<b>'+s.name+'</b><small>'+(k==='strip'?s.n+' foto':s.desc)+'</small>');
+  d.insertAdjacentHTML('beforeend',(s.tag?'<span class="tape">'+s.tag+'</span>':'')+'<b>'+s.name+'</b><small>'+(k==='strip'?s.n+' kotak foto':s.desc)+'</small>');
   d.onclick=()=>pick(k,s.id);d.onkeydown=e=>e.key==='Enter'&&pick(k,s.id);g.append(d);}}
 $$('#seg button[data-k]').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.k)});
 document.fonts.ready.then(()=>draw('strip'));

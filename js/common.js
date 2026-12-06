@@ -34,17 +34,17 @@ export function download(blobOrUrl, name) {
 }
 export async function share({ title, text, url, blob, name }) {
   try {
-    if (blob && navigator.canShare) { const f = new File([blob], name || 'kilasbooth.png', { type: blob.type }); if (navigator.canShare({ files: [f] })) return await navigator.share({ title, text, files: [f] }); }
+    if (blob && navigator.canShare) { const f = new File([blob], name || 'ohsnap-photobox.png', { type: blob.type }); if (navigator.canShare({ files: [f] })) return await navigator.share({ title, text, files: [f] }); }
     if (navigator.share && url) return await navigator.share({ title, text, url });
   } catch (e) { if (e.name === 'AbortError') return; }
   if (url) return copyText(url);
-  if (blob) download(blob, name || 'kilasbooth.png');
+  if (blob) download(blob, name || 'ohsnap-photobox.png');
 }
 export function shareSheet(url, text) {
   const u = encodeURIComponent(url), t = encodeURIComponent(text);
   const m = modal(`<h3>Bagikan</h3><p class="mute small">${esc(text)}</p><input class="inp" readonly value="${esc(url)}"><div class="row jc" style="margin-top:14px">
   <a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${u}">WhatsApp</a><a class="btn sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=${u}&text=${t}">Telegram</a><a class="btn sm" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${t}&url=${u}">X</a>
-  <button class="btn sm pri" id="cp">Salin tautan</button></div><div class="center" style="margin-top:14px"><button class="btn sm flat" data-close>Tutup</button></div>`);
+  <button class="btn sm pri" id="cp">Salin link</button></div><div class="center" style="margin-top:14px"><button class="btn sm flat" data-close>Tutup</button></div>`);
   $('#cp', m.box).onclick = () => copyText(url);
 }
 export const canvasBlob = (c, type = 'image/png', q) => new Promise((r) => c.toBlob(r, type, q));
@@ -65,28 +65,28 @@ export const gallery = {
 };
 
 /* ---------- kerangka halaman ---------- */
-const NAV = [['bilik.html', 'Bilik'], ['karya.html', 'Ruang Karya'], ['index.html#cara', 'Cara Pakai'], ['cerita.html', 'Cerita'], ['hubungi.html', 'Hubungi']];
+const NAV = [['bilik.html', 'Foto'], ['gaya.html', 'Frame'], ['karya.html', 'Pojok Seru'], ['cerita.html', 'Tips'], ['hubungi.html', 'Kontak']];
+const LOGO = '<a class="logo" href="index.html"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 export function shell() {
   const here = location.pathname.split('/').pop() || 'index.html';
   const h = $('#hdr');
   if (h) {
-    h.outerHTML = `<div class="strip-top">Baru: <a href="karya-kota.html">Jelajah Kota</a> — keliling kota 3D dan foto bareng.</div>
-<header class="hdr"><div class="wrap"><a class="logo" href="index.html">Kilas<i>Booth</i></a>
+    h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
 <nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}">${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn dark sm cta" href="bilik.html">📸 Masuk Bilik</a><a class="sq" href="profil.html" title="Profil" aria-label="Profil">👤</a><button class="sq burger" id="bg" aria-label="Menu">☰</button></div></div></header>`;
+<div class="row"><a class="btn pri sm cta" href="bilik.html">Gas foto</a><a class="sq" href="profil.html" title="Akun" aria-label="Akun">👤</a><button class="sq burger" id="bg" aria-label="Menu">☰</button></div></div></header>`;
     $('#bg').onclick = () => $('#nav').classList.toggle('open');
   }
   const f = $('#ftr');
-  if (f) f.outerHTML = `<footer class="ftr"><div class="wrap"><div class="cols">
-<div><a class="logo" href="index.html">Kilas<i>Booth</i></a><p style="opacity:.8">${CFG.tagline}</p><a class="btn yel sm" style="display:inline-flex;color:#161b33" href="bilik.html">Mulai jepret →</a></div>
-<div><h4>Produk</h4><a href="bilik.html">Bilik</a><a href="gaya.html">Gaya Strip</a><a href="karya.html">Ruang Karya</a><a href="index.html#cara">Cara Pakai</a></div>
-<div><h4>Umum</h4><a href="tentang.html">Tentang</a><a href="hubungi.html">Hubungi</a><a href="cerita.html">Cerita</a><a href="profil.html">Profil</a><a href="frame.html">Frame Sendiri</a></div>
-<div><h4>Panduan</h4><a href="cerita.html?a=ukuran-strip">Ukuran Strip</a><a href="cerita.html?a=ide-pose">Ide Pose</a><a href="cerita.html?a=cetak-strip">Cara Cetak Strip</a><a href="cerita.html?a=kamera-bermasalah">Kamera Bermasalah</a></div>
-<div><h4>Legal</h4><a href="privasi.html">Kebijakan Privasi</a><a href="ketentuan.html">Ketentuan Layanan</a><a href="pedoman.html">Pedoman Komunitas</a></div>
-</div><div class="btm">© ${new Date().getFullYear()} ${CFG.brand}. Hak cipta dilindungi.</div></div></footer>`;
+  if (f) f.outerHTML = `<footer class="ftr"><div class="wrap">
+<div class="topf"><div>${LOGO}<p>${CFG.tagline}</p></div><a class="btn pri" href="bilik.html">Gas foto</a></div>
+<div class="cols">
+<div><h4>Photobox</h4><a href="bilik.html">Mulai foto</a><a href="gaya.html">Koleksi frame</a><a href="frame.html">Frame punyamu</a><a href="cetak.html">Cetak di booth</a></div>
+<div><h4>Pojok Seru</h4><a href="karya-kota.html">Kota Mini</a><a href="rakit-bareng.html">Susun Bareng</a><a href="kaset.html">Pesan Suara</a><a href="surat.html">Surat Digital</a><a href="radio.html">Suara Acak</a></div>
+<div><h4>Bantuan</h4><a href="index.html#alur">Cara mainnya</a><a href="cerita.html">Tips &amp; panduan</a><a href="tentang.html">Tentang kami</a><a href="hubungi.html">Kontak</a><a href="profil.html">Akun &amp; galeri</a></div>
+</div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi.html">Privasi</a><a href="ketentuan.html">Syarat pakai</a><a href="pedoman.html">Aturan komunitas</a></span></div></div></footer>`;
 }
 export function flowHeader(step, back = 'index.html') {
-  const s = ['Bilik', 'Gaya', 'Jepret & Simpan'];
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali">←</a><nav class="steps" aria-label="Langkah">${s.map((t, i) => `${i ? '<i></i>' : ''}<span class="${i + 1 === step ? 'on' : ''}">0${i + 1} <b>${t}</b></span>`).join('')}</nav><a class="sq" href="profil.html" aria-label="Profil">👤</a></header>`;
+  const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
+  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali">←</a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil.html" aria-label="Akun">👤</a></header>`;
 }
 shell();

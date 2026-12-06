@@ -1,13 +1,13 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Hubungi | KilasBooth</title><meta name="description" content="Kirim pertanyaan, laporan galat, atau ide untuk KilasBooth."></head><body>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Kontak | Long Distance Photobox</title><meta name="description" content="Kirim pertanyaan, laporan galat, atau ide untuk Long Distance Photobox."></head><body>
 <div id="hdr"></div>
-<main class="wrap sec"><div style="max-width:720px;margin:0 auto"><h1 class="center">Ada yang mau <span class="hand">disampaikan?</span></h1><p class="lead center">Laporan galat, ide fitur, kerja sama, atau sekadar menyapa.</p>
+<main class="wrap sec"><div style="max-width:720px;margin:0 auto"><h1 class="center">Mau ngobrol <span class="hand">sama kami?</span></h1><p class="lead center">Ada kendala, ide, atau ajakan collab? Spill aja di sini.</p>
 <form class="card col" id="fm"><label class="f">Nama<input class="inp" id="n" maxlength="60" placeholder="Nama panggilan"></label><label class="f">Email atau kontak (opsional)<input class="inp" id="e" maxlength="120" placeholder="agar bisa kami balas"></label>
 <label class="f">Topik<select class="inp" id="t"><option>Pertanyaan</option><option>Laporan galat</option><option>Ide fitur</option><option>Kerja sama</option><option>Minta hapus konten</option></select></label>
 <label class="f">Pesan<textarea class="inp" id="m" rows="6" maxlength="2000" required placeholder="Tulis pesanmu di sini"></textarea></label><button class="btn pri">Kirim pesan</button></form>
 <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Email</h3><a id="em"></a></div><div class="card"><h3>Instagram</h3><a id="ig" target="_blank" rel="noopener"></a></div></div></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
-import {$,toast,CFG} from './js/common.js';import {putItem} from './js/awan.js';
+import {$,toast,CFG} from './js/common.js';import {putItem} from './js/awan.js';import {muatSetelan} from './js/setelan.js';await muatSetelan();
 $('#em').textContent=CFG.email;$('#em').href='mailto:'+CFG.email;$('#ig').textContent='@'+CFG.instagram;$('#ig').href='https://instagram.com/'+CFG.instagram;
 $('#n').value=localStorage.kb_nama||'';
 $('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await putItem('masukan',{nama:$('#n').value,kontak:$('#e').value,topik:$('#t').value,pesan:$('#m').value,hal:'hubungi'});$('#m').value='';toast('Terkirim. Terima kasih!')}catch{toast('Gagal mengirim. Coba lagi.')}b.disabled=false};</script></body></html>

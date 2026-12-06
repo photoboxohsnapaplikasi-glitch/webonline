@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Atur Ritme Foto | Long Distance Photobox</title>
+<style>.set{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 24px;align-items:center;padding:20px 0;border-bottom:1.5px solid var(--bd)}.set:last-child{border-bottom:0}.set h3{margin:0}.set p{margin:2px 0 0}@media(max-width:700px){.set{grid-template-columns:1fr}}
+.gr{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.gr.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt2{border:1.5px solid var(--bd);border-radius:16px;background:#fff;padding:12px 14px;text-align:center;font-weight:800;line-height:1.25}.opt2 small{display:block;font-weight:600;color:var(--mute);font-size:.8rem;margin-top:2px}
+.dock{position:sticky;bottom:12px;margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 12px 12px 20px;border-radius:999px}.dock span{font-weight:700;font-size:.92rem;min-width:0}@media(max-width:560px){.dock{border-radius:20px;flex-direction:column;align-items:stretch;padding:14px;text-align:center}}</style></head><body>
+<div id="flow"></div>
+<main class="wrap sec" style="padding-top:34px;max-width:860px"><div class="phead"><h1>Set <span class="hand">ritme</span> fotomu</h1><p>Tiga setting cepat biar sesinya sesuai vibes kamu.</p></div>
+<div class="card" style="padding:4px 24px">
+<div class="set"><div><h3>Asal foto</h3><p class="mute small">Foto langsung atau pakai yang udah ada.</p></div><div class="gr two" data-g="src">
+<button class="opt2" data-v="live">📷 Kamera<small>Cekrek sekarang</small></button>
+<button class="opt2" data-v="upload">🖼️ Galeri<small>Upload dari HP</small></button></div>
+<p class="small hide" id="noUp" style="grid-column:1/-1;margin:0;color:var(--acc)">Upload dari galeri cuma bisa di mode Sendirian.</p></div>
+<div id="liveOnly"><div class="set"><div><h3>Timer</h3><p class="mute small">Waktu buat siap-siap pose.</p></div><div class="gr" data-g="timer">
+<button class="opt2" data-v="3">3 detik<small>Sat-set</small></button>
+<button class="opt2" data-v="5">5 detik<small>Santuy</small></button>
+<button class="opt2" data-v="10">10 detik<small>Slow aja</small></button></div></div>
+<div class="set"><div><h3>Cara cekrek</h3><p class="mute small">Auto semua atau kamu yang pegang kendali.</p></div><div class="gr two" data-g="auto">
+<button class="opt2" data-v="1">Auto<small>Sekali klik, semua kotak keisi</small></button>
+<button class="opt2" data-v="0">Manual<small>Klik tiap mau foto</small></button></div></div></div>
+</div>
+<div class="card dock"><span id="sum"></span><button class="btn pri" id="go">Lanjut pilih frame →</button></div></main>
+<script type="module">import {$,$$,flowHeader} from './js/common.js';
+$('#flow').outerHTML=flowHeader(2,'bilik.html');
+const sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};const multi=sess.mode!=='solo';
+const v={src:multi?'live':(sess.src||'live'),timer:String(sess.timer||3),auto:sess.auto===false?'0':'1'};
+const paint=()=>{$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.classList.toggle('on',b.dataset.v===v[g.dataset.g])));$('#liveOnly').classList.toggle('hide',v.src==='upload');$('#sum').textContent=v.src==='upload'?'Upload dari galeri':'Kamera · timer '+v.timer+' detik · '+(v.auto==='1'?'auto':'manual')};
+$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.onclick=()=>{if(multi&&g.dataset.g==='src'&&b.dataset.v==='upload'){$('#noUp').classList.remove('hide');return}v[g.dataset.g]=b.dataset.v;paint()}));
+$('#go').onclick=()=>{sessionStorage.setItem('kb_sess',JSON.stringify({...sess,src:v.src,timer:+v.timer,auto:v.auto==='1'}));location.href='gaya.html'};paint();
+</script></body></html>
