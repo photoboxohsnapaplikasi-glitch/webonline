@@ -181,12 +181,13 @@ function buildTools() {
 /* ---------- cetak ---------- */
 const toCetak = (on) => { $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); $('#bLive').disabled = !liveBlob; window.scrollTo(0, 0); };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
+let bukaGratis = false;
 // Unduh: gratis pakai kode unduh dari bio IG/TikTok (dengan watermark) atau premium tanpa watermark.
 async function gerbang() {
   await muatSetelan();
-  try { if (await akses()) return 'pro'; } catch { }
+  try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · download tanpa watermark'); return 'pro'; } } catch { }
   const H = CFG.unduhHash;
-  if (H ? localStorage.getItem('kb_unduh') === H : localStorage.getItem('kb_follow')) return 'free';
+  if (bukaGratis) return 'free';
   return new Promise((res) => {
     const ig = `https://instagram.com/${esc(CFG.instagram)}`, tt = `https://www.tiktok.com/@${esc(CFG.tiktok)}`;
     const d = modal(`<h3>Download fotomu</h3>
@@ -199,8 +200,8 @@ ${H ? '<div class="row" style="margin-top:10px"><input class="inp" id="gK" place
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Batal</button></div>`);
     let ok = null; const fin = (v) => { ok = v; d.close(); };
     const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
-    if (!H) { const fol = () => { localStorage.setItem('kb_follow', '1'); setTimeout(() => fin('free'), 600); }; $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol; }
-    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { localStorage.setItem('kb_unduh', h); toast('Kodenya bener, makasih udah mampir 💖'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
+    if (!H) { const fol = () => { bukaGratis = true; setTimeout(() => fin('free'), 600); }; $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol; }
+    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { bukaGratis = true; toast('Kodenya bener, makasih udah mampir 💖'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
     $('#gPro', d.box).onclick = async () => { if (await premium()) fin('pro'); };
   });
 }
@@ -213,7 +214,7 @@ function watermark(cv) {
   return c;
 }
 const hasil = (g) => g === 'pro' ? outCanvas : watermark(outCanvas);
-async function premium() { try { if (await akses()) return true; return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Gagal memeriksa akses premium'); return false; } }
+async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Gagal memeriksa akses premium'); return false; } }
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const W = 480, H = 360, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();

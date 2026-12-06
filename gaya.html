@@ -6,13 +6,14 @@
 <div id="flow"></div>
 <main class="wrap sec" style="padding-top:34px"><div class="lay">
 <aside class="side"><div class="phead" style="margin:0"><h1>Pilih <span class="hand">frame</span></h1><p>Tap yang paling kamu banget, langsung lanjut foto.</p></div>
-<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button onclick="location.href='frame.html'">✨ Punyamu</button></div>
+<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button id="punya">🔒 Punyamu</button></div>
 <div class="card tip small mute" style="margin-top:16px;padding:16px"><b style="color:var(--ink)">Bedanya apaan?</b><br>Memanjang itu 3–4 kotak foto ke bawah, ala photobox klasik. Kartu itu lembaran isi 1–4 foto plus space buat caption. <a href="cerita.html?a=ukuran-strip">Lihat ukuran cetak</a>.</div></aside>
 <div class="gal" id="gal"></div></div></main>
 <div id="ftr"></div>
 <script type="module">
 import {$,$$,flowHeader,shell} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
 $('#flow').outerHTML=flowHeader(3,'ritme.html');shell();
+import('./js/frameku.js').then(async({akses,layarBayar})=>{const b=$('#punya');let a=null;try{a=await akses()}catch{}if(a)b.textContent='✨ Punyamu';b.onclick=async e=>{e.stopPropagation();try{if(!a&&!(await layarBayar('Buka Frame Punyamu')&&(a=await akses())))return}catch{return}location.href='frame.html'}});
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pick=(kind,style)=>{sess={...sess,kind,style};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
 function draw(k){const g=$('#gal');g.innerHTML='';
