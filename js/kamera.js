@@ -118,16 +118,25 @@ $('#shoot').onclick = () => {
 };
 
 /* ---------- hasil ---------- */
-let outCanvas;
+let outCanvas, base, raf = 0;
+const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 function render() {
-  outCanvas = sess.kind === 'kustom' ? renderKustom(sess.frame, fimg, S.shots, { filter: S.filter }) : sess.kind === 'strip' ? renderStrip(sess.style, S.shots, { filter: S.filter, date: S.date, scale: 2 }) : renderInstant(sess.style, S.shots, { ...S.opt, filter: S.filter, date: S.date });
-  if (sess.kind !== 'instant') { // stiker & coretan untuk hasil foto dan frame sendiri
-    const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
-    for (const k of S.opt.stickers) { c.font = `${k.s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; c.fillText(k.e, k.x, k.y); }
+  base = sess.kind === 'kustom' ? renderKustom(sess.frame, fimg, S.shots, { filter: S.filter }) : sess.kind === 'strip' ? renderStrip(sess.style, S.shots, { filter: S.filter, date: S.date, scale: 2 }) : renderInstant(sess.style, S.shots, { ...S.opt, stickers: [], strokes: [], filter: S.filter, date: S.date });
+  if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
+    outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
+    const pv = $('#pv'); pv.innerHTML = ''; pv.append(outCanvas); bindCanvas(outCanvas);
   }
-  const pv = $('#pv'); pv.innerHTML = ''; pv.append(outCanvas); bindCanvas(outCanvas); $('#pv2').src = ''; 
+  compose(); $('#pv2').src = '';
 }
+function compose() { // foto dasar + coretan + stiker
+  const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (k.p.length === 1) c.lineTo(k.p[0][0] + .1, k.p[0][1]); c.stroke(); }
+  for (const k of S.opt.stickers) { c.font = `${k.s}px ${EMO}`; c.fillText(k.e, k.x, k.y); }
+  outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
+}
+const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compose(); }); };
+const pilihStiker = (k) => { S.sel = k; const r = $('#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $('#szv').textContent = r.value + '%'; } };
 let savedOnce = false;
 async function showResult() {
   $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
@@ -142,12 +151,11 @@ $('#spot').onclick = async () => { sessionStorage.setItem('kb_spot', outCanvas.t
 
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
-  const tabs = k === 'instant' ? ['Efek', 'Stiker', 'Coret', 'Latar', 'Teks', 'Tanggal', 'Tata'] : k === 'strip' ? ['Efek', 'Stiker', 'Coret', 'Frame'] : ['Efek', 'Stiker', 'Coret'];
+  const tabs = k === 'instant' ? ['Efek', 'Stiker', 'Coret', 'Latar', 'Teks', 'Tanggal'] : ['Efek', 'Stiker', 'Coret'];
   t.innerHTML = `<h3>Edit fotomu</h3><div class="tabs">${tabs.map((x, i) => `<button class="chip ${i ? '' : 'on'}" data-tab="${x}">${x}</button>`).join('')}</div>
 <div data-p="Efek"><div class="chips" id="rF" style="flex-wrap:wrap"></div></div>
-<div data-p="Stiker" class="hide"><p class="small mute">Ketuk untuk menambah. Seret di foto untuk memindah, ketuk dua kali untuk menghapus.</p><div id="stk"></div></div>
-<div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><button class="btn sm" id="undo" style="margin-top:10px">↶ Urungkan</button></div>
-<div data-p="Frame" class="hide"><div class="chips" id="rS" style="flex-wrap:wrap"></div></div><div data-p="Tata" class="hide"><div class="chips" id="rT"></div></div>
+<div data-p="Stiker" class="hide"><p class="small mute">Tap stiker buat nambah. Seret di foto buat geser, tap 2x buat hapus. Tap stikernya dulu, terus atur ukurannya di bawah.</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
+<div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px">↶ Urungkan</button></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
 <div data-p="Teks" class="hide"><label class="f">Tulisan (maks. 80)</label><input class="inp" id="cap" maxlength="80" placeholder="Tulis sesuatu yang manis…"></div>
 <div data-p="Tanggal" class="hide"><label class="row"><input type="checkbox" id="sd" checked> Tampilkan tanggal</label><label class="f">Lokasi</label><input class="inp" id="loc" maxlength="40" placeholder="mis. Yogyakarta"></div>`;
@@ -156,13 +164,12 @@ function buildTools() {
   const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
   chips($('#rF'), FILTERS, () => S.filter, (id) => { S.filter = id; render(); });
   $('#stk').innerHTML = Object.entries(STICKERS).map(([n, v]) => `<div class="small mute">${n}</div><div>${[...new Intl.Segmenter().segment(v)].map((x) => `<button class="stk">${x.segment}</button>`).join('')}</div>`).join('');
-  $$('.stk').forEach((b) => b.onclick = () => { const W = outCanvas.width, H = outCanvas.height; S.opt.stickers.push({ e: b.textContent, x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * .13) }); render(); });
+  $$('.stk').forEach((b) => b.onclick = () => { const W = outCanvas.width, H = outCanvas.height; const k = { e: b.textContent, x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) }; S.opt.stickers.push(k); S.sel = k; compose(); });
+  $('#sz').oninput = (e) => { $('#szv').textContent = e.target.value + '%'; if (S.sel && S.opt.stickers.includes(S.sel)) { S.sel.s = Math.round(outCanvas.width * (+e.target.value) / 100); recompose(); } };
+  S.drawW = S.drawW || 10; $('#dw').value = S.drawW; $('#dwv').textContent = S.drawW; $('#dw').oninput = (e) => { S.drawW = +e.target.value; $('#dwv').textContent = S.drawW; };
   S.drawCol = S.drawCol || '#e8447f'; sw($('#dcol'), S.drawCol, (c) => { S.drawCol = c; });
-  $('#dr').checked = !!S.drawing; $('#dr').onchange = (e) => { S.drawing = e.target.checked; }; $('#undo').onclick = () => { S.opt.strokes.pop(); render(); };
-  const reset = () => { S.opt.stickers = []; S.opt.strokes = []; };
-  if (k === 'strip') chips($('#rS'), STRIPS.filter((x) => x.n <= S.shots.length), () => sess.style, (id) => { sess.style = id; render(); });
+  $('#dr').checked = !!S.drawing; $('#dr').onchange = (e) => { S.drawing = e.target.checked; compose(); }; $('#undo').onclick = () => { S.opt.strokes.pop(); compose(); };
   if (k === 'instant') {
-    chips($('#rT'), INSTANTS.filter((x) => x.n <= S.shots.length), () => sess.style, (id) => { sess.style = id; reset(); render(); });
     sw($('#cols'), S.opt.bg, (c) => { S.opt.bg = c; render(); });
     chips($('#pats'), PATTERNS, () => S.opt.pattern, (id) => { S.opt.pattern = id; render(); });
     $('#cap').value = S.opt.caption; $('#cap').oninput = (e) => { S.opt.caption = e.target.value; render(); };
@@ -205,15 +212,17 @@ $('#bBooth').onclick = () => { try { sessionStorage.setItem('kb_cetak', outCanva
 
 function bindCanvas(cv) {
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  let drag = null, stroke = null, lastTap = 0;
+  let drag = null, off = [0, 0], stroke = null, lastTap = 0;
   cv.onpointerdown = (e) => {
-    const [x, y] = pt(e); cv.setPointerCapture(e.pointerId);
-    if (S.drawing) { stroke = { c: S.drawCol, w: 10, p: [[x, y]] }; S.opt.strokes.push(stroke); return; }
+    const [x, y] = pt(e);
+    if (S.drawing) { cv.setPointerCapture(e.pointerId); stroke = { c: S.drawCol, w: Math.round((S.drawW || 10) * cv.width / 1200), p: [[x, y]] }; S.opt.strokes.push(stroke); recompose(); return; }
     const i = S.opt.stickers.findLastIndex((s) => Math.abs(s.x - x) < s.s * .6 && Math.abs(s.y - y) < s.s * .6); if (i < 0) return;
-    if (Date.now() - lastTap < 320) { S.opt.stickers.splice(i, 1); render(); return; } lastTap = Date.now(); drag = S.opt.stickers[i];
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    if (Date.now() - lastTap < 320) { S.opt.stickers.splice(i, 1); S.sel = null; lastTap = 0; compose(); return; }
+    lastTap = Date.now(); drag = S.opt.stickers.splice(i, 1)[0]; S.opt.stickers.push(drag); off = [drag.x - x, drag.y - y]; pilihStiker(drag);
   };
-  cv.onpointermove = (e) => { if (!drag && !stroke) return; const [x, y] = pt(e); if (stroke) { stroke.p.push([x, y]); const c = cv.getContext('2d'), p = stroke.p; c.strokeStyle = stroke.c; c.lineWidth = stroke.w; c.lineCap = 'round'; c.beginPath(); c.moveTo(...p[p.length - 2]); c.lineTo(x, y); c.stroke(); } else { drag.x = x; drag.y = y; S._mv = true; } };
-  cv.onpointerup = () => { const d = drag; drag = null; stroke = null; if (d && S._mv) { S._mv = false; render(); } };
+  cv.onpointermove = (e) => { if (!drag && !stroke) return; const [x, y] = pt(e); if (stroke) stroke.p.push([x, y]); else { drag.x = x + off[0]; drag.y = y + off[1]; } recompose(); };
+  cv.onpointerup = cv.onpointercancel = () => { drag = null; stroke = null; };
 }
 
 /* ---------- sesi bareng ---------- */

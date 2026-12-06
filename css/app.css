@@ -78,3 +78,4 @@ details.faq{border-radius:16px;margin:0}details.faq summary{list-style:none;disp
 .lock{border-color:#f0bd4f}
 .phead{display:grid;gap:6px;margin-bottom:26px}.phead h1{font-size:clamp(1.9rem,4.6vw,3rem);margin:0}.phead p{margin:0;color:var(--mute);font-size:1.08rem;max-width:620px}
 .ftr a.logo{display:grid;margin:0}.ftr .topf .btn{display:inline-flex;color:#fff;margin:0}
+.rng{width:100%;accent-color:var(--acc);margin:4px 0 12px}
