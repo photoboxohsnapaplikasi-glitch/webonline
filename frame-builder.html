@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><meta name="robots" content="noindex"><title>Layout Builder | Long Distance Photobox</title>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/admin.css"><meta name="robots" content="noindex"><title>Layout Builder | OHSNAP PHOTOBOX</title>
 <style>
 body{background:#fff;overflow:hidden}
 .lb{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh}
@@ -22,31 +22,32 @@ body{background:#fff;overflow:hidden}
 .hint{font-size:.76rem;color:var(--mute);margin:6px 0 0}
 .sll{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
 .si{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:12px;padding:6px 8px;font-size:.8rem;cursor:pointer}.si.on{border-color:var(--acc);background:var(--soft)}
-.si i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}.si b{flex:1}.si button{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:800}.si button:hover{background:#0001}
+.si i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}.si b{flex:1}.si button{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:800}.si button:hover{background:#0001}.si button{display:inline-flex}.si .ic{width:15px;height:15px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 label{font-size:.68rem;font-weight:800;color:var(--mute)}.g4 .inp{padding:6px 7px}
 .bt3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bt3 .btn{padding:7px 4px;font-size:.78rem}
 .ft{position:fixed;right:0;bottom:0;width:360px;box-sizing:border-box;padding:12px 16px;background:#fff;border-top:1px solid var(--bd);border-left:1px solid var(--bd);display:flex;gap:8px}.ft .btn{flex:1}
 .err{font-size:.76rem;color:#b02a2a;margin:0 0 6px}
 @media(max-width:860px){body{overflow:auto}.lb{grid-template-columns:1fr;height:auto}.cv{height:62vh}.side{border-left:0;padding-bottom:120px}.ft{width:100%}.kb{display:none}}
+.cv .bar a,.cv .bar button{display:inline-flex;align-items:center;gap:6px}.cv .bar .ic{width:16px;height:16px}.side h4{font-family:'Plus Jakarta Sans',sans-serif}
 </style></head><body>
 <div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2>Login admin dulu</h2><p class="mute">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin.html">Ke halaman admin</a></div>
 <div class="lb hide" id="app">
-<div class="cv"><div class="bar"><a href="admin.html#frame">← Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar">+</button><button id="zf">Pas</button><button id="pv">👁 Pratinjau</button></div>
+<div class="cv"><div class="bar"><a href="admin.html#frame" data-ic="back">Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar">+</button><button id="zf">Pas</button><button id="pv" data-ic="eye">Pratinjau</button></div>
 <div class="wrap" id="wrap"><div class="stage" id="stg"><canvas class="bg" id="bgc"></canvas></div></div>
-<div class="kb"><kbd>1</kbd> kotak · <kbd>2</kbd> rounded · <kbd>3</kbd> lingkaran<br><kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>←↑→↓</kbd> geser (<kbd>Shift</kbd> ×10)</div></div>
+<div class="kb"><kbd>1</kbd> kotak · <kbd>2</kbd> rounded · <kbd>3</kbd> lingkaran<br><kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>Panah</kbd> geser (<kbd>Shift</kbd> ×10)</div></div>
 <aside class="side">
 <h4>Ukuran foto</h4><div class="row" style="gap:8px"><select class="inp" id="uk" style="flex:1"></select><div class="chip" id="or"><button data-v="potret">Potret</button><button data-v="lanskap">Lanskap</button></div></div><p class="hint" id="ukI"></p>
 <h4>Background frame <span id="bgN" class="small" style="text-transform:none;letter-spacing:0"></span></h4>
-<label class="btn sm" style="cursor:pointer;width:100%;box-sizing:border-box;text-align:center">⬆ Upload PNG / JPG / WebP (maks 8 MB)<input type="file" id="bgF" accept="image/png,image/jpeg,image/webp" hidden></label>
+<label class="btn sm" style="cursor:pointer;width:100%;box-sizing:border-box;text-align:center" data-ic="upload">Upload PNG / JPG / WebP (maks 8 MB)<input type="file" id="bgF" accept="image/png,image/jpeg,image/webp" hidden></label>
 <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="bgX" style="flex:1">Hapus background</button></div>
 <label class="f" style="margin-top:10px">Posisi foto</label><div class="chip" id="ps"><button data-v="0">Di belakang frame</button><button data-v="1">Di atas frame</button></div>
 <p class="hint">Di belakang frame: pakai PNG dengan lubang transparan, foto kelihatan lewat lubangnya. Di atas frame: foto ditempel di atas gambar.</p>
 <h4>Deteksi slot otomatis</h4>
-<div class="bt3" style="grid-template-columns:1fr 1fr"><button class="btn sm" id="det">✨ Deteksi area transparan</button><button class="btn sm" id="pick">🎯 Ambil warna jadi transparan</button></div>
+<div class="bt3" style="grid-template-columns:1fr"><button class="btn sm" id="det" data-ic="wand">Deteksi area transparan</button><button class="btn sm" id="pick" data-ic="target">Ambil warna jadi transparan</button></div>
 <label class="f" style="margin-top:8px">Toleransi warna <b id="tolV">30</b></label><input type="range" id="tol" min="0" max="120" value="30" style="width:100%">
 <p class="hint" id="pickI">Background polos di area foto? Klik "Ambil warna", lalu klik area itu di kanvas. Warnanya jadi transparan dan slot dideteksi otomatis.</p>
 <h4>Slot foto <span id="slN">0</span></h4>
-<div class="bt3"><button class="btn sm" data-add="rect">▭ Kotak</button><button class="btn sm" data-add="round">▢ Rounded</button><button class="btn sm" data-add="circle">◯ Lingkaran</button></div>
+<div class="bt3"><button class="btn sm" data-add="rect">Kotak</button><button class="btn sm" data-add="round">Rounded</button><button class="btn sm" data-add="circle">Lingkaran</button></div>
 <div class="sll" id="sll"></div>
 <div id="slE" class="hide" style="margin-top:10px"><div class="g4"><div><label>X</label><input class="inp" type="number" data-k="x"></div><div><label>Y</label><input class="inp" type="number" data-k="y"></div><div><label>Lebar</label><input class="inp" type="number" data-k="w"></div><div><label>Tinggi</label><input class="inp" type="number" data-k="h"></div></div>
 <div class="row" style="gap:6px;margin-top:6px"><select class="inp" id="slB" style="flex:1"><option value="rect">Kotak</option><option value="round">Rounded</option><option value="circle">Lingkaran</option></select><select class="inp" id="slF" style="flex:1"></select></div><p class="hint">Dua slot bisa pakai nomor foto yang sama (mis. strip kembar kiri-kanan).</p></div>

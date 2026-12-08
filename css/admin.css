@@ -1,0 +1,22 @@
+/* Backend OHSNAP PHOTOBOX: tampilan rapi, datar, simetris */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+:root{--bd:#f1d5e0;--soft:#fdeef4;--ink:#2f1a27;--mute:#7d6573;--acc:#e8447f;--r:14px;--sh:0 1px 2px rgba(47,26,39,.05)}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:.94rem;background:#fbf6f8;background-image:none;color:var(--ink)}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.015em;font-weight:800}
+h3{font-size:1.02rem;margin:0 0 12px}
+.ic{width:18px;height:18px;flex:none}
+.btn{gap:8px;padding:.62em 1.1em;border-radius:10px;border:1px solid var(--bd);background:#fff;box-shadow:none;font-weight:700;font-size:.88rem;color:var(--ink);line-height:1.2;transition:background .12s,border-color .12s}
+.btn:hover,.btn:active{transform:none;box-shadow:none;background:var(--soft);border-color:#eab8cb}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:#d93a73;border-color:#d93a73}
+.btn.sm{padding:.45em .85em;font-size:.82rem;box-shadow:none}.btn.sm .ic{width:16px;height:16px}
+.btn.ico-only{padding:.45em;aspect-ratio:1}
+.inp,.sel{border:1px solid var(--bd);border-radius:10px;background:#fff;padding:.62em .9em;font-size:.9rem;transition:border-color .12s,box-shadow .12s}
+.inp:focus,.sel:focus{border-color:var(--acc);box-shadow:0 0 0 3px #e8447f22;outline:none}
+label.f{font-weight:700;font-size:.8rem;color:var(--mute);margin:12px 0 6px;letter-spacing:.01em}
+.card,.box{border:1px solid var(--bd);border-radius:16px;box-shadow:0 20px 50px rgba(47,26,39,.12)}
+.box h3{font-size:1.1rem}
+.toast{border-radius:10px;font-size:.88rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;font-weight:700;background:var(--soft);padding:1px 6px;border-radius:6px}
+kbd{font-family:inherit}
+.brandmark{display:flex;align-items:center;gap:11px}.brandmark img{width:42px;height:42px;border-radius:50%;flex:none}
+.brandmark b{display:block;font-weight:800;font-size:.95rem;letter-spacing:.06em;color:var(--ink);line-height:1.15}.brandmark small{display:block;font-size:.72rem;font-weight:600;color:var(--mute);letter-spacing:.02em}

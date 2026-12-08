@@ -2,6 +2,8 @@ import { $, $$, toast, esc, modal, loadImg, canvasBlob } from './common.js';
 import { admin, sandiAdmin, renderKustom, deteksiSlot, jumlahFoto } from './frameku.js';
 import { upload } from './awan.js';
 import { UKURAN, JENIS, ukuranById, dimensi } from './layout.js';
+import { ic, pasangIkon } from './ikon.js';
+pasangIkon();
 
 const WARNA = ['#ff4f8b', '#3aa0ff', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6', '#ef4444', '#6366f1'];
 const S = { id: null, nama: '', jenis: [], kategori: [], ukuran: '4R', orientasi: 'potret', w: 1200, h: 1800, bg: null, atas: false, slots: [], event: false };
@@ -36,7 +38,7 @@ function gambarSlot() {
     stg.append(d);
   });
   $('#slN').textContent = S.slots.length;
-  $('#sll').innerHTML = S.slots.map((s, i) => `<div class="si${i === sel ? ' on' : ''}" data-i="${i}" style="--c:${WARNA[i % WARNA.length]}"><i></i><b>Slot ${i + 1} · Foto ${s.foto || i + 1}</b><small class="mute">${{ rect: '▭', round: '▢', circle: '◯' }[s.bentuk || 'rect']} ${Math.round(s.w)}×${Math.round(s.h)}</small><button data-a="u" title="Naik">↑</button><button data-a="d" title="Turun">↓</button><button data-a="x" title="Hapus">✕</button></div>`).join('') || '<p class="hint">Belum ada slot. Tambah manual atau pakai deteksi otomatis.</p>';
+  $('#sll').innerHTML = S.slots.map((s, i) => `<div class="si${i === sel ? ' on' : ''}" data-i="${i}" style="--c:${WARNA[i % WARNA.length]}"><i></i><b>Slot ${i + 1} · Foto ${s.foto || i + 1}</b><small class="mute">${{ rect: 'Kotak', round: 'Rounded', circle: 'Lingkaran' }[s.bentuk || 'rect']} ${Math.round(s.w)}×${Math.round(s.h)}</small><button data-a="u" title="Naik">${ic('up')}</button><button data-a="d" title="Turun">${ic('down')}</button><button data-a="x" title="Hapus">${ic('x')}</button></div>`).join('') || '<p class="hint">Belum ada slot. Tambah manual atau pakai deteksi otomatis.</p>';
   const s = S.slots[sel]; $('#slE').classList.toggle('hide', !s);
   if (s) {
     $$('#slE [data-k]').forEach((x) => { if (document.activeElement !== x) x.value = Math.round(s[x.dataset.k]); });
@@ -146,7 +148,7 @@ $('#zf').onclick = pas; addEventListener('resize', pas);
 function contoh(i) {
   const c = document.createElement('canvas'); c.width = 600; c.height = 600; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 600, 600);
   gr.addColorStop(0, ['#ffc2d6', '#c7e3ff', '#d4f5d9', '#ffe7b3'][i % 4]); gr.addColorStop(1, ['#ff8fb4', '#7fb8ff', '#8fdc9e', '#ffc56b'][i % 4]);
-  g.fillStyle = gr; g.fillRect(0, 0, 600, 600); g.font = '260px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['🙂', '😆', '😎', '🥰', '🤪', '😇'][i % 6], 300, 320); return c;
+  g.fillStyle = gr; g.fillRect(0, 0, 600, 600); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(300, 250, 95, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(300, 560, 190, 170, 0, Math.PI, 0); g.fill(); return c;
 }
 $('#pv').onclick = () => {
   if (!S.slots.length) return toast('Tambah slot dulu');
@@ -187,7 +189,7 @@ $('#sv').onclick = async () => {
   if (!r) return $('#gate').classList.remove('hide');
   $('#app').classList.remove('hide'); KAT = r.kategori;
   $('#kt').innerHTML = KAT.map((k) => `<button data-v="${k.id}">${esc(k.nama)}</button>`).join('');
-  $('#ktI').textContent = KAT.length ? 'Boleh pilih lebih dari satu.' : 'Belum ada kategori. Buat lewat tombol 🗂 Kategori di daftar frame.';
+  $('#ktI').textContent = KAT.length ? 'Boleh pilih lebih dari satu.' : 'Belum ada kategori. Buat lewat tombol Kategori di daftar frame.';
   const id = new URLSearchParams(location.search).get('id'), f = id && r.frame.find((x) => x.id === id);
   if (id && !f) toast('Frame nggak ketemu, bikin layout baru');
   if (f) {
