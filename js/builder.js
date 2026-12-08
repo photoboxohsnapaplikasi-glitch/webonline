@@ -1,5 +1,5 @@
 import { $, $$, toast, esc, modal, loadImg, canvasBlob } from './common.js';
-import { admin, sandiAdmin, renderKustom, cariSlot, jumlahFoto } from './frameku.js';
+import { admin, sandiAdmin, renderKustom, deteksiSlot, jumlahFoto } from './frameku.js';
 import { upload } from './awan.js';
 import { UKURAN, JENIS, ukuranById, dimensi } from './layout.js';
 
@@ -121,10 +121,11 @@ $('#ps').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) retu
 
 function deteksi(diam) {
   if (!src) return diam || toast('Upload background dulu');
-  const l = cariSlot(bgc, { max: 30, min: .004, res: 600 });
-  if (!l.length) return diam || toast('Nggak ada area transparan. Coba "Ambil warna" atau tambah slot manual');
-  S.slots = l.map((s, i) => ({ ...s, bentuk: 'rect', foto: i + 1 })); S.atas = false; chip($('#ps'), 0); pilih(-1);
-  toast(l.length + ' slot terdeteksi');
+  const d = deteksiSlot(bgc);
+  if (!d) return diam || toast('Nggak ketemu kotak foto. Coba "Ambil warna" atau tambah slot manual');
+  if (d.kotak) { const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; c.getContext('2d').drawImage(bgc, 0, 0); src = c; dirty = true; }
+  S.slots = d.slots; S.atas = false; chip($('#ps'), 0); pilih(-1);
+  toast(d.slots.length + ' slot terdeteksi' + (d.kotak ? ' dari kotak warna' : '') + (jumlahFoto(S) < d.slots.length ? ' · strip kembar: ' + jumlahFoto(S) + ' foto' : ''));
 }
 $('#det').onclick = () => deteksi();
 $('#tol').oninput = () => ($('#tolV').textContent = $('#tol').value);

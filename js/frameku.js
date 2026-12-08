@@ -85,6 +85,57 @@ export function cariSlot(img, { max = 6, min = .02, res = 320 } = {}) {
   }
   const row = H * .06; return out.sort((p, q) => (Math.abs(p.y - q.y) < row ? p.x - q.x : p.y - q.y)).slice(0, max).map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), w: Math.round(s.w), h: Math.round(s.h) }));
 }
+// Kotak berwarna polos (mis. hijau) di frame tanpa lubang transparan: dicari lalu dijadikan lubang.
+export function cariKotak(img, { res = 420, tol = 60 } = {}) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, res / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+  const a = g.getImageData(0, 0, w, h).data, seen = new Uint8Array(w * h), reg = [], t2 = tol * tol;
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] || a[i * 4 + 3] < 200) continue;
+    const R = a[i * 4], G = a[i * 4 + 1], B = a[i * 4 + 2], st = [i]; seen[i] = 1;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0, sr = 0, sg = 0, sb = 0;
+    while (st.length) {
+      const p = st.pop(), x = p % w, y = (p - x) / w; n++; sr += a[p * 4]; sg += a[p * 4 + 1]; sb += a[p * 4 + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) {
+        if (q < 0 || seen[q] || a[q * 4 + 3] < 200) continue;
+        const dr = a[q * 4] - R, dg = a[q * 4 + 1] - G, db = a[q * 4 + 2] - B; if (dr * dr + dg * dg + db * db <= t2) { seen[q] = 1; st.push(q); }
+      }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    if (n > w * h * .004 && n / (bw * bh) > .8 && bw * bh < w * h * .7 && bw > w * .06 && bh > h * .03) reg.push({ x: x0, y: y0, w: bw, h: bh, c: [sr / n, sg / n, sb / n] });
+  }
+  if (!reg.length) return null;
+  const sat = (c) => Math.max(...c) - Math.min(...c), mirip = (p, q) => p.reduce((t, v, j) => t + (v - q[j]) ** 2, 0) < 1600;
+  const grup = reg.map((r) => reg.filter((q) => mirip(r.c, q.c))).sort((p, q) => q.length - p.length || sat(q[0].c) - sat(p[0].c))[0];
+  if (grup.length < 2 && sat(grup[0].c) < 120) return null;
+  const warna = grup.reduce((t, r) => t.map((v, j) => v + r.c[j] / grup.length), [0, 0, 0]);
+  return { warna, slots: grup.map((r) => ({ x: Math.round(r.x / k), y: Math.round(r.y / k), w: Math.round(r.w / k), h: Math.round(r.h / k) })) };
+}
+export function lubangi(c, warna, slots, tol = 90) {
+  const g = c.getContext('2d', { willReadFrequently: true });
+  for (const s of slots) {
+    const m = Math.round(Math.min(s.w, s.h) * .03), x = Math.max(0, s.x - m), y = Math.max(0, s.y - m), w = Math.min(c.width - x, s.w + m * 2), h = Math.min(c.height - y, s.h + m * 2);
+    const im = g.getImageData(x, y, w, h), a = im.data;
+    for (let i = 0; i < a.length; i += 4) {
+      const d = Math.sqrt((a[i] - warna[0]) ** 2 + (a[i + 1] - warna[1]) ** 2 + (a[i + 2] - warna[2]) ** 2);
+      if (d < tol) a[i + 3] = 0; else if (d < tol * 1.5) a[i + 3] = Math.min(a[i + 3], Math.round(255 * (d - tol) / (tol * .5)));
+    }
+    g.putImageData(im, x, y);
+  }
+}
+// Dua kotak per baris dan minimal 3 baris = strip kembar: kiri & kanan memakai foto yang sama.
+export function nomorFoto(slots, H) {
+  const rows = []; for (const s of slots) { const r = rows.find((r) => Math.abs(r[0].y - s.y) < H * .04 && Math.abs(r[0].h - s.h) < H * .04); r ? r.push(s) : rows.push([s]); }
+  const kembar = rows.length >= 3 && rows.every((r) => r.length === 2);
+  return slots.map((s, i) => ({ ...s, bentuk: s.bentuk || 'rect', foto: kembar ? rows.findIndex((r) => r.includes(s)) + 1 : i + 1 }));
+}
+// Urutan: lubang transparan → kotak warna polos. Mengubah kanvas bila kotak warna dipakai.
+export function deteksiSlot(c) {
+  let slots = cariSlot(c, { max: 30, min: .004, res: 600 }), kotak = false;
+  if (!slots.length) { const r = cariKotak(c); if (r) { lubangi(c, r.warna, r.slots); slots = r.slots; kotak = true; } }
+  return slots.length ? { slots: nomorFoto(slots, c.height), kotak } : null;
+}
 // Tanpa area transparan: foto ditempel di atas gambar dalam n kotak bertumpuk.
 export function slotBawaan(W, H, n) {
   const mx = W * .08, top = H * .06, bot = H * .14, gap = H * .025, h = (H - top - bot - gap * (n - 1)) / n;
@@ -95,7 +146,7 @@ export async function tambah(file, nama, n = 3) {
   const u = URL.createObjectURL(file); let img; try { img = await loadImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); }
   const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  let slots = cariSlot(c); const atas = !slots.length; if (atas) slots = slotBawaan(c.width, c.height, n);
+  const d = deteksiSlot(c), atas = !d, slots = d ? d.slots : slotBawaan(c.width, c.height, n);
   const url = await upload(await canvasBlob(c, 'image/png'), 'frame');
   const f = { id: uid(8), nama: (nama || 'Frame-ku').slice(0, 30), url, w: c.width, h: c.height, slots, atas };
   simpan([f, ...daftar()]); return f;

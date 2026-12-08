@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}td,th{padding:9px 8px
 <form class="pnl col" id="gs"><h3>Ganti sandi</h3><input class="inp" type="password" id="s2" minlength="8" required placeholder="Sandi baru" autocomplete="new-password"><button class="btn">Ganti</button></form>
 <div class="pnl"><p class="small mute" style="margin:0">Selama login di browser ini, kamu dihitung developer: semua fitur premium gratis dan aktivitasmu tidak ikut dihitung di statistik. Buat tes sebagai pengunjung, pakai tab Incognito.</p></div></section>
 </main></div>
-<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download} from './js/common.js';import {admin,sandiAdmin,setelanPublik,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';
+<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download} from './js/common.js';import {admin,sandiAdmin,setelanPublik,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
@@ -165,9 +165,9 @@ $('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
  for(const file of fs){try{let p;
   if(/json/.test(file.type)||file.name.endsWith('.json')){const j=JSON.parse(await file.text());const l=Array.isArray(j)?j:[j];for(const x of l){if(!x.bg||!x.slots?.length||!x.w||!x.h)continue;const {id,dibuat,diubah,dipakai,urutan,aktif,...r}=x;if(await admin.frameSimpan({...r,kategori:[]}))n++}continue}
   const img=await muatGbr(file),k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  let slots=cariSlot(c,{max:30,min:.004,res:600}),atas=!slots.length;if(atas)slots=slotBawaan(c.width,c.height,3);
+  const dt=deteksiSlot(c),atas=!dt,slots=dt?dt.slots:nomorFoto(slotBawaan(c.width,c.height,3),c.height);
   const bg=await upload(await new Promise(r=>c.toBlob(r,'image/png')),'frame-admin');
-  p={nama:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Frame',jenis:[tebakJenis(c.width,c.height)],kategori:[],ukuran:'4R',orientasi:c.width>c.height?'lanskap':'potret',w:c.width,h:c.height,bg,atas,slots:slots.map((s,i)=>({...s,bentuk:'rect',foto:i+1})),event:false};
+  p={nama:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Frame',jenis:[tebakJenis(c.width,c.height)],kategori:[],ukuran:'4R',orientasi:c.width>c.height?'lanskap':'potret',w:c.width,h:c.height,bg,atas,slots,event:false};
   if(await admin.frameSimpan(p))n++}catch(err){console.warn(err)}}
  toast(n?n+' frame diimport. Cek slot-nya lewat Edit ya':'Import gagal');frames()};
 mulai();

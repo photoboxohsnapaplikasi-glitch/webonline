@@ -6,18 +6,18 @@
 <form class="card col" id="fm" style="margin-top:22px"><h3>Tambah frame</h3>
 <label class="f">Nama frame</label><input class="inp" id="nm" maxlength="30" placeholder="Misal: Wisuda 2026">
 <label class="f">Gambar frame (PNG, JPG, atau WebP)</label><input class="inp" type="file" id="fl" accept="image/png,image/jpeg,image/webp" required>
-<label class="f">Jumlah foto (dipakai kalau gambar tidak punya lubang transparan)</label><select class="inp" id="n"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
-<p class="small mute">Paling rapi: PNG dengan <b>lubang transparan</b> di tiap tempat foto. Lubang dikenali otomatis dan foto muncul di belakang frame. Gambar tanpa lubang dipakai sebagai latar, foto ditempel di atasnya.</p>
+<label class="f">Jumlah foto (cuma dipakai kalau kotak foto nggak ketemu)</label><select class="inp" id="n"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
+<p class="small mute">Tempat foto dikenali otomatis: <b>lubang transparan</b> (PNG) atau <b>kotak warna polos</b>, misalnya kotak hijau. Foto langsung pas di tiap kotak. Kalau ada 2 kotak per baris (strip kembar), kiri dan kanan diisi foto yang sama.</p>
 <button class="btn pri">Unggah frame</button></form>
 <h2 style="margin-top:30px">Frame-ku</h2><p class="mute small" id="ksg">Belum ada frame.</p><div class="gal" id="gal"></div></div></main>
 <div id="ftr"></div>
-<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom} from './js/frameku.js';
+<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto} from './js/frameku.js';
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
 async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').classList.toggle('hide',!!l.length);
  for(const f of l){const d=document.createElement('div');d.className='it';g.append(d);
   try{const cv=renderKustom(f,await muat(f));cv.onclick=()=>pakai(f);d.append(cv)}catch{d.insertAdjacentHTML('beforeend','<p class="small mute">Gambar gagal dimuat</p>')}
-  d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+f.slots.length+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
+  d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+jumlahFoto(f)+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
   d.querySelector('[data-a=p]').onclick=()=>pakai(f);d.querySelector('[data-a=h]').onclick=async()=>{if(await confirmBox('Hapus frame?',f.nama,'Hapus')){hapus(f.id);gambar()}};}}
 async function cek(){let a=null;try{a=await akses()}catch{$('#st').textContent='Gagal memeriksa akses. Muat ulang halaman.';return}
  $('#st').textContent=a==='admin'?'Mode developer · gratis':a?'Akses aktif di perangkat ini':'Belum punya akses';
