@@ -2,25 +2,35 @@
 <style>.lay{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;align-items:start}.side{position:sticky;top:90px}
 .seg{display:flex;flex-direction:column;border-radius:20px;padding:6px;margin-top:16px}.seg button{text-align:left;border-radius:14px;padding:.75em 1em}
 .lay>*{min-width:0}@media(max-width:860px){.lay{grid-template-columns:1fr;gap:16px}.seg button{padding:.6em .7em;font-size:.9rem}.side{position:static}.seg{flex-direction:row;overflow-x:auto}.seg button{white-space:nowrap;text-align:center;flex:1}.side .tip{display:none}}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.it{cursor:pointer;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);padding:10px 10px 8px;position:relative;transition:transform .12s,border-color .12s,box-shadow .12s;text-align:center}.it:hover,.it:focus{transform:translateY(-4px);border-color:var(--acc);box-shadow:var(--sh);outline:0}.it canvas{width:100%;display:block;border-radius:6px}.it b{display:block;font-size:.88rem;margin-top:8px}.it small{color:var(--mute);font-size:.78rem}.it .tape{position:absolute;top:-8px;left:10px;z-index:2;font-size:.68rem;transform:none;border:0;background:var(--acc);color:#fff;border-radius:99px}</style></head><body>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.it{cursor:pointer;border:1.5px solid var(--bd);border-radius:16px;background:var(--card);padding:10px 10px 8px;position:relative;transition:transform .12s,border-color .12s,box-shadow .12s;text-align:center}.it:hover,.it:focus{transform:translateY(-4px);border-color:var(--acc);box-shadow:var(--sh);outline:0}.it canvas{width:100%;display:block;border-radius:6px}.it b{display:block;font-size:.88rem;margin-top:8px}.it small{color:var(--mute);font-size:.78rem}.it .tape{position:absolute;top:-8px;left:10px;z-index:2;font-size:.68rem;transform:none;border:0;background:var(--acc);color:#fff;border-radius:99px}.kat{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}.kat button{all:unset;cursor:pointer;white-space:nowrap;padding:6px 14px;border-radius:99px;border:1.5px solid var(--bd);background:var(--card);font-weight:700;font-size:.82rem}.kat button.on{background:var(--ink);color:#fff;border-color:var(--ink)}</style></head><body>
 <div id="flow"></div>
 <main class="wrap sec" style="padding-top:34px"><div class="lay">
 <aside class="side"><div class="phead" style="margin:0"><h1>Pilih <span class="hand">frame</span></h1><p>Tap yang paling kamu banget, langsung lanjut foto.</p></div>
-<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button id="punya">🔒 Punyamu</button></div>
+<div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button data-k="kolase" class="hide" id="tKol">🧩 Kolase</button><button id="punya">🔒 Punyamu</button></div>
 <div class="card tip small mute" style="margin-top:16px;padding:16px"><b style="color:var(--ink)">Bedanya apaan?</b><br>Memanjang itu 3–4 kotak foto ke bawah, ala photobox klasik. Kartu itu lembaran isi 1–4 foto plus space buat caption. <a href="cerita.html?a=ukuran-strip">Lihat ukuran cetak</a>.</div></aside>
-<div class="gal" id="gal"></div></div></main>
+<div style="min-width:0"><div class="kat hide" id="kat"></div><div class="gal" id="gal"></div></div></div></main>
 <div id="ftr"></div>
 <script type="module">
-import {$,$$,flowHeader,shell} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
+import {$,$$,esc,flowHeader,shell} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
 $('#flow').outerHTML=flowHeader(3,'ritme.html');shell();
 import('./js/frameku.js').then(async({akses,layarBayar})=>{const b=$('#punya');let a=null;try{a=await akses()}catch{}if(a)b.textContent='✨ Punyamu';b.onclick=async e=>{e.stopPropagation();try{if(!a&&!(await layarBayar('Buka Frame Punyamu')&&(a=await akses())))return}catch{return}location.href='frame.html'}});
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
-const pick=(kind,style)=>{sess={...sess,kind,style};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
-function draw(k){const g=$('#gal');g.innerHTML='';
- for(const s of (k==='strip'?STRIPS:INSTANTS)){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');
-  const cv=k==='strip'?renderStrip(s.id,[],{}):renderInstant(s.id,[],{});d.append(cv);
-  d.insertAdjacentHTML('beforeend',(s.tag?'<span class="tape">'+s.tag+'</span>':'')+'<b>'+s.name+'</b><small>'+(k==='strip'?s.n+' kotak foto':s.desc)+'</small>');
-  d.onclick=()=>pick(k,s.id);d.onkeydown=e=>e.key==='Enter'&&pick(k,s.id);g.append(d);}}
-$$('#seg button[data-k]').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));draw(b.dataset.k)});
+const pick=(kind,style)=>{sess={...sess,kind,style};delete sess.frame;sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
+const pickF=f=>{sess={...sess,kind:'kustom',style:f.id,frame:{id:f.id,nama:f.nama,url:f.url,w:f.w,h:f.h,atas:f.atas,slots:f.slots,srv:true}};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
+let SRV={frame:[],kategori:[]},tab='strip',kat=null,fk=null;
+const JN={strip:'memanjang',instant:'kartu',kolase:'kolase'};
+function kartu(cv,tag,nama,ket,go){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');d.append(cv);
+ d.insertAdjacentHTML('beforeend',(tag?'<span class="tape">'+tag+'</span>':'')+'<b>'+nama+'</b><small>'+ket+'</small>');d.onclick=go;d.onkeydown=e=>e.key==='Enter'&&go();return d}
+function chips(){const el=$('#kat'),ada=SRV.kategori.filter(k=>SRV.frame.some(f=>f.kategori.includes(k.id)&&f.jenis.includes(JN[tab])));el.classList.toggle('hide',!ada.length);
+ el.innerHTML='<button data-c="" class="'+(kat?'':'on')+'">Semua</button>'+ada.map(k=>'<button data-c="'+k.id+'" class="'+(kat===k.id?'on':'')+'">'+esc(k.nama)+'</button>').join('')}
+async function draw(k){tab=k;const g=$('#gal');g.innerHTML='';chips();
+ const srv=SRV.frame.filter(f=>f.jenis.includes(JN[k])&&(!kat||f.kategori.includes(kat)));
+ if(fk)for(const f of srv){const ph=document.createElement('canvas');ph.width=f.w;ph.height=f.h;const d=kartu(ph,f.event?'Event':'Oh Snap',esc(f.nama),fk.jumlahFoto(f)+' foto',()=>pickF(f));g.append(d);
+  fk.muat(f).then(img=>{d.replaceChild(fk.renderKustom(f,img),d.firstChild)}).catch(()=>{})}
+ if(kat||k==='kolase')return;
+ for(const s of (k==='strip'?STRIPS:INSTANTS))g.append(kartu(k==='strip'?renderStrip(s.id,[],{}):renderInstant(s.id,[],{}),s.tag,s.name,k==='strip'?s.n+' kotak foto':s.desc,()=>pick(k,s.id)));}
+$('#kat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;kat=b.dataset.c?+b.dataset.c:null;draw(tab)};
+$$('#seg button[data-k]').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));kat=null;draw(b.dataset.k)});
 document.fonts.ready.then(()=>draw('strip'));
+import('./js/frameku.js').then(async m=>{fk=m;try{SRV=await m.frameDaftar()||SRV}catch{}$('#tKol').classList.toggle('hide',!SRV.frame.some(f=>f.jenis.includes('kolase')));draw(tab)});
 </script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><meta name="robots" content="noindex"><title>Layout Builder | Long Distance Photobox</title>
+<style>
+body{background:#fff;overflow:hidden}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh}
+.cv{position:relative;background:#2b1a24;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:18px 18px;overflow:auto;display:flex}
+.cv .bar{position:sticky;top:0;left:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 14px;color:#fff;width:100%;box-sizing:border-box;height:52px;background:#2b1a24e6;backdrop-filter:blur(6px)}
+.cv .bar a,.cv .bar button{all:unset;cursor:pointer;padding:6px 11px;border-radius:10px;background:#ffffff1f;font-weight:700;font-size:.85rem}.cv .bar button:hover,.cv .bar a:hover{background:#ffffff33}.cv .bar .sp{flex:1}.cv .bar b{font-family:'Fredoka',sans-serif}
+.wrap{position:absolute;inset:52px 0 0 0;overflow:auto;display:grid;place-items:center;padding:30px}
+.stage{position:relative;background:#fff;box-shadow:0 10px 40px #0007;flex:none;touch-action:none;user-select:none}
+.stage canvas.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage.pick{cursor:crosshair}
+.sl{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 28%,transparent);box-sizing:border-box;cursor:move;display:grid;place-items:center;color:#fff;font:700 15px 'Fredoka',sans-serif;text-shadow:0 1px 3px #000a}
+.sl.round{border-radius:12%}.sl.circle{border-radius:50%}.sl.on{outline:2px dashed #fff;outline-offset:3px;z-index:3}
+.sl.ph{background:none}.stage.depan .sl{z-index:2}
+.sl .h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--c);border-radius:3px;display:none}.sl.on .h{display:block}
+.h.nw{left:-7px;top:-7px;cursor:nwse-resize}.h.ne{right:-7px;top:-7px;cursor:nesw-resize}.h.sw{left:-7px;bottom:-7px;cursor:nesw-resize}.h.se{right:-7px;bottom:-7px;cursor:nwse-resize}
+.kb{position:absolute;left:14px;bottom:14px;z-index:4;background:#00000080;color:#fff;font-size:.72rem;border-radius:10px;padding:8px 10px;line-height:1.6}.kb kbd{background:#ffffff26;border-radius:4px;padding:0 5px;font-family:inherit}
+.side{overflow:auto;border-left:1px solid var(--bd);padding:16px 16px 100px;background:#fff}
+.side h4{margin:18px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.side h4:first-child{margin-top:0}.side .inp{padding:8px 11px;font-size:.88rem}
+.chip{display:flex;gap:6px;flex-wrap:wrap}.chip button{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;border:1.5px solid var(--bd);font-weight:700;font-size:.8rem}.chip button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{font-size:.76rem;color:var(--mute);margin:6px 0 0}
+.sll{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.si{display:flex;align-items:center;gap:8px;border:1.5px solid var(--bd);border-radius:12px;padding:6px 8px;font-size:.8rem;cursor:pointer}.si.on{border-color:var(--acc);background:var(--soft)}
+.si i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}.si b{flex:1}.si button{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:800}.si button:hover{background:#0001}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 label{font-size:.68rem;font-weight:800;color:var(--mute)}.g4 .inp{padding:6px 7px}
+.bt3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bt3 .btn{padding:7px 4px;font-size:.78rem}
+.ft{position:fixed;right:0;bottom:0;width:360px;box-sizing:border-box;padding:12px 16px;background:#fff;border-top:1px solid var(--bd);border-left:1px solid var(--bd);display:flex;gap:8px}.ft .btn{flex:1}
+.err{font-size:.76rem;color:#b02a2a;margin:0 0 6px}
+@media(max-width:860px){body{overflow:auto}.lb{grid-template-columns:1fr;height:auto}.cv{height:62vh}.side{border-left:0;padding-bottom:120px}.ft{width:100%}.kb{display:none}}
+</style></head><body>
+<div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2>Login admin dulu</h2><p class="mute">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin.html">Ke halaman admin</a></div>
+<div class="lb hide" id="app">
+<div class="cv"><div class="bar"><a href="admin.html#frame">← Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar">+</button><button id="zf">Pas</button><button id="pv">👁 Pratinjau</button></div>
+<div class="wrap" id="wrap"><div class="stage" id="stg"><canvas class="bg" id="bgc"></canvas></div></div>
+<div class="kb"><kbd>1</kbd> kotak · <kbd>2</kbd> rounded · <kbd>3</kbd> lingkaran<br><kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>←↑→↓</kbd> geser (<kbd>Shift</kbd> ×10)</div></div>
+<aside class="side">
+<h4>Ukuran foto</h4><div class="row" style="gap:8px"><select class="inp" id="uk" style="flex:1"></select><div class="chip" id="or"><button data-v="potret">Potret</button><button data-v="lanskap">Lanskap</button></div></div><p class="hint" id="ukI"></p>
+<h4>Background frame <span id="bgN" class="small" style="text-transform:none;letter-spacing:0"></span></h4>
+<label class="btn sm" style="cursor:pointer;width:100%;box-sizing:border-box;text-align:center">⬆ Upload PNG / JPG / WebP (maks 8 MB)<input type="file" id="bgF" accept="image/png,image/jpeg,image/webp" hidden></label>
+<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="bgX" style="flex:1">Hapus background</button></div>
+<label class="f" style="margin-top:10px">Posisi foto</label><div class="chip" id="ps"><button data-v="0">Di belakang frame</button><button data-v="1">Di atas frame</button></div>
+<p class="hint">Di belakang frame: pakai PNG dengan lubang transparan, foto kelihatan lewat lubangnya. Di atas frame: foto ditempel di atas gambar.</p>
+<h4>Deteksi slot otomatis</h4>
+<div class="bt3" style="grid-template-columns:1fr 1fr"><button class="btn sm" id="det">✨ Deteksi area transparan</button><button class="btn sm" id="pick">🎯 Ambil warna jadi transparan</button></div>
+<label class="f" style="margin-top:8px">Toleransi warna <b id="tolV">30</b></label><input type="range" id="tol" min="0" max="120" value="30" style="width:100%">
+<p class="hint" id="pickI">Background polos di area foto? Klik "Ambil warna", lalu klik area itu di kanvas. Warnanya jadi transparan dan slot dideteksi otomatis.</p>
+<h4>Slot foto <span id="slN">0</span></h4>
+<div class="bt3"><button class="btn sm" data-add="rect">▭ Kotak</button><button class="btn sm" data-add="round">▢ Rounded</button><button class="btn sm" data-add="circle">◯ Lingkaran</button></div>
+<div class="sll" id="sll"></div>
+<div id="slE" class="hide" style="margin-top:10px"><div class="g4"><div><label>X</label><input class="inp" type="number" data-k="x"></div><div><label>Y</label><input class="inp" type="number" data-k="y"></div><div><label>Lebar</label><input class="inp" type="number" data-k="w"></div><div><label>Tinggi</label><input class="inp" type="number" data-k="h"></div></div>
+<div class="row" style="gap:6px;margin-top:6px"><select class="inp" id="slB" style="flex:1"><option value="rect">Kotak</option><option value="round">Rounded</option><option value="circle">Lingkaran</option></select><select class="inp" id="slF" style="flex:1"></select></div><p class="hint">Dua slot bisa pakai nomor foto yang sama (mis. strip kembar kiri-kanan).</p></div>
+<h4>Jenis layout *</h4><div class="chip" id="jn"></div>
+<h4>Kategori <a href="admin.html#frame" class="small" style="text-transform:none;letter-spacing:0">kelola</a></h4><div class="chip" id="kt"></div><p class="hint" id="ktI"></p>
+<h4>Detail</h4><label class="f">Nama layout *</label><input class="inp" id="nm" maxlength="60" placeholder="mis. Pink Ribbon 3 Pose">
+<label class="row" style="gap:8px;margin-top:10px;font-weight:700;font-size:.88rem"><input type="checkbox" id="ev"> Frame event (diberi label Event)</label>
+</aside>
+<div class="ft"><div style="flex:1"><p class="err hide" id="er"></p><div class="row" style="gap:8px"><a class="btn" href="admin.html#frame" style="flex:1">Batal</a><button class="btn pri" id="sv" style="flex:2">Simpan layout</button></div></div></div>
+</div>
+<script type="module" src="js/builder.js"></script></body></html>

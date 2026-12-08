@@ -1,6 +1,6 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, download, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto } from './frames.js';
-import { muat, renderKustom, akses, layarBayar, catat } from './frameku.js';
+import { muat, renderKustom, akses, layarBayar, catat, jumlahFoto, framePakai } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
 import { muatSetelan, hashUnduh } from './setelan.js';
 muatSetelan();
@@ -15,7 +15,7 @@ const gantian = () => multi && sess.couple === 'gantian';
 const S = { mirror: true, zoom: 1, filter: 'none', latar: 'none', flash: true, shots: [], busy: false, opt: { bg: '#fffafc', pattern: 'none', caption: '', showDate: true, loc: '', stickers: [], strokes: [] }, date: new Date() };
 let fimg = null; const muatFrame = async () => { if (sess.kind === 'kustom' && sess.frame) try { fimg = await muat(sess.frame); } catch { toast('Frame gagal dimuat'); } };
 muatFrame();
-const need = () => sess.kind === 'kustom' ? (sess.frame?.slots.length || 1) : (sess.kind === 'strip' ? stripById(sess.style).n : instantById(sess.style).n);
+const need = () => sess.kind === 'kustom' ? jumlahFoto(sess.frame) : (sess.kind === 'strip' ? stripById(sess.style).n : instantById(sess.style).n);
 
 /* ---------- kamera lokal -> kanvas (zoom, cermin, latar) ---------- */
 const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true;
@@ -139,7 +139,7 @@ const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0;
 const pilihStiker = (k) => { S.sel = k; const r = $('#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $('#szv').textContent = r.value + '%'; } };
 let savedOnce = false;
 async function showResult() {
-  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; catat('sesi'); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; catat('sesi'); if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
   try { await gallery.add(await canvasBlob(outCanvas, 'image/jpeg', .9), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
 function backToCam() { toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }

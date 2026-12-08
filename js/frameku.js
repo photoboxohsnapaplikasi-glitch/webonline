@@ -17,10 +17,21 @@ export const admin = {
   pesanan: (dari, sampai) => rpc('kb_admin_pesanan', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   foto: (no) => rpc('kb_admin_foto', { p_sandi: sandiAdmin(), p_no: no }),
   pesananUbah: (no, status) => rpc('kb_admin_pesanan_ubah', { p_sandi: sandiAdmin(), p_no: no, p_status: status }),
+  frameSemua: () => rpc('kb_admin_frame_semua', { p_sandi: sandiAdmin() }),
+  frameSimpan: (f) => rpc('kb_admin_frame_simpan', { p_sandi: sandiAdmin(), p: f }),
+  frameUbah: (id, p) => rpc('kb_admin_frame_ubah', { p_sandi: sandiAdmin(), p_id: id, p }),
+  frameHapus: (id) => rpc('kb_admin_frame_hapus', { p_sandi: sandiAdmin(), p_id: id }),
+  frameUrut: (ids) => rpc('kb_admin_frame_urut', { p_sandi: sandiAdmin(), p_ids: ids }),
+  katSimpan: (id, nama, banner = '') => rpc('kb_admin_kategori_simpan', { p_sandi: sandiAdmin(), p_id: id ?? null, p_nama: nama, p_banner: banner }),
+  katHapus: (id) => rpc('kb_admin_kategori_hapus', { p_sandi: sandiAdmin(), p_id: id }),
   statistik: (dari, sampai) => rpc('kb_admin_statistik', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
   kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),
 };
+export const frameDaftar = () => rpc('kb_frame_daftar');
+export const framePakai = (id) => { if (!sandiAdmin()) rpc('kb_frame_pakai', { p_id: id }).catch(() => {}); };
+// Slot boleh punya nomor foto (beberapa slot bisa memakai foto yang sama) dan bentuk rect/round/circle.
+export const jumlahFoto = (f) => Math.max(1, ...(f?.slots || []).map((s, i) => s.foto || i + 1));
 export const setelanPublik = () => rpc('kb_setelan_publik');
 export const catat = (jenis) => { if (!sandiAdmin()) rpc('kb_catat', { p_jenis: jenis, p_perangkat: perangkat() }).catch(() => {}); };
 export const pesanCetak = (data, foto) => rpc('kb_pesan_buat', { p: { ...data, perangkat: perangkat() }, p_foto: foto });
@@ -59,8 +70,8 @@ export const daftar = () => JSON.parse(localStorage.getItem('kb_frames') || '[]'
 const simpan = (l) => localStorage.setItem('kb_frames', JSON.stringify(l));
 export const hapus = (id) => simpan(daftar().filter((f) => f.id !== id));
 // Slot foto = area transparan pada gambar (PNG). Urut atas ke bawah, kiri ke kanan.
-export function cariSlot(img) {
-  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, 320 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+export function cariSlot(img, { max = 6, min = .02, res = 320 } = {}) {
+  const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, res / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
   const a = g.getImageData(0, 0, w, h).data, seen = new Uint8Array(w * h), out = [];
   for (let i = 0; i < w * h; i++) {
@@ -70,9 +81,9 @@ export function cariSlot(img) {
       const p = st.pop(), x = p % w, y = (p - x) / w; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) if (q >= 0 && !seen[q] && a[q * 4 + 3] <= 100) { seen[q] = 1; st.push(q); }
     }
-    if (n > w * h * .02) out.push({ x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k });
+    if (n > w * h * min) out.push({ x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k });
   }
-  const row = H * .06; return out.sort((p, q) => (Math.abs(p.y - q.y) < row ? p.x - q.x : p.y - q.y)).slice(0, 6).map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), w: Math.round(s.w), h: Math.round(s.h) }));
+  const row = H * .06; return out.sort((p, q) => (Math.abs(p.y - q.y) < row ? p.x - q.x : p.y - q.y)).slice(0, max).map((s) => ({ x: Math.round(s.x), y: Math.round(s.y), w: Math.round(s.w), h: Math.round(s.h) }));
 }
 // Tanpa area transparan: foto ditempel di atas gambar dalam n kotak bertumpuk.
 export function slotBawaan(W, H, n) {
@@ -94,7 +105,7 @@ export const muat = (f) => { if (!cache.has(f.url)) cache.set(f.url, loadImg(f.u
 // img: hasil muat(f). Slot kosong diberi warna netral.
 export function renderKustom(f, img, shots = [], { filter = 'none' } = {}) {
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const g = c.getContext('2d');
-  const foto = () => f.slots.forEach((s, i) => { if (shots[i]) drawPhoto(g, shots[i], s.x, s.y, s.w, s.h, filter, f.atas ? Math.min(s.w, s.h) * .04 : 0); else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.fillRect(s.x, s.y, s.w, s.h); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, s.x + s.w / 2, s.y + s.h / 2); } });
+  const foto = () => f.slots.forEach((s, i) => { const n = (s.foto || i + 1) - 1, r = s.bentuk === 'circle' ? Math.min(s.w, s.h) / 2 : s.bentuk === 'round' ? Math.min(s.w, s.h) * .12 : (f.atas && !s.bentuk ? Math.min(s.w, s.h) * .04 : 0); if (shots[n]) drawPhoto(g, shots[n], s.x, s.y, s.w, s.h, filter, r); else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.beginPath(); g.roundRect ? g.roundRect(s.x, s.y, s.w, s.h, r) : g.rect(s.x, s.y, s.w, s.h); g.fill(); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1, s.x + s.w / 2, s.y + s.h / 2); } });
   if (f.atas) { g.drawImage(img, 0, 0, f.w, f.h); foto(); } else { foto(); g.drawImage(img, 0, 0, f.w, f.h); }
   return c;
 }
