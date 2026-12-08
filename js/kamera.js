@@ -1,6 +1,6 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, download, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto } from './frames.js';
-import { muat, renderKustom, akses, layarBayar, catat, jumlahFoto, framePakai } from './frameku.js';
+import { muat, renderKustom, akses, layarBayar, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
 import { muatSetelan, hashUnduh } from './setelan.js';
 muatSetelan();
@@ -179,7 +179,7 @@ function buildTools() {
 }
 
 /* ---------- cetak ---------- */
-const toCetak = (on) => { $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); $('#bLive').disabled = !liveBlob; window.scrollTo(0, 0); };
+const toCetak = (on) => { if (on) qrLink = null; $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); $('#bLive').disabled = !liveBlob; window.scrollTo(0, 0); };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
 let bukaGratis = false;
 // Unduh: gratis pakai kode unduh dari bio IG/TikTok (dengan watermark) atau premium tanpa watermark.
@@ -223,6 +223,28 @@ async function buatGif() {
 }
 $('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi bikin GIF…'); try { download(await buatGif(), `ohsnap-photobox-${Date.now()}.gif`); catat('gif'); } catch { toast('Gagal membuat GIF'); } };
 $('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada kalau fotonya dari kamera'); if (!(await premium())) return; catat('live'); download(liveBlob, `ohsnap-photobox-${Date.now()}.${liveBlob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
+let qrLink = null;
+async function fileHasil() {
+  const out = [[await canvasBlob(outCanvas, 'image/jpeg', .95), 'hasil-foto.jpg']];
+  for (const [i, sh] of [...new Set(S.shots)].entries()) {
+    const c = document.createElement('canvas'); c.width = sh.naturalWidth || sh.videoWidth || sh.width; c.height = sh.naturalHeight || sh.videoHeight || sh.height;
+    drawPhoto(c.getContext('2d'), sh, 0, 0, c.width, c.height, S.filter); out.push([await canvasBlob(c, 'image/jpeg', .92), `jepretan-${i + 1}.jpg`]);
+  }
+  if (S.shots.length > 1) try { out.push([await buatGif(), 'animasi.gif']); } catch { }
+  if (liveBlob && liveBlob.size < 30e6) out.push([liveBlob, 'live.' + (liveBlob.type.includes('mp4') ? 'mp4' : 'webm')]);
+  return out;
+}
+$('#bQr').onclick = async () => {
+  if (!(await premium())) return;
+  const b = $('#bQr');
+  if (!qrLink) {
+    b.disabled = true; const t = b.innerHTML; b.textContent = 'Lagi upload ke Drive…';
+    try { const r = await kirimGaleri(await fileHasil(), sess.kind); qrLink = pageUrl('ambil.html?g=' + r.id); }
+    catch (e) { toast(e.message || 'Gagal upload, coba lagi'); return; } finally { b.disabled = false; b.innerHTML = t; }
+  }
+  const m = modal(`<h3>Scan buat ambil fotomu</h3><img src="${await gambarQR(qrLink)}" alt="QR download" style="width:min(260px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Buka kamera HP, arahkan ke QR ini. Semua file (foto, GIF, Live) ada di sana.</p><div class="row jc"><button class="btn sm" id="qL">Salin link</button><a class="btn sm" href="${esc(qrLink)}" target="_blank" rel="noopener">Buka</a><button class="btn sm pri" data-close>Selesai</button></div>`);
+  $('#qL', m.box).onclick = () => copyText(qrLink);
+};
 $('#bBooth').onclick = () => { try { sessionStorage.setItem('kb_cetak', outCanvas.toDataURL('image/jpeg', .9)); } catch { return toast('Foto terlalu besar untuk dikirim'); } location.href = 'cetak.html'; };
 
 function bindCanvas(cv) {

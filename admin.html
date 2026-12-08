@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}td,th{padding:9px 8px
 <form class="card col hide" id="masuk"><h3>Masuk backend</h3><p class="mute small">Long Distance Photobox by Oh Snap</p><input class="inp" type="password" id="s0" required placeholder="Sandi admin" autocomplete="current-password"><button class="btn pri">Masuk</button></form></div>
 <div class="adm hide" id="panel">
 <nav class="side" id="nav"><div class="brand">Oh Snap Backend<small>Long Distance Photobox</small></div>
-<button data-s="ringkasan" class="on">📊 Ringkasan</button><button data-s="pesanan">🧾 Pesanan cetak</button><button data-s="premium">💎 Kode premium</button><button data-s="unduh">🔑 Kode unduh</button><button data-s="cabang">📍 Cabang &amp; usaha</button><button data-s="bayar">💳 Pembayaran</button><button data-s="frame">🖼️ Frame</button><button data-s="akun">⚙️ Akun</button><div class="sp"></div><button id="out">↩ Keluar</button></nav>
+<button data-s="ringkasan" class="on">📊 Ringkasan</button><button data-s="pesanan">🧾 Pesanan cetak</button><button data-s="premium">💎 Kode premium</button><button data-s="unduh">🔑 Kode unduh</button><button data-s="cabang">📍 Cabang &amp; usaha</button><button data-s="bayar">💳 Pembayaran</button><button data-s="frame">🖼️ Frame</button><button data-s="drive">☁️ Drive &amp; QR</button><button data-s="akun">⚙️ Akun</button><div class="sp"></div><button id="out">↩ Keluar</button></nav>
 <main class="main">
 <section data-p="ringkasan"><div class="top"><div><h2>Ringkasan</h2><p class="mute small" style="margin:0">Performa web photobox kamu</p></div><select class="inp sel" id="per1"></select></div>
 <div class="stats" id="kpi"></div>
@@ -67,6 +67,20 @@ table{width:100%;border-collapse:collapse;font-size:.86rem}td,th{padding:9px 8px
 <p class="small mute" id="fInfo"></p><div class="fg" id="frG"></div>
 <div class="pnl" style="margin-top:16px"><p class="small mute" style="margin:0 0 8px">Frame Buatanmu (upload per perangkat, khusus premium) tetap ada terpisah.</p><a class="btn sm" href="frame.html">Buka Frame Buatanmu</a> <a class="btn sm" href="gaya.html">Lihat halaman pilih frame</a></div></section>
 
+<section data-p="drive" class="hide"><div class="top"><div><h2>Drive &amp; QR</h2><p class="mute small" style="margin:0">Hasil premium disimpan di Google Drive kamu, pengguna mengambilnya lewat QR</p></div></div>
+<div class="pnl"><h3>Sambungkan Google Drive</h3><p class="small" id="dSt">Memuat…</p>
+<ol class="small" style="line-height:1.75;padding-left:18px;margin:8px 0 12px">
+<li>Login Google pakai akun yang Drive-nya mau dipakai, lalu buka <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → Proyek baru</a>.</li>
+<li>Klik <b>Salin kode Apps Script</b> di bawah, hapus semua isi editor, tempel, lalu simpan (Ctrl+S).</li>
+<li>Di atas editor pilih fungsi <b>izinkan</b>, klik <b>Jalankan</b> (Run), lalu izinkan akses Google Drive.</li>
+<li>Klik <b>Terapkan → Deployment baru</b> (Deploy → New deployment), jenis <b>Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b> (Anyone). Klik Terapkan.</li>
+<li>Salin <b>URL aplikasi web</b> (berakhiran <code>/exec</code>), tempel di bawah, lalu klik <b>Simpan &amp; tes</b>.</li></ol>
+<button class="btn sm" id="dKode">📋 Salin kode Apps Script</button>
+<label class="f">URL aplikasi web</label><input class="inp" id="dUrl" placeholder="https://script.google.com/macros/s/…/exec">
+<div class="row" style="margin-top:10px"><button class="btn pri" id="dSimpan">Simpan &amp; tes</button><button class="btn sm" id="dTes">Tes koneksi</button></div>
+<p class="small mute" style="margin:10px 0 0">File masuk ke folder <b>Oh Snap Photobox</b> di Drive, satu folder per sesi, dan bisa dibuka siapa saja yang punya link-nya.</p></div>
+<div class="pnl"><div class="row between"><h3 style="margin:0">Galeri QR terbaru</h3><span class="small mute" id="gInfo"></span></div><div class="tw"><table><thead><tr><th>Dibuat</th><th>Jenis</th><th>File</th><th>Dibuka</th><th></th></tr></thead><tbody id="gl"></tbody></table></div></div></section>
+
 <section data-p="akun" class="hide"><div class="top"><h2>Akun</h2></div>
 <form class="pnl col" id="gs"><h3>Ganti sandi</h3><input class="inp" type="password" id="s2" minlength="8" required placeholder="Sandi baru" autocomplete="new-password"><button class="btn">Ganti</button></form>
 <div class="pnl"><p class="small mute" style="margin:0">Selama login di browser ini, kamu dihitung developer: semua fitur premium gratis dan aktivitasmu tidak ikut dihitung di statistik. Buat tes sebagai pengunjung, pakai tab Incognito.</p></div></section>
@@ -81,7 +95,7 @@ const PER=[['hari','Hari ini'],['kemarin','Kemarin'],['minggu','7 hari terakhir'
 function rentang(v){const d=new Date();d.setHours(0,0,0,0);let a=new Date(d),b=new Date(d);b.setDate(b.getDate()+1);
  if(v==='kemarin'){a.setDate(a.getDate()-1);b=new Date(d)}else if(v==='minggu')a.setDate(a.getDate()-6);else if(v==='30')a.setDate(a.getDate()-29);else if(v==='bulan')a.setDate(1);else if(v==='tahun')a.setMonth(0,1);return [a.toISOString(),b.toISOString()]}
 const show=id=>{['awal','masuk'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#panel').classList.toggle('hide',id!=='panel');$('.gate').classList.toggle('hide',id==='panel')};
-const buka=s=>{$$('#nav [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==s));history.replaceState(null,'','#'+s);if(s==='frame')frames();window.scrollTo(0,0)};
+const buka=s=>{$$('#nav [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==s));history.replaceState(null,'','#'+s);if(s==='frame')frames();if(s==='drive')drive();window.scrollTo(0,0)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)buka(b.dataset.s)};document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)buka(g.dataset.go)});
 async function muatData(per){const [a,b]=rentang(per);const [p,s]=await Promise.all([admin.pesanan(a,b),admin.statistik(a,b)]);return {p:p||[],s:s||{}}}
 const st=(t,v,i='',hl)=>`<div class="st${hl?' hl':''}"><span>${t}</span><b>${v}</b><i>${i}</i></div>`;
@@ -171,4 +185,17 @@ $('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
   if(await admin.frameSimpan(p))n++}catch(err){console.warn(err)}}
  toast(n?n+' frame diimport. Cek slot-nya lewat Edit ya':'Import gagal');frames()};
 mulai();
+
+let driveAda=false;
+async function drive(){try{const d=await admin.drive();driveAda=!!d?.kunci;if(d?.url&&!$('#dUrl').value)$('#dUrl').value=d.url;$('#dSt').innerHTML=d?.url&&d?.kunci?'✅ <b>Tersambung.</b> Tombol QR download di halaman hasil foto sudah aktif.':'⚠️ <b>Belum tersambung.</b> Ikuti 5 langkah ini (sekali saja).';
+ const g=await admin.galeri()||[];$('#gInfo').textContent=g.length+' galeri';
+ $('#gl').innerHTML=g.length?g.map(x=>`<tr><td>${tgl(x.dibuat)}</td><td>${esc(x.jenis||'-')}</td><td>${x.files.length}</td><td>${x.dilihat}×</td><td class="row"><a class="btn sm" href="ambil.html?g=${esc(x.id)}" target="_blank" rel="noopener">Buka</a>${x.folder?`<a class="btn sm" href="https://drive.google.com/drive/folders/${esc(x.folder)}" target="_blank" rel="noopener">Drive</a>`:''}<button class="btn sm" data-gh="${esc(x.id)}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" class="mute">Belum ada. Galeri muncul di sini setiap ada pengguna premium yang bikin QR.</td></tr>'}catch{$('#dSt').textContent='Gagal memuat status Drive'}}
+$('#gl').onclick=async e=>{const b=e.target.closest('[data-gh]');if(!b)return;if(await confirmBox('Hapus galeri?','Link & QR-nya jadi nggak bisa dibuka. File di Google Drive tetap ada, hapus manual kalau perlu.','Hapus')){await admin.galeriHapus(b.dataset.gh);drive()}};
+$('#dKode').onclick=async()=>{if(driveAda&&!(await confirmBox('Buat kunci baru?','Kode lama di Apps Script berhenti jalan. Setelah tempel kode baru, buka Terapkan → Kelola deployment → edit → Versi baru, lalu Terapkan.','Lanjut')))return;
+ const k=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const kode=(await (await fetch('drive/apps-script.gs',{cache:'no-store'})).text()).replace('__KUNCI__',k);
+ if(!(await admin.driveSimpan('',k)))return toast('Gagal menyimpan kunci');driveAda=true;await copyText(kode);toast('Kode tersalin, tinggal tempel di Apps Script');drive()};
+const tesDrive=async()=>{const b=$('#dTes');b.disabled=true;try{await admin.driveTes();toast('Tersambung ke Google Drive ✅');}catch(e){toast(e.message||'Belum tersambung')}b.disabled=false;drive()};
+$('#dTes').onclick=tesDrive;
+$('#dSimpan').onclick=async()=>{const u=$('#dUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return toast('URL harus https://script.google.com/macros/s/…/exec');if(!(await admin.driveSimpan(u,'')))return toast('Gagal menyimpan');await tesDrive()};
 </script></body></html>

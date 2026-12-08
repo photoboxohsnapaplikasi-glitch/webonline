@@ -27,7 +27,26 @@ export const admin = {
   statistik: (dari, sampai) => rpc('kb_admin_statistik', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
   kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),
+  drive: () => rpc('kb_admin_drive', { p_sandi: sandiAdmin() }),
+  driveSimpan: (url, kunci = '') => rpc('kb_admin_drive_simpan', { p_sandi: sandiAdmin(), p_url: url, p_kunci: kunci }),
+  driveTes: () => kirimGaleri([], '', 'tes'),
+  galeri: () => rpc('kb_admin_galeri', { p_sandi: sandiAdmin() }),
+  galeriHapus: (id) => rpc('kb_admin_galeri_hapus', { p_sandi: sandiAdmin(), p_id: id }),
 };
+// Galeri QR: hasil premium dikirim ke Google Drive lewat fungsi server, lalu diambil pengguna lewat QR.
+export async function kirimGaleri(files, jenis = '', aksi = 'simpan') {
+  const fd = new FormData();
+  fd.append('perangkat', perangkat()); fd.append('kode', localStorage.getItem('kb_kode') || ''); fd.append('sandi', sandiAdmin()); fd.append('jenis', jenis); fd.append('aksi', aksi);
+  for (const [blob, nama] of files) fd.append('f', blob, nama);
+  const r = await fetch(CFG.supabaseUrl + '/functions/v1/galeri', { method: 'POST', body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke Drive'); return j;
+}
+export const ambilGaleri = (id) => rpc('kb_galeri_ambil', { p_id: id });
+export async function gambarQR(teks, skala = 8) {
+  const { default: qrcode } = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
+  const q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createDataURL(skala, 2);
+}
 export const frameDaftar = () => rpc('kb_frame_daftar');
 export const framePakai = (id) => { if (!sandiAdmin()) rpc('kb_frame_pakai', { p_id: id }).catch(() => {}); };
 // Slot boleh punya nomor foto (beberapa slot bisa memakai foto yang sama) dan bentuk rect/round/circle.

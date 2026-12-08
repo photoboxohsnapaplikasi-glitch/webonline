@@ -1,0 +1,19 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Ambil Fotomu | Long Distance Photobox</title><meta name="robots" content="noindex">
+<style>.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.gi{padding:10px;display:flex;flex-direction:column;gap:8px}.gi .th{aspect-ratio:1;border-radius:12px;background:#fff3f7 center/cover no-repeat;display:grid;place-items:center;font-size:2.4rem;border:1.5px solid var(--bd)}.gi b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi.big{grid-column:1/-1}.gi.big .th{aspect-ratio:auto;min-height:260px;background-size:contain}</style></head><body>
+<div id="hdr"></div>
+<main class="wrap sec" style="max-width:900px"><div class="phead center" style="justify-items:center"><h1>Fotomu <span class="hand">udah siap</span></h1><p id="sub">Lagi nyari filenya…</p></div>
+<div class="row jc" id="aks" style="margin-bottom:18px"></div><div class="gg" id="gg"></div>
+<p class="small mute center" style="margin-top:20px">Kalau tombolnya nggak jalan di HP, buka folder Drive-nya lalu download dari sana.</p></main>
+<div id="ftr"></div>
+<script type="module">import {$,esc,qs} from './js/common.js';import {ambilGaleri} from './js/frameku.js';
+const id=qs('g')||new URLSearchParams(location.search).get('g');
+const dl=f=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id);
+const th=f=>'https://drive.google.com/thumbnail?sz=w800&id='+encodeURIComponent(f.id);
+const ikon=m=>m.startsWith('video')?'🎬':m==='image/gif'?'🌀':'🖼️';
+const label=n=>n.startsWith('hasil')?'Hasil foto':n.startsWith('jepretan')?'Jepretan '+(n.match(/\d+/)||[''])[0]:n.startsWith('animasi')?'GIF':n.startsWith('live')?'Live':n;
+try{const g=id&&await ambilGaleri(id);if(!g)throw 0;
+ $('#sub').textContent=g.files.length+' file · '+new Date(g.dibuat).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ $('#aks').innerHTML=g.folder?`<a class="btn pri" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.folder)}" target="_blank" rel="noopener">📁 Buka semua di Google Drive</a>`:'';
+ $('#gg').innerHTML=g.files.map((f,i)=>`<div class="card gi${i===0?' big':''}"><div class="th" ${f.mime.startsWith('image')?`style="background-image:url('${th(f)}')"`:''}>${f.mime.startsWith('image')?'':ikon(f.mime)}</div><b>${esc(label(f.nama))}</b><a class="btn sm${i===0?' pri':''}" href="${dl(f)}" target="_blank" rel="noopener">⬇ Download</a></div>`).join('');
+}catch{$('#sub').textContent='Link ini nggak ketemu atau udah dihapus. Minta QR baru ke yang foto, ya.'}
+</script></body></html>
