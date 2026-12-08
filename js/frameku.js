@@ -13,11 +13,17 @@ export const admin = {
   awal: (s) => rpc('kb_admin_awal', { p_sandi: s }),
   gantiSandi: async (baru) => { const ok = await rpc('kb_admin_sandi', { p_sandi: sandiAdmin(), p_baru: baru }); if (ok) localStorage.setItem('kb_admin', baru); return ok; },
   setelan: (data) => rpc('kb_admin_setelan', { p_sandi: sandiAdmin(), p_data: data }),
-  kodeBuat: (catatan) => rpc('kb_admin_kode_buat', { p_sandi: sandiAdmin(), p_catatan: catatan || '' }),
+  kodeBuat: (catatan, nominal = 0) => rpc('kb_admin_kode_buat', { p_sandi: sandiAdmin(), p_catatan: catatan || '', p_nominal: Math.max(0, Math.round(+nominal || 0)) }),
+  pesanan: (dari, sampai) => rpc('kb_admin_pesanan', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
+  foto: (no) => rpc('kb_admin_foto', { p_sandi: sandiAdmin(), p_no: no }),
+  pesananUbah: (no, status) => rpc('kb_admin_pesanan_ubah', { p_sandi: sandiAdmin(), p_no: no, p_status: status }),
+  statistik: (dari, sampai) => rpc('kb_admin_statistik', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
   kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),
 };
 export const setelanPublik = () => rpc('kb_setelan_publik');
+export const catat = (jenis) => { if (!sandiAdmin()) rpc('kb_catat', { p_jenis: jenis, p_perangkat: perangkat() }).catch(() => {}); };
+export const pesanCetak = (data, foto) => rpc('kb_pesan_buat', { p: { ...data, perangkat: perangkat() }, p_foto: foto });
 // 'admin' | 'kode' | null
 export async function akses() {
   if (sandiAdmin() && (await admin.kodeDaftar()) !== null) return 'admin';

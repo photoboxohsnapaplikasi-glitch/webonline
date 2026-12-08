@@ -1,6 +1,6 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, download, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto } from './frames.js';
-import { muat, renderKustom, akses, layarBayar } from './frameku.js';
+import { muat, renderKustom, akses, layarBayar, catat } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
 import { muatSetelan, hashUnduh } from './setelan.js';
 muatSetelan();
@@ -139,14 +139,14 @@ const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0;
 const pilihStiker = (k) => { S.sel = k; const r = $('#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $('#szv').textContent = r.value + '%'; } };
 let savedOnce = false;
 async function showResult() {
-  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; catat('sesi'); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
   try { await gallery.add(await canvasBlob(outCanvas, 'image/jpeg', .9), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
 function backToCam() { toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
-$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); toast('Udah ke-save ✨'); };
-$('#shareR').onclick = async () => { const g = await gerbang(); if (g) share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
+$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save ✨'); };
+$('#shareR').onclick = async () => { const g = await gerbang(); if (g) catat('bagikan'), share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
 $('#spot').onclick = async () => { sessionStorage.setItem('kb_spot', outCanvas.toDataURL('image/jpeg', .85)); location.href = 'profil.html#sorotan'; };
 
 function buildTools() {
@@ -221,8 +221,8 @@ async function buatGif() {
   for (const sh of S.shots) { drawPhoto(g, sh, 0, 0, W, H, S.filter); const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256); gif.writeFrame(applyPalette(d, pal), W, H, { palette: pal, delay: 550 }); }
   gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
 }
-$('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi bikin GIF…'); try { download(await buatGif(), `ohsnap-photobox-${Date.now()}.gif`); } catch { toast('Gagal membuat GIF'); } };
-$('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada kalau fotonya dari kamera'); if (!(await premium())) return; download(liveBlob, `ohsnap-photobox-${Date.now()}.${liveBlob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
+$('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi bikin GIF…'); try { download(await buatGif(), `ohsnap-photobox-${Date.now()}.gif`); catat('gif'); } catch { toast('Gagal membuat GIF'); } };
+$('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada kalau fotonya dari kamera'); if (!(await premium())) return; catat('live'); download(liveBlob, `ohsnap-photobox-${Date.now()}.${liveBlob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
 $('#bBooth').onclick = () => { try { sessionStorage.setItem('kb_cetak', outCanvas.toDataURL('image/jpeg', .9)); } catch { return toast('Foto terlalu besar untuk dikirim'); } location.href = 'cetak.html'; };
 
 function bindCanvas(cv) {
