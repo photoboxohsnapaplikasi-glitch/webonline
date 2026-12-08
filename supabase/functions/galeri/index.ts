@@ -1,5 +1,6 @@
 // Gallery: terima hasil premium, simpan ke IDrive e2 (S3), catat di kb_galeri, dan bagikan link unduhan bertanda tangan.
 import { AwsClient } from 'https://esm.sh/aws4fetch@1.0.20';
+import { zipSync } from 'https://esm.sh/fflate@0.8.2';
 
 const SB = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -38,11 +39,18 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     if (req.method === 'GET') {
-      const id = new URL(req.url).searchParams.get('g') || '';
-      const g = /^[a-z0-9]{6,16}$/.test(id) ? await rpc('kb_galeri_ambil', { p_id: id }) : null;
+      const q = new URL(req.url).searchParams, id = q.get('g') || '', zip = q.has('zip');
+      const g = /^[a-z0-9]{6,16}$/.test(id) ? await rpc('kb_galeri_ambil', { p_id: id, p_hitung: !zip }) : null;
+      if (g?.habis) return json({ error: 'Link sudah kedaluwarsa', habis: true }, 410);
       const c = g && await konfigurasi();
       if (!g || !c) return json({ error: 'Galeri tidak ditemukan' }, 404);
-      return json({ ...g, files: await lengkapi(c, g.files) });
+      if (!zip) return json({ ...g, files: await lengkapi(c, g.files) });
+      const isi: Record<string, [Uint8Array, { level: 0 }]> = {};
+      for (const f of g.files as Berkas[]) {
+        const r = await s3(c).fetch(alamat(c, f.key));
+        if (r.ok) isi[f.nama] = [new Uint8Array(await r.arrayBuffer()), { level: 0 }];
+      }
+      return new Response(zipSync(isi), { headers: { ...CORS, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="ohsnap-${id}.zip"` } });
     }
     if (req.method !== 'POST') return json({ error: 'metode' }, 405);
     const fd = await req.formData(), s = (k: string) => String(fd.get(k) || ''), aksi = s('aksi') || 'simpan';
@@ -59,14 +67,15 @@ Deno.serve(async (req) => {
       return r.ok ? json({ ok: true }) : json({ error: `Upload jalan, tapi link unduhan gagal (${r.status})` }, 502);
     }
     if (aksi === 'daftar') {
+      for (const g of (await rpc('kb_galeri_bersihkan', {})) || []) await hapusObjek(c, g.files);
       const rows = (await rpc('kb_admin_galeri', { p_sandi: s('sandi') })) || [];
       return json(await Promise.all(rows.map(async (g: { files: Berkas[] }) => {
         const f = g.files.find((x) => x.mime.startsWith('image/')); return { ...g, files: g.files.map(({ nama, mime, ukuran }) => ({ nama, mime, ukuran })), sampul: f ? await tautan(c, f) : null };
       })));
     }
     if (aksi === 'hapus') {
-      const g = await rpc('kb_galeri_ambil', { p_id: s('id') });
-      if (g) await hapusObjek(c, g.files);
+      const g = await rpc('kb_galeri_ambil', { p_id: s('id'), p_hitung: false });
+      if (g?.files) await hapusObjek(c, g.files);
       return json({ ok: !!(await rpc('kb_admin_galeri_hapus', { p_sandi: s('sandi'), p_id: s('id') })) });
     }
 

@@ -44,7 +44,8 @@ export async function kirimGaleri(files, jenis = '', aksi = 'simpan', extra = {}
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke IDrive'); return j;
 }
-export async function ambilGaleri(id) { const r = await fetch(FN() + '?g=' + encodeURIComponent(id)); return r.ok ? r.json() : null; }
+export const galeriZip = (id) => FN() + '?zip=1&g=' + encodeURIComponent(id);
+export async function ambilGaleri(id) { const r = await fetch(FN() + '?g=' + encodeURIComponent(id)); return r.ok || r.status === 410 ? r.json() : null; }
 export async function gambarQR(teks, skala = 8) {
   const { default: qrcode } = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
   const q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createDataURL(skala, 2);

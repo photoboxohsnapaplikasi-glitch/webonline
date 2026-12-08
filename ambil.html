@@ -1,17 +1,54 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Ambil Fotomu | Long Distance Photobox</title><meta name="robots" content="noindex">
-<style>.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.gi{padding:10px;display:flex;flex-direction:column;gap:8px}.gi .th{aspect-ratio:1;border-radius:12px;background:#fff3f7 center/cover no-repeat;display:grid;place-items:center;font-size:2.4rem;border:1.5px solid var(--bd)}.gi b{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gi.big{grid-column:1/-1}.gi.big .th{aspect-ratio:auto;min-height:260px;background-size:contain}</style></head><body>
-<div id="hdr"></div>
-<main class="wrap sec" style="max-width:900px"><div class="phead center" style="justify-items:center"><h1>Fotomu <span class="hand">udah siap</span></h1><p id="sub">Lagi nyari filenya…</p></div>
-<div class="row jc" id="aks" style="margin-bottom:18px"></div><div class="gg" id="gg"></div>
-<p class="small mute center" style="margin-top:20px">Link download berlaku beberapa jam. Kalau udah nggak bisa, scan lagi QR-nya.</p></main>
-<div id="ftr"></div>
-<script type="module">import {$,esc,qs} from './js/common.js';import {ambilGaleri} from './js/frameku.js';
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="css/app.css"><title>Download Fotomu | Long Distance Photobox</title><meta name="robots" content="noindex">
+<style>
+body{background:var(--bg)}.dl{max-width:560px;margin:0 auto;padding:34px 16px 40px}
+.dl .logo{margin:0 auto 22px;width:max-content}.dl h1{font-size:clamp(1.8rem,7vw,2.3rem);text-align:center;margin:0}
+.kd{text-align:center;font:600 .82rem ui-monospace,Menlo,monospace;color:var(--mute);margin:6px 0 12px;letter-spacing:.04em}
+.exp{display:flex;width:max-content;max-width:100%;margin:0 auto;align-items:center;gap:8px;background:var(--soft);border:1.5px solid var(--bd);border-radius:99px;padding:6px 14px;font-size:.8rem;color:var(--mute)}
+.exp b{font:800 .84rem ui-monospace,Menlo,monospace;color:var(--ink)}
+.dl hr{border:0;border-top:1.5px solid var(--bd);margin:22px 0}
+.vw{position:relative;background:var(--ink);border-radius:22px;overflow:hidden;aspect-ratio:1;box-shadow:var(--sh);touch-action:pan-y;user-select:none}
+.vw img,.vw video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.vw .nv{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:1.3rem;cursor:pointer;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:2}
+.vw .nv:disabled{opacity:.3;cursor:default}.vw .pv{left:12px}.vw .nx{right:12px}
+.vw .fs{display:grid;place-items:center;position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;z-index:2;font-size:1.05rem}
+.vw .lb{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;padding:3px 11px;font-size:.76rem;font-weight:800;z-index:2}
+.vw .ct{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font-size:.82rem;font-weight:700;z-index:2;text-shadow:0 1px 4px #0008}
+.vw:fullscreen{border-radius:0;aspect-ratio:auto}
+.tb{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none}.tb::-webkit-scrollbar{display:none}
+.tb button{position:relative;flex:none;width:62px;height:62px;border-radius:13px;border:2px solid transparent;padding:0;overflow:hidden;background:var(--soft);cursor:pointer;opacity:.7}
+.tb button.on{border-color:var(--acc);opacity:1;box-shadow:0 0 0 2px #fff inset}.tb img,.tb video{width:100%;height:100%;object-fit:cover;display:block}
+.tb .pl{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:1.1rem;background:rgba(0,0,0,.25)}
+.act{display:grid;gap:10px;margin-top:14px}.act .btn{width:100%;padding:.95em 1.2em}
+.pwr{text-align:center;font-size:.76rem;color:var(--mute);margin-top:4px}.pwr a{font-weight:800;text-decoration:none;color:var(--acc)}
+.kosong{text-align:center;padding:30px 10px}.kosong .e{font-size:3rem}
+</style></head><body>
+<main class="dl"><a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>
+<h1>Download Fotomu ✨</h1><div id="isi"><p class="center mute small" style="margin-top:14px">Lagi nyiapin fotomu…</p></div>
+<hr><p class="pwr">Powered by <a href="./">Oh Snap Photobox</a></p></main>
+<script type="module">import {$,esc,qs} from './js/common.js';import {ambilGaleri,galeriZip} from './js/frameku.js';
 const id=qs('g');
 const label=n=>n.startsWith('hasil')?'Hasil foto':n.startsWith('jepretan')?'Jepretan '+(n.match(/\d+/)||[''])[0]:n.startsWith('animasi')?'GIF':n.startsWith('live')?'Live':n;
-try{const g=id&&await ambilGaleri(id);if(!g)throw 0;
- $('#sub').textContent=g.files.length+' file · '+new Date(g.dibuat).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
- $('#aks').innerHTML='<button class="btn pri" id="semua">⬇ Download semua</button>';
- $('#gg').innerHTML=g.files.map((f,i)=>`<div class="card gi${i===0?' big':''}">${f.mime.startsWith('video')?`<video class="th" src="${esc(f.url)}" controls playsinline preload="metadata"></video>`:`<div class="th" style="background-image:url('${esc(f.url)}')"></div>`}<b>${esc(label(f.nama))}</b><a class="btn sm${i===0?' pri':''}" href="${esc(f.unduh)}" download="${esc(f.nama)}">⬇ Download</a></div>`).join('');
- $('#semua').onclick=async()=>{for(const a of document.querySelectorAll('.gi a')){a.click();await new Promise(r=>setTimeout(r,700))}};
-}catch{$('#sub').textContent='Link ini nggak ketemu atau udah dihapus. Minta QR baru ke yang foto, ya.'}
+const kosong=(e,h,p)=>$('#isi').innerHTML=`<div class="kosong"><div class="e">${e}</div><h3>${h}</h3><p class="mute small">${p}</p></div>`;
+let g;try{g=id&&await ambilGaleri(id)}catch{}
+if(g?.habis)kosong('⌛','Link-nya udah kedaluwarsa','Masa simpan fotomu sudah habis. Hubungi Oh Snap kalau masih butuh filenya.');
+else if(!g?.files?.length)kosong('🙈','Fotonya nggak ketemu','Link ini salah atau sudah dihapus. Minta QR baru ke yang foto, ya.');
+else{
+ const F=g.files,vid=f=>f.mime.startsWith('video');let i=0;
+ $('#isi').innerHTML=`<p class="kd">#${esc(g.id.toUpperCase())}</p><div class="exp">⏱ Link kedaluwarsa dalam <b id="cd">-</b></div><hr>
+ <div class="vw" id="vw"><span class="lb" id="lb"></span><button class="fs" id="fs" aria-label="Layar penuh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="nv pv" id="pv" aria-label="Sebelumnya">‹</button><button class="nv nx" id="nx" aria-label="Berikutnya">›</button><div id="md"></div><span class="ct" id="ct"></span></div>
+ <div class="tb" id="tb">${F.map((f,k)=>`<button data-k="${k}" aria-label="${esc(label(f.nama))}">${vid(f)?`<video src="${esc(f.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="pl">▶</span>`:`<img src="${esc(f.url)}" alt="" loading="lazy">`}</button>`).join('')}</div>
+ <div class="act"><a class="btn pri" id="semua" href="${esc(galeriZip(g.id))}">⬇ Download Semua (${F.length} file)</a><a class="btn" id="satu">⬇ Download ini aja</a></div>`;
+ const tampil=k=>{i=Math.max(0,Math.min(F.length-1,k));const f=F[i];
+  $('#md').innerHTML=vid(f)?`<video src="${esc(f.url)}" autoplay muted loop playsinline controls></video>`:`<img src="${esc(f.url)}" alt="${esc(label(f.nama))}">`;
+  $('#lb').textContent=label(f.nama);$('#ct').textContent=`${i+1} / ${F.length}`;$('#pv').disabled=i===0;$('#nx').disabled=i===F.length-1;
+  $('#satu').href=f.unduh;$('#satu').textContent=`⬇ Download ${label(f.nama)} aja`;
+  document.querySelectorAll('#tb button').forEach((b,k)=>b.classList.toggle('on',k===i));document.querySelector('#tb .on')?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})};
+ $('#pv').onclick=()=>tampil(i-1);$('#nx').onclick=()=>tampil(i+1);$('#tb').onclick=e=>{const b=e.target.closest('[data-k]');if(b)tampil(+b.dataset.k)};
+ addEventListener('keydown',e=>{if(e.key==='ArrowLeft')tampil(i-1);if(e.key==='ArrowRight')tampil(i+1)});
+ let x0=null;$('#vw').addEventListener('pointerdown',e=>x0=e.clientX);$('#vw').addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)tampil(i+(e.clientX<x0?1:-1));x0=null});
+ $('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():($('#vw').requestFullscreen?.()||$('#md').firstElementChild?.webkitEnterFullscreen?.());
+ const akhir=new Date(g.kedaluwarsa).getTime(),dd=n=>String(n).padStart(2,'0');
+ const jam=()=>{const t=Math.max(0,akhir-Date.now())/1e3|0;$('#cd').textContent=t?`${t/86400|0} Hari, ${dd(t%86400/3600|0)}:${dd(t%3600/60|0)}:${dd(t%60)}`:'habis'};
+ jam();setInterval(jam,1000);tampil(0);
+}
 </script></body></html>
