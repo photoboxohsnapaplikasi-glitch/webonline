@@ -1,9 +1,14 @@
-// Terima hasil premium dari browser, simpan ke Google Drive lewat Apps Script, catat di kb_galeri.
+// Gallery: terima hasil premium, simpan ke IDrive e2 (S3), catat di kb_galeri, dan bagikan link unduhan bertanda tangan.
+import { AwsClient } from 'https://esm.sh/aws4fetch@1.0.20';
+
 const SB = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
-const MAKS_FILE = 14, MAKS_TOTAL = 45 * 1024 * 1024;
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+const MAKS_FILE = 14, MAKS_TOTAL = 60 * 1024 * 1024, BERLAKU = 6 * 3600;
 const MIME = /^(image\/(jpeg|png|gif|webp)|video\/(webm|mp4))$/;
+
+type Cfg = { endpoint: string; region: string; bucket: string; akses: string; rahasia: string };
+type Berkas = { key: string; nama: string; mime: string; ukuran: number };
 
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const db = (path: string, init: RequestInit = {}) =>
@@ -11,40 +16,73 @@ const db = (path: string, init: RequestInit = {}) =>
 const rpc = async (fn: string, args: unknown) => { const r = await db(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) }); return r.ok ? r.json() : null; };
 const acak = (n = 10) => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(n))].map((x) => a[x % a.length]).join(''); };
 
-function b64(buf: Uint8Array) {
-  let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-  return btoa(s);
+async function konfigurasi(): Promise<Cfg | null> {
+  const c = (await (await db('kb_drive?id=eq.1&select=endpoint,region,bucket,akses,rahasia')).json())?.[0];
+  return c?.endpoint && c?.bucket && c?.akses && c?.rahasia ? { ...c, region: c.region || 'us-east-1' } : null;
 }
-async function kirim(url: string, body: unknown) {
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), redirect: 'follow' });
-  const t = await r.text(); try { return JSON.parse(t); } catch { return { ok: false, error: 'Apps Script tidak membalas JSON (cek izin Web app: Anyone)' }; }
+const s3 = (c: Cfg) => new AwsClient({ accessKeyId: c.akses, secretAccessKey: c.rahasia, service: 's3', region: c.region });
+const alamat = (c: Cfg, key: string) => `https://${c.endpoint}/${encodeURIComponent(c.bucket)}/${key.split('/').map(encodeURIComponent).join('/')}`;
+async function tautan(c: Cfg, f: Berkas, unduh = false) {
+  const u = new URL(alamat(c, f.key)); u.searchParams.set('X-Amz-Expires', String(BERLAKU));
+  if (unduh) u.searchParams.set('response-content-disposition', `attachment; filename="${f.nama}"`);
+  return (await s3(c).sign(u.toString(), { method: 'GET', aws: { signQuery: true } })).url;
 }
+const lengkapi = (c: Cfg, files: Berkas[]) => Promise.all(files.map(async (f) => ({ nama: f.nama, mime: f.mime, ukuran: f.ukuran, url: await tautan(c, f), unduh: await tautan(c, f, true) })));
+async function kirim(c: Cfg, key: string, body: ArrayBuffer | string, mime: string) {
+  const r = await s3(c).fetch(alamat(c, key), { method: 'PUT', body, headers: { 'Content-Type': mime } });
+  if (!r.ok) throw new Error(`IDrive menolak (${r.status}): ${(await r.text()).slice(0, 160)}`);
+}
+const hapusObjek = (c: Cfg, files: Berkas[]) => Promise.all(files.map((f) => s3(c).fetch(alamat(c, f.key), { method: 'DELETE' }).catch(() => null)));
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'metode' }, 405);
-  let fd: FormData; try { fd = await req.formData(); } catch { return json({ error: 'form' }, 400); }
-  const s = (k: string) => String(fd.get(k) || '');
-  if (!(await rpc('kb_galeri_izin', { p_kode: s('kode'), p_perangkat: s('perangkat'), p_sandi: s('sandi') }))) return json({ error: 'Belum premium' }, 403);
-  const cfg = (await (await db('kb_drive?id=eq.1&select=url,kunci')).json())?.[0];
-  if (!cfg?.url || !cfg?.kunci) return json({ error: 'Google Drive belum disambungkan di admin' }, 503);
+  try {
+    if (req.method === 'GET') {
+      const id = new URL(req.url).searchParams.get('g') || '';
+      const g = /^[a-z0-9]{6,16}$/.test(id) ? await rpc('kb_galeri_ambil', { p_id: id }) : null;
+      const c = g && await konfigurasi();
+      if (!g || !c) return json({ error: 'Galeri tidak ditemukan' }, 404);
+      return json({ ...g, files: await lengkapi(c, g.files) });
+    }
+    if (req.method !== 'POST') return json({ error: 'metode' }, 405);
+    const fd = await req.formData(), s = (k: string) => String(fd.get(k) || ''), aksi = s('aksi') || 'simpan';
+    const adm = !!s('sandi') && await rpc('kb_galeri_izin', { p_kode: '', p_perangkat: '', p_sandi: s('sandi') });
+    if (aksi !== 'simpan' && !adm) return json({ error: 'Khusus admin' }, 403);
+    if (!adm && !(await rpc('kb_galeri_izin', { p_kode: s('kode'), p_perangkat: s('perangkat'), p_sandi: '' }))) return json({ error: 'Belum premium' }, 403);
+    const c = await konfigurasi();
+    if (!c) return json({ error: 'Penyimpanan IDrive belum diatur di admin' }, 503);
 
-  if (s('aksi') === 'tes') return json(await kirim(cfg.url, { kunci: cfg.kunci, aksi: 'tes' }));
+    if (aksi === 'tes') {
+      const key = `ohsnap/_tes-${acak(6)}.txt`; await kirim(c, key, 'ok', 'text/plain');
+      const r = await fetch(await tautan(c, { key, nama: 'tes.txt', mime: 'text/plain', ukuran: 2 }));
+      await hapusObjek(c, [{ key } as Berkas]);
+      return r.ok ? json({ ok: true }) : json({ error: `Upload jalan, tapi link unduhan gagal (${r.status})` }, 502);
+    }
+    if (aksi === 'daftar') {
+      const rows = (await rpc('kb_admin_galeri', { p_sandi: s('sandi') })) || [];
+      return json(await Promise.all(rows.map(async (g: { files: Berkas[] }) => {
+        const f = g.files.find((x) => x.mime.startsWith('image/')); return { ...g, files: g.files.map(({ nama, mime, ukuran }) => ({ nama, mime, ukuran })), sampul: f ? await tautan(c, f) : null };
+      })));
+    }
+    if (aksi === 'hapus') {
+      const g = await rpc('kb_galeri_ambil', { p_id: s('id') });
+      if (g) await hapusObjek(c, g.files);
+      return json({ ok: !!(await rpc('kb_admin_galeri_hapus', { p_sandi: s('sandi'), p_id: s('id') })) });
+    }
 
-  const files = fd.getAll('f').filter((x): x is File => x instanceof File);
-  if (!files.length || files.length > MAKS_FILE) return json({ error: 'Jumlah file tidak valid' }, 400);
-  if (files.reduce((a, f) => a + f.size, 0) > MAKS_TOTAL) return json({ error: 'File terlalu besar' }, 413);
-  if (files.some((f) => !MIME.test(f.type.split(';')[0]))) return json({ error: 'Jenis file tidak didukung' }, 415);
-
-  const id = acak(10), tgl = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 16);
-  let folderId = '', hasil: unknown[] = [];
-  for (const f of files) {
-    const mime = f.type.split(';')[0];
-    const r = await kirim(cfg.url, { kunci: cfg.kunci, aksi: 'simpan', folder: `${tgl} · ${id}`, folderId, nama: f.name, mime, data: b64(new Uint8Array(await f.arrayBuffer())) });
-    if (!r?.ok) return json({ error: 'Gagal menyimpan ke Drive: ' + (r?.error || '') }, 502);
-    folderId = r.folderId; hasil.push({ id: r.id, nama: f.name, mime, ukuran: f.size });
+    const files = fd.getAll('f').filter((x): x is File => x instanceof File);
+    if (!files.length || files.length > MAKS_FILE) return json({ error: 'Jumlah file tidak valid' }, 400);
+    if (files.reduce((a, f) => a + f.size, 0) > MAKS_TOTAL) return json({ error: 'File terlalu besar' }, 413);
+    if (files.some((f) => !MIME.test(f.type.split(';')[0]))) return json({ error: 'Jenis file tidak didukung' }, 415);
+    const id = acak(10), bln = new Date().toISOString().slice(0, 7), hasil: Berkas[] = [];
+    for (const f of files) {
+      const mime = f.type.split(';')[0], nama = f.name.replace(/[^\w.-]/g, '_').slice(0, 60), key = `ohsnap/${bln}/${id}/${nama}`;
+      await kirim(c, key, await f.arrayBuffer(), mime); hasil.push({ key, nama, mime, ukuran: f.size });
+    }
+    const ins = await db('kb_galeri', { method: 'POST', body: JSON.stringify({ id, perangkat: s('perangkat'), jenis: s('jenis'), files: hasil }) });
+    if (!ins.ok) { await hapusObjek(c, hasil); return json({ error: 'Gagal mencatat galeri' }, 500); }
+    return json({ id });
+  } catch (e) {
+    return json({ error: String((e as Error).message || e) }, 502);
   }
-  const ins = await db('kb_galeri', { method: 'POST', body: JSON.stringify({ id, perangkat: s('perangkat'), jenis: s('jenis'), folder: folderId, files: hasil }) });
-  if (!ins.ok) return json({ error: 'Gagal mencatat galeri' }, 500);
-  return json({ id, folder: folderId, files: hasil });
 });

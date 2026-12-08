@@ -28,21 +28,23 @@ export const admin = {
   kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
   kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),
   drive: () => rpc('kb_admin_drive', { p_sandi: sandiAdmin() }),
-  driveSimpan: (url, kunci = '') => rpc('kb_admin_drive_simpan', { p_sandi: sandiAdmin(), p_url: url, p_kunci: kunci }),
+  driveSimpan: (p) => rpc('kb_admin_drive_simpan', { p_sandi: sandiAdmin(), p }),
   driveTes: () => kirimGaleri([], '', 'tes'),
-  galeri: () => rpc('kb_admin_galeri', { p_sandi: sandiAdmin() }),
-  galeriHapus: (id) => rpc('kb_admin_galeri_hapus', { p_sandi: sandiAdmin(), p_id: id }),
+  galeri: () => kirimGaleri([], '', 'daftar'),
+  galeriHapus: (id) => kirimGaleri([], '', 'hapus', { id }),
 };
-// Galeri QR: hasil premium dikirim ke Google Drive lewat fungsi server, lalu diambil pengguna lewat QR.
-export async function kirimGaleri(files, jenis = '', aksi = 'simpan') {
+// Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
+const FN = () => CFG.supabaseUrl + '/functions/v1/galeri';
+export async function kirimGaleri(files, jenis = '', aksi = 'simpan', extra = {}) {
   const fd = new FormData();
   fd.append('perangkat', perangkat()); fd.append('kode', localStorage.getItem('kb_kode') || ''); fd.append('sandi', sandiAdmin()); fd.append('jenis', jenis); fd.append('aksi', aksi);
+  for (const [k, v] of Object.entries(extra)) fd.append(k, v);
   for (const [blob, nama] of files) fd.append('f', blob, nama);
-  const r = await fetch(CFG.supabaseUrl + '/functions/v1/galeri', { method: 'POST', body: fd });
+  const r = await fetch(FN(), { method: 'POST', body: fd });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke Drive'); return j;
+  if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke IDrive'); return j;
 }
-export const ambilGaleri = (id) => rpc('kb_galeri_ambil', { p_id: id });
+export async function ambilGaleri(id) { const r = await fetch(FN() + '?g=' + encodeURIComponent(id)); return r.ok ? r.json() : null; }
 export async function gambarQR(teks, skala = 8) {
   const { default: qrcode } = await import('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm');
   const q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createDataURL(skala, 2);

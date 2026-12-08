@@ -3,17 +3,15 @@
 <div id="hdr"></div>
 <main class="wrap sec" style="max-width:900px"><div class="phead center" style="justify-items:center"><h1>Fotomu <span class="hand">udah siap</span></h1><p id="sub">Lagi nyari filenya…</p></div>
 <div class="row jc" id="aks" style="margin-bottom:18px"></div><div class="gg" id="gg"></div>
-<p class="small mute center" style="margin-top:20px">Kalau tombolnya nggak jalan di HP, buka folder Drive-nya lalu download dari sana.</p></main>
+<p class="small mute center" style="margin-top:20px">Link download berlaku beberapa jam. Kalau udah nggak bisa, scan lagi QR-nya.</p></main>
 <div id="ftr"></div>
 <script type="module">import {$,esc,qs} from './js/common.js';import {ambilGaleri} from './js/frameku.js';
-const id=qs('g')||new URLSearchParams(location.search).get('g');
-const dl=f=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(f.id);
-const th=f=>'https://drive.google.com/thumbnail?sz=w800&id='+encodeURIComponent(f.id);
-const ikon=m=>m.startsWith('video')?'🎬':m==='image/gif'?'🌀':'🖼️';
+const id=qs('g');
 const label=n=>n.startsWith('hasil')?'Hasil foto':n.startsWith('jepretan')?'Jepretan '+(n.match(/\d+/)||[''])[0]:n.startsWith('animasi')?'GIF':n.startsWith('live')?'Live':n;
 try{const g=id&&await ambilGaleri(id);if(!g)throw 0;
  $('#sub').textContent=g.files.length+' file · '+new Date(g.dibuat).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
- $('#aks').innerHTML=g.folder?`<a class="btn pri" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.folder)}" target="_blank" rel="noopener">📁 Buka semua di Google Drive</a>`:'';
- $('#gg').innerHTML=g.files.map((f,i)=>`<div class="card gi${i===0?' big':''}"><div class="th" ${f.mime.startsWith('image')?`style="background-image:url('${th(f)}')"`:''}>${f.mime.startsWith('image')?'':ikon(f.mime)}</div><b>${esc(label(f.nama))}</b><a class="btn sm${i===0?' pri':''}" href="${dl(f)}" target="_blank" rel="noopener">⬇ Download</a></div>`).join('');
+ $('#aks').innerHTML='<button class="btn pri" id="semua">⬇ Download semua</button>';
+ $('#gg').innerHTML=g.files.map((f,i)=>`<div class="card gi${i===0?' big':''}">${f.mime.startsWith('video')?`<video class="th" src="${esc(f.url)}" controls playsinline preload="metadata"></video>`:`<div class="th" style="background-image:url('${esc(f.url)}')"></div>`}<b>${esc(label(f.nama))}</b><a class="btn sm${i===0?' pri':''}" href="${esc(f.unduh)}" download="${esc(f.nama)}">⬇ Download</a></div>`).join('');
+ $('#semua').onclick=async()=>{for(const a of document.querySelectorAll('.gi a')){a.click();await new Promise(r=>setTimeout(r,700))}};
 }catch{$('#sub').textContent='Link ini nggak ketemu atau udah dihapus. Minta QR baru ke yang foto, ya.'}
 </script></body></html>

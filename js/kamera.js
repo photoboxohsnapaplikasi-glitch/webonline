@@ -238,7 +238,7 @@ $('#bQr').onclick = async () => {
   if (!(await premium())) return;
   const b = $('#bQr');
   if (!qrLink) {
-    b.disabled = true; const t = b.innerHTML; b.textContent = 'Lagi upload ke Drive…';
+    b.disabled = true; const t = b.innerHTML; b.textContent = 'Lagi nyimpen fotomu…';
     try { const r = await kirimGaleri(await fileHasil(), sess.kind); qrLink = pageUrl('ambil.html?g=' + r.id); }
     catch (e) { toast(e.message || 'Gagal upload, coba lagi'); return; } finally { b.disabled = false; b.innerHTML = t; }
   }
