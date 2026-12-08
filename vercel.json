@@ -1,14 +1,15 @@
 {
-  "rewrites": [
+  "redirects": [
     {
       "source": "/",
       "has": [{ "type": "host", "value": "(admin|backend)\\..+" }],
-      "destination": "/admin.html"
+      "destination": "/admin.html",
+      "permanent": false
     }
   ],
   "headers": [
     {
-      "source": "/admin.html",
+      "source": "/(admin|frame-builder).html",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
