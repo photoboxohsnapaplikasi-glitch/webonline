@@ -1,18 +1,6 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "(admin|backend)\\..+"
-        }
-      ],
-      "destination": "/admin.html"
-    }
-  ],
   "headers": [
     {
       "source": "/(admin|frame-builder)",
@@ -31,6 +19,19 @@
           "value": "noindex, nofollow"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(admin|backend)\\..+"
+        }
+      ],
+      "destination": "/admin",
+      "permanent": false
     }
   ]
 }
