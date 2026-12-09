@@ -116,22 +116,25 @@ function manualCss(t, css) { // cadangan untuk peramban tanpa ctx.filter (graysc
 // Menggambar satu foto ke slot dengan filter.
 export function drawPhoto(c, img, x, y, w, h, filter, r = 0) {
   const f = typeof filter === 'string' ? filterById(filter) : (filter || FILTERS[0]);
-  const t = document.createElement('canvas'); t.width = Math.round(w); t.height = Math.round(h); const g = t.getContext('2d');
+  const m = c.getTransform ? c.getTransform() : { a: 1, b: 0, c: 0, d: 1 }, kx = Math.hypot(m.a, m.b) || 1, ky = Math.hypot(m.c, m.d) || 1;
+  const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(w * kx)); t.height = Math.max(1, Math.round(h * ky)); const g = t.getContext('2d');
   if (CAN_FILTER && f.css !== 'none') g.filter = f.css;
   drawCover(g, img, 0, 0, t.width, t.height); g.filter = 'none';
   if (!CAN_FILTER && f.css !== 'none') manualCss(g, f.css);
   if (f.tint) { g.save(); g.globalCompositeOperation = f.tint[2]; g.globalAlpha = f.tint[1]; g.fillStyle = f.tint[0]; g.fillRect(0, 0, t.width, t.height); g.restore(); }
   if (f.vig) { const v = g.createRadialGradient(t.width / 2, t.height / 2, Math.min(t.width, t.height) * .35, t.width / 2, t.height / 2, Math.max(t.width, t.height) * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${f.vig})`); g.fillStyle = v; g.fillRect(0, 0, t.width, t.height); }
   if (f.grain) { g.save(); g.globalAlpha = f.grain; g.globalCompositeOperation = 'overlay'; g.fillStyle = g.createPattern(grainCanvas(), 'repeat'); g.fillRect(0, 0, t.width, t.height); g.restore(); }
-  c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(t, x, y); c.restore();
+  c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(t, x, y, w, h); c.restore();
 }
+// Skala hasil akhir: setinggi mungkin, maksimal ±10 MP supaya tetap aman di HP.
+export const skalaMaks = (w, h, maks = 3) => Math.max(1, Math.min(maks, Math.floor(Math.sqrt(1e7 / (w * h)) * 100) / 100));
 export const stamp = (d = new Date()) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 // Strip vertikal. shots: array kanvas/gambar (boleh kosong untuk pratinjau).
 export function renderStrip(styleId, shots = [], { filter = 'none', date = new Date(), scale = 1 } = {}) {
   const st = stripById(styleId), W = 600, px = st.px || 40, sw = W - px * 2, sh = Math.round(sw * .75), top = 96, gap = 22, foot = 118;
   const H = top + st.n * sh + (st.n - 1) * gap + foot;
-  const cv = document.createElement('canvas'); cv.width = W * scale; cv.height = H * scale; const c = cv.getContext('2d'); c.scale(scale, scale);
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   st.bg(c, W, H);
   const font = st.font || "'Plus Jakarta Sans',sans-serif";
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = st.ink; c.font = `800 30px ${font}`; c.fillText(CFG.brand, W / 2, 52);
@@ -148,8 +151,8 @@ export function renderStrip(styleId, shots = [], { filter = 'none', date = new D
 
 // Bingkai instan. opt: {bg, pattern, caption, showDate, date, loc, stickers:[{e,x,y,s}], strokes:[{c,w,p:[[x,y]...]}]}
 export function renderInstant(layoutId, shots = [], opt = {}) {
-  const L = instantById(layoutId) || INSTANTS[0], W = 1200, H = 1500;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const L = instantById(layoutId) || INSTANTS[0], W = 1200, H = 1500, k = opt.scale || 1;
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext('2d'); c.scale(k, k);
   const bg = opt.bg || '#fffdf8', pat = PATTERNS.find((p) => p.id === opt.pattern);
   if (pat?.f) pat.f(c, W, H, bg); else fill(c, W, H, bg);
   const dark = lum(bg) < .5 && !(pat?.f && opt.pattern === 'piknik'); const ink = opt.ink || (dark ? '#fff' : '#161b33');

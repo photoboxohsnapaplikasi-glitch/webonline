@@ -14,7 +14,7 @@ alter table public.kb_log enable row level security;
 
 create or replace function public.kb_pesan_buat(p jsonb, p_foto text) returns jsonb language plpgsql security definer set search_path = public, extensions as
 $$ declare n text; j int; h int; begin
-  if p_foto is null or left(p_foto, 11) <> 'data:image/' or length(p_foto) > 6000000 then return null; end if;
+  if p_foto is null or not (left(p_foto, 11) = 'data:image/' or p_foto ~ '^e2:cetak/[0-9]{4}-[0-9]{2}/[a-z0-9]{12}\.(png|jpg)$') or length(p_foto) > 6000000 then return null; end if;
   if char_length(coalesce(p->>'nama','')) < 1 or char_length(coalesce(p->>'hp','')) < 8 or char_length(coalesce(p->>'cabang','')) < 1 then return null; end if;
   if (select count(*) from kb_pesanan where perangkat = p->>'perangkat' and dibuat > now() - interval '1 hour') >= 10 then return null; end if;
   j := greatest(1, least(50, coalesce((p->>'jml')::int, 1)));

@@ -57,9 +57,15 @@ function idb() {
   return new Promise((res, rej) => { const r = indexedDB.open('kilasbooth', 1); r.onupgradeneeded = () => r.result.createObjectStore('strips', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
 const tx = async (mode, fn) => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('strips', mode); const q = fn(t.objectStore('strips')); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+// Simpanan sementara antarhalaman (mis. foto cetak resolusi penuh), terlalu besar untuk sessionStorage.
+export const sementara = {
+  set: (k, blob) => tx('readwrite', (s) => s.put({ id: 'tmp:' + k, at: 0, tmp: true, blob })),
+  get: async (k) => (await tx('readonly', (s) => s.get('tmp:' + k)))?.blob || null,
+  del: (k) => tx('readwrite', (s) => s.delete('tmp:' + k)),
+};
 export const gallery = {
   add: (blob, meta = {}) => tx('readwrite', (s) => s.put({ id: Date.now() + '-' + uid(4), at: Date.now(), blob, ...meta })),
-  all: async () => ((await tx('readonly', (s) => s.getAll())) || []).sort((a, b) => b.at - a.at),
+  all: async () => ((await tx('readonly', (s) => s.getAll())) || []).filter((x) => !x.tmp).sort((a, b) => b.at - a.at),
   del: (id) => tx('readwrite', (s) => s.delete(id)),
   clear: () => tx('readwrite', (s) => s.clear()),
 };

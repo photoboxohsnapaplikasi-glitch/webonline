@@ -16,6 +16,7 @@ export const admin = {
   kodeBuat: (catatan, nominal = 0) => rpc('kb_admin_kode_buat', { p_sandi: sandiAdmin(), p_catatan: catatan || '', p_nominal: Math.max(0, Math.round(+nominal || 0)) }),
   pesanan: (dari, sampai) => rpc('kb_admin_pesanan', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   foto: (no) => rpc('kb_admin_foto', { p_sandi: sandiAdmin(), p_no: no }),
+  fotoCetak: (key, nama) => kirimGaleri([], '', 'cetak_url', { key, nama }),
   pesananUbah: (no, status) => rpc('kb_admin_pesanan_ubah', { p_sandi: sandiAdmin(), p_no: no, p_status: status }),
   frameSemua: () => rpc('kb_admin_frame_semua', { p_sandi: sandiAdmin() }),
   frameSimpan: (f) => rpc('kb_admin_frame_simpan', { p_sandi: sandiAdmin(), p: f }),
@@ -44,6 +45,7 @@ export async function kirimGaleri(files, jenis = '', aksi = 'simpan', extra = {}
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke IDrive'); return j;
 }
+export const kirimCetak = async (blob) => (await kirimGaleri([[blob, blob.type === 'image/png' ? 'cetak.png' : 'cetak.jpg']], '', 'cetak')).key;
 export const galeriZip = (id) => FN() + '?zip=1&g=' + encodeURIComponent(id);
 export async function ambilGaleri(id) { const r = await fetch(FN() + '?g=' + encodeURIComponent(id)); return r.ok || r.status === 410 ? r.json() : null; }
 export async function gambarQR(teks, skala = 8) {
@@ -166,7 +168,7 @@ export function slotBawaan(W, H, n) {
 export async function tambah(file, nama, n = 3) {
   if (!/^image\/(png|jpeg|webp)$/.test(file.type)) throw new Error('Format harus PNG, JPG, atau WebP');
   const u = URL.createObjectURL(file); let img; try { img = await loadImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); }
-  const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   const d = deteksiSlot(c), atas = !d, slots = d ? d.slots : slotBawaan(c.width, c.height, n);
   const url = await upload(await canvasBlob(c, 'image/png'), 'frame');
@@ -176,8 +178,8 @@ export async function tambah(file, nama, n = 3) {
 const cache = new Map();
 export const muat = (f) => { if (!cache.has(f.url)) cache.set(f.url, loadImg(f.url)); return cache.get(f.url); };
 // img: hasil muat(f). Slot kosong diberi warna netral.
-export function renderKustom(f, img, shots = [], { filter = 'none' } = {}) {
-  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const g = c.getContext('2d');
+export function renderKustom(f, img, shots = [], { filter = 'none', scale = 1 } = {}) {
+  const c = document.createElement('canvas'); c.width = Math.round(f.w * scale); c.height = Math.round(f.h * scale); const g = c.getContext('2d'); g.scale(scale, scale);
   const foto = () => f.slots.forEach((s, i) => { const n = (s.foto || i + 1) - 1, r = s.bentuk === 'circle' ? Math.min(s.w, s.h) / 2 : s.bentuk === 'round' ? Math.min(s.w, s.h) * .12 : (f.atas && !s.bentuk ? Math.min(s.w, s.h) * .04 : 0); if (shots[n]) drawPhoto(g, shots[n], s.x, s.y, s.w, s.h, filter, r); else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.beginPath(); g.roundRect ? g.roundRect(s.x, s.y, s.w, s.h, r) : g.rect(s.x, s.y, s.w, s.h); g.fill(); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1, s.x + s.w / 2, s.y + s.h / 2); } });
   if (f.atas) { g.drawImage(img, 0, 0, f.w, f.h); foto(); } else { foto(); g.drawImage(img, 0, 0, f.w, f.h); }
   return c;

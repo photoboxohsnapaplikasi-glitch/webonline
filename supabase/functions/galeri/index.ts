@@ -5,7 +5,7 @@ import { zipSync } from 'https://esm.sh/fflate@0.8.2';
 const SB = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
-const MAKS_FILE = 14, MAKS_TOTAL = 60 * 1024 * 1024, BERLAKU = 6 * 3600;
+const MAKS_FILE = 14, MAKS_TOTAL = 100 * 1024 * 1024, MAKS_CETAK = 40 * 1024 * 1024, BERLAKU = 6 * 3600;
 const MIME = /^(image\/(jpeg|png|gif|webp)|video\/(webm|mp4))$/;
 
 type Cfg = { endpoint: string; region: string; bucket: string; akses: string; rahasia: string };
@@ -50,11 +50,25 @@ Deno.serve(async (req) => {
         const r = await s3(c).fetch(alamat(c, f.key));
         if (r.ok) isi[f.nama] = [new Uint8Array(await r.arrayBuffer()), { level: 0 }];
       }
-      return new Response(zipSync(isi), { headers: { ...CORS, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="ohsnap-${id}.zip"` } });
+      return new Response(zipSync(isi) as unknown as BodyInit, { headers: { ...CORS, 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="ohsnap-${id}.zip"` } });
     }
     if (req.method !== 'POST') return json({ error: 'metode' }, 405);
     const fd = await req.formData(), s = (k: string) => String(fd.get(k) || ''), aksi = s('aksi') || 'simpan';
     const adm = !!s('sandi') && await rpc('kb_galeri_izin', { p_kode: '', p_perangkat: '', p_sandi: s('sandi') });
+    if (aksi === 'cetak') { // foto pesanan cetak resolusi penuh (boleh tanpa premium)
+      const c = await konfigurasi(), f = fd.get('f'), mime = f instanceof File ? f.type.split(';')[0] : '';
+      if (!c) return json({ error: 'Penyimpanan IDrive belum diatur di admin' }, 503);
+      if (!(f instanceof File) || f.size > MAKS_CETAK || !/^image\/(png|jpeg)$/.test(mime)) return json({ error: 'Foto cetak tidak valid' }, 400);
+      const key = `cetak/${new Date().toISOString().slice(0, 7)}/${acak(12)}.${mime === 'image/png' ? 'png' : 'jpg'}`;
+      await kirim(c, key, await f.arrayBuffer(), mime); return json({ key });
+    }
+    if (aksi === 'cetak_url') {
+      const c = await konfigurasi(), key = s('key');
+      if (!adm) return json({ error: 'Khusus admin' }, 403);
+      if (!c || !/^cetak\/\d{4}-\d{2}\/[a-z0-9]{12}\.(png|jpg)$/.test(key)) return json({ error: 'Foto tidak ditemukan' }, 404);
+      const f = { key, nama: (s('nama') || key.split('/').pop()!).replace(/[^\w.-]/g, '_').slice(0, 80), mime: '', ukuran: 0 };
+      return json({ url: await tautan(c, f), unduh: await tautan(c, f, true) });
+    }
     if (aksi !== 'simpan' && !adm) return json({ error: 'Khusus admin' }, 403);
     if (!adm && !(await rpc('kb_galeri_izin', { p_kode: s('kode'), p_perangkat: s('perangkat'), p_sandi: '' }))) return json({ error: 'Belum premium' }, 403);
     const c = await konfigurasi();

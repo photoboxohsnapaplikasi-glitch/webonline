@@ -13,17 +13,19 @@
 <aside class="card sum"><span class="eyebrow">Ringkasan</span><img id="ft" alt="Foto yang akan dicetak" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto"><p class="small mute" id="noft">Belum ada fotonya nih. <a href="bilik">Foto dulu, yuk</a>.</p>
 <p class="small mute" id="info" style="margin:12px 0 0;text-align:center"></p><div class="row between" style="margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--bd)"><span class="mute">Total bayar</span><b id="nom" style="font-size:1.5rem;color:var(--acc);font-family:'Fredoka',sans-serif"></b></div></aside></div></main>
 <div id="ftr"></div>
-<script type="module">import {$,flowHeader,toast,esc,uid,CFG} from './js/common.js';import {muatSetelan,namaCabang} from './js/setelan.js';import {pesanCetak,catat} from './js/frameku.js';
+<script type="module">import {$,flowHeader,toast,esc,uid,CFG,sementara} from './js/common.js';import {muatSetelan,namaCabang} from './js/setelan.js';import {pesanCetak,catat,kirimCetak} from './js/frameku.js';
 $('#flow').outerHTML=flowHeader(6,'kamera');
-const rp=n=>'Rp'+n.toLocaleString('id-ID');const img=sessionStorage.getItem('kb_cetak');
-if(img){$('#ft').src=img;$('#noft').remove()}else $('#ft').remove();
+const rp=n=>'Rp'+n.toLocaleString('id-ID');const blob=await sementara.get('cetak').catch(()=>null),img=blob||sessionStorage.getItem('kb_cetak');
+if(img){$('#ft').src=blob?URL.createObjectURL(blob):img;$('#noft').remove()}else $('#ft').remove();
+const kecil=async b=>{const i=await createImageBitmap(b),k=Math.min(1,2400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.95)};
+let foto=null;const siapkanFoto=async()=>{if(foto)return foto;if(!blob)return foto=img;try{foto='e2:'+await kirimCetak(blob)}catch{foto=await kecil(blob)}return foto};
 await muatSetelan();$('#lok').innerHTML='<option value="">Pilih cabang…</option>'+CFG.cabang.map(c=>'<option>'+esc(namaCabang(c))+'</option>').join('');$('#info').textContent='Ukuran '+CFG.ukuranCetak+' · '+rp(CFG.hargaCetak)+' per lembar';
 const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#tgl').min=$('#tgl').value=d.toISOString().slice(0,10);
 $('#nama').value=localStorage.kb_nama||'';
 const total=()=>Math.max(1,Math.min(50,+$('#jml').value||1))*CFG.hargaCetak;const upd=()=>$('#nom').textContent=rp(total());$('#jml').oninput=upd;upd();
-$('#fm').onsubmit=async e=>{e.preventDefault();if(!img)return toast('Foto dulu, baru bisa pesan cetak');const b=e.target.querySelector('button');b.disabled=true;b.textContent='Bentar…';
+$('#fm').onsubmit=async e=>{e.preventDefault();if(!img)return toast('Foto dulu, baru bisa pesan cetak');const b=e.target.querySelector('button');b.disabled=true;b.textContent='Ngirim foto HD…';
  const o={nama:$('#nama').value.trim(),hp:$('#hp').value.trim(),lok:$('#lok').value,tgl:$('#tgl').value,jml:Math.max(1,Math.min(50,+$('#jml').value||1))};localStorage.kb_nama=o.nama;
- let r=null;try{r=await pesanCetak({nama:o.nama,hp:o.hp,cabang:o.lok,tgl:o.tgl,jml:o.jml},img)}catch{}
+ let r=null;try{r=await pesanCetak({nama:o.nama,hp:o.hp,cabang:o.lok,tgl:o.tgl,jml:o.jml},await siapkanFoto())}catch{}
  if(!r){b.disabled=false;b.textContent='Lanjut bayar →';return toast('Pesanan gagal kekirim. Cek internet terus coba lagi, ya')}
  o.no=r.no;o.total=r.total;catat('cetak');
  const wa=String(CFG.wa||'').replace(/\D/g,'').replace(/^0/,'62');
