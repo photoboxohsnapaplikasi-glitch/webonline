@@ -16,7 +16,7 @@
 <rect x="70" y="64" width="180" height="56" rx="28" fill="#3d1f33"/><g class="reel" style="transform-origin:110px 92px"><circle cx="110" cy="92" r="20" fill="#fffafc"/><path d="M110 74v10M110 100v10M92 92h10M118 92h10" stroke="#3d1f33" stroke-width="4"/></g><g class="reel" style="transform-origin:210px 92px"><circle cx="210" cy="92" r="20" fill="#fffafc"/><path d="M210 74v10M210 100v10M192 92h10M218 92h10" stroke="#3d1f33" stroke-width="4"/></g>
 <path d="M60 196l14-44h172l14 44" fill="rgba(22,27,51,.18)" stroke="#3d1f33" stroke-width="3"/><circle cx="100" cy="176" r="5" fill="#3d1f33"/><circle cx="220" cy="176" r="5" fill="#3d1f33"/></svg></div>
 <div class="row jc" style="margin-top:18px"><button class="btn pri" id="pl">▶ Putar</button><b id="vt">0:00</b></div><audio id="au" preload="auto"></audio>
-<p style="margin-top:26px"><a class="btn sm" href="kaset.html">Balas dengan kasetmu</a></p></div></main>
+<p style="margin-top:26px"><a class="btn sm" href="kaset">Balas dengan kasetmu</a></p></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
 import {$,$$,qs,toast,shareSheet,pageUrl,esc} from './js/common.js';import {recorder,mmss} from './js/rekam.js';
@@ -33,5 +33,5 @@ if(id){$('#make').classList.add('hide');$('#view').classList.remove('hide');
  const r=recorder(60,s=>$('#tm').textContent=mmss(s));
  $('#rec').onclick=async()=>{if(r.active){$('#rec').textContent='● Rekam ulang';cv.classList.remove('spin');set(await r.stop());return}try{await r.start();$('#rec').textContent='■ Selesai';cv.classList.add('spin');r.result.then(b=>{$('#rec').textContent='● Rekam ulang';cv.classList.remove('spin');set(b)})}catch{toast('Mikrofon tidak bisa diakses. Periksa izinnya.')}};
  $('#af').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>8e6)return toast('Berkas terlalu besar (maks. 8 MB)');set(f)};
- $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;b.textContent='Mengunggah…';try{const {upload,putItem}=await import('./js/awan.js');const url=await upload(blob,'kaset');const k=await putItem('kaset',{url,judul:$('#ti').value,dari:$('#fr').value,untuk:$('#to').value,warna:col});shareSheet(pageUrl('kaset.html?k='+k),'Ada pesan suara suara untukmu di Long Distance Photobox 📼')}catch(e){console.error(e);toast('Gagal membuat link. Coba lagi.')}b.disabled=false;b.textContent='Buat link kaset'};
+ $('#go').onclick=async()=>{const b=$('#go');b.disabled=true;b.textContent='Mengunggah…';try{const {upload,putItem}=await import('./js/awan.js');const url=await upload(blob,'kaset');const k=await putItem('kaset',{url,judul:$('#ti').value,dari:$('#fr').value,untuk:$('#to').value,warna:col});shareSheet(pageUrl('kaset?k='+k),'Ada pesan suara suara untukmu di Long Distance Photobox 📼')}catch(e){console.error(e);toast('Gagal membuat link. Coba lagi.')}b.disabled=false;b.textContent='Buat link kaset'};
 }</script></body></html>

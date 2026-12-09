@@ -180,7 +180,7 @@ $('#sv').onclick = async () => {
     dirty = false;
     const id = await admin.frameSimpan({ id: S.id, nama: S.nama.trim(), jenis: S.jenis, kategori: S.kategori, ukuran: S.ukuran, orientasi: S.orientasi, w: S.w, h: S.h, bg: S.bg, atas: S.atas, slots: S.slots.map(bulat), event: S.event });
     if (!id) throw 0;
-    toast(S.id ? 'Layout diperbarui' : 'Layout disimpan'); setTimeout(() => (location.href = 'admin.html#frame'), 600);
+    toast(S.id ? 'Layout diperbarui' : 'Layout disimpan'); setTimeout(() => (location.href = 'admin#frame'), 600);
   } catch { toast('Gagal menyimpan'); b.disabled = false; b.textContent = S.id ? 'Perbarui layout' : 'Simpan layout'; }
 };
 

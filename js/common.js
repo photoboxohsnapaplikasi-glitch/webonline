@@ -65,28 +65,28 @@ export const gallery = {
 };
 
 /* ---------- kerangka halaman ---------- */
-const NAV = [['bilik.html', 'Foto'], ['gaya.html', 'Frame'], ['karya.html', 'Pojok Seru'], ['cerita.html', 'Tips'], ['hubungi.html', 'Kontak']];
-const LOGO = '<a class="logo" href="index.html"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
+const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
+const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 export function shell() {
-  const here = location.pathname.split('/').pop() || 'index.html';
+  const here = location.pathname.split('/').pop() || './';
   const h = $('#hdr');
   if (h) {
     h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
 <nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}">${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn pri sm cta" href="bilik.html">Gas foto</a><a class="sq" href="profil.html" title="Akun" aria-label="Akun">👤</a><button class="sq burger" id="bg" aria-label="Menu">☰</button></div></div></header>`;
+<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun">👤</a><button class="sq burger" id="bg" aria-label="Menu">☰</button></div></div></header>`;
     $('#bg').onclick = () => $('#nav').classList.toggle('open');
   }
   const f = $('#ftr');
   if (f) f.outerHTML = `<footer class="ftr"><div class="wrap">
-<div class="topf"><div>${LOGO}<p>${CFG.tagline}</p></div><a class="btn pri" href="bilik.html">Gas foto</a></div>
+<div class="topf"><div>${LOGO}<p>${CFG.tagline}</p></div><a class="btn pri" href="bilik">Gas foto</a></div>
 <div class="cols">
-<div><h4>Photobox</h4><a href="bilik.html">Mulai foto</a><a href="gaya.html">Koleksi frame</a><a href="frame.html">Frame punyamu</a><a href="cetak.html">Cetak di booth</a></div>
-<div><h4>Pojok Seru</h4><a href="karya-kota.html">Kota Mini</a><a href="rakit-bareng.html">Susun Bareng</a><a href="kaset.html">Pesan Suara</a><a href="surat.html">Surat Digital</a><a href="radio.html">Suara Acak</a></div>
-<div><h4>Bantuan</h4><a href="index.html#alur">Cara mainnya</a><a href="cerita.html">Tips &amp; panduan</a><a href="tentang.html">Tentang kami</a><a href="hubungi.html">Kontak</a><a href="profil.html">Akun &amp; galeri</a></div>
-</div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi.html">Privasi</a><a href="ketentuan.html">Syarat pakai</a><a href="pedoman.html">Aturan komunitas</a></span></div></div></footer>`;
+<div><h4>Photobox</h4><a href="bilik">Mulai foto</a><a href="gaya">Koleksi frame</a><a href="frame">Frame punyamu</a><a href="cetak">Cetak di booth</a></div>
+<div><h4>Pojok Seru</h4><a href="karya-kota">Kota Mini</a><a href="rakit-bareng">Susun Bareng</a><a href="kaset">Pesan Suara</a><a href="surat">Surat Digital</a><a href="radio">Suara Acak</a></div>
+<div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Akun &amp; galeri</a></div>
+</div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div></div></footer>`;
 }
-export function flowHeader(step, back = 'index.html') {
+export function flowHeader(step, back = './') {
   const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali">←</a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil.html" aria-label="Akun">👤</a></header>`;
+  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali">←</a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil" aria-label="Akun">👤</a></header>`;
 }
 shell();

@@ -88,7 +88,7 @@ $('#file').onchange = async (e) => {
   S.shots = []; for (const f of fs) S.shots.push(await loadImg(await fileToDataURL(f))); while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % fs.length]);
   S.date = new Date(); liveBlob = null; showResult(); e.target.value = '';
 };
-$('#exit').onclick = async () => { if (S.shots.length || multi) { if (!(await confirmBox('Yakin mau udahan?', 'Foto yang belum di-download bakal hilang, lho.', 'Udahan', 'Lanjut foto'))) return; } await room?.leave(); location.href = 'bilik.html'; };
+$('#exit').onclick = async () => { if (S.shots.length || multi) { if (!(await confirmBox('Yakin mau udahan?', 'Foto yang belum di-download bakal hilang, lho.', 'Udahan', 'Lanjut foto'))) return; } await room?.leave(); location.href = 'bilik'; };
 
 /* ---------- sesi foto ---------- */
 let rec = null, recChunks = [], liveBlob = null;
@@ -147,7 +147,7 @@ $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); ba
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
 $('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save ✨'); };
 $('#shareR').onclick = async () => { const g = await gerbang(); if (g) catat('bagikan'), share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
-$('#spot').onclick = async () => { sessionStorage.setItem('kb_spot', outCanvas.toDataURL('image/jpeg', .85)); location.href = 'profil.html#sorotan'; };
+$('#spot').onclick = async () => { sessionStorage.setItem('kb_spot', outCanvas.toDataURL('image/jpeg', .85)); location.href = 'profil#sorotan'; };
 
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
@@ -239,13 +239,13 @@ $('#bQr').onclick = async () => {
   const b = $('#bQr');
   if (!qrLink) {
     b.disabled = true; const t = b.innerHTML; b.textContent = 'Lagi nyimpen fotomu…';
-    try { const r = await kirimGaleri(await fileHasil(), sess.kind); qrLink = pageUrl('ambil.html?g=' + r.id); }
+    try { const r = await kirimGaleri(await fileHasil(), sess.kind); qrLink = pageUrl('ambil?g=' + r.id); }
     catch (e) { toast(e.message || 'Gagal upload, coba lagi'); return; } finally { b.disabled = false; b.innerHTML = t; }
   }
   const m = modal(`<h3>Scan buat ambil fotomu</h3><img src="${await gambarQR(qrLink)}" alt="QR download" style="width:min(260px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Buka kamera HP, arahkan ke QR ini. Semua file (foto, GIF, Live) ada di sana.</p><div class="row jc"><button class="btn sm" id="qL">Salin link</button><a class="btn sm" href="${esc(qrLink)}" target="_blank" rel="noopener">Buka</a><button class="btn sm pri" data-close>Selesai</button></div>`);
   $('#qL', m.box).onclick = () => copyText(qrLink);
 };
-$('#bBooth').onclick = () => { try { sessionStorage.setItem('kb_cetak', outCanvas.toDataURL('image/jpeg', .9)); } catch { return toast('Foto terlalu besar untuk dikirim'); } location.href = 'cetak.html'; };
+$('#bBooth').onclick = () => { try { sessionStorage.setItem('kb_cetak', outCanvas.toDataURL('image/jpeg', .9)); } catch { return toast('Foto terlalu besar untuk dikirim'); } location.href = 'cetak'; };
 
 function bindCanvas(cv) {
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
@@ -269,9 +269,9 @@ async function initRoom() {
     room = await joinRoom('bilik-' + sess.code, { create: !!sess.host, cap: sess.cap, stream: outStream });
   } catch (e) {
     const m = { notfound: ['Sesinya nggak ketemu', 'Kodenya salah atau sesinya udah bubar. Minta link baru ke temanmu, ya.'], full: ['Yah, sesinya udah penuh', 'Slot di sesi ini udah keisi semua.'] }[e.message] || ['Koneksinya putus', 'Cek internetmu dulu, terus coba lagi.'];
-    const d = modal(`<h3>${m[0]}</h3><p class="mute">${m[1]}</p><div class="row jc"><a class="btn sm" href="bilik.html">Pilih mode lain</a><button class="btn sm pri" id="rt">Ulangi</button></div>`, { closable: false }); $('#rt', d.box).onclick = () => location.reload(); return;
+    const d = modal(`<h3>${m[0]}</h3><p class="mute">${m[1]}</p><div class="row jc"><a class="btn sm" href="bilik">Pilih mode lain</a><button class="btn sm pri" id="rt">Ulangi</button></div>`, { closable: false }); $('#rt', d.box).onclick = () => location.reload(); return;
   }
-  const link = pageUrl('bilik.html?gabung=' + sess.code);
+  const link = pageUrl('bilik?gabung=' + sess.code);
   $('#invite').classList.remove('hide'); $('#code').textContent = sess.code; $('#invT').textContent = sess.mode === 'duo' ? 'Ajak dia join sesi ini' : 'Ajak circle-mu join sesi ini';
   $('#cpLink').onclick = () => copyText(link); $('#shLink').onclick = () => shareSheet(link, `Foto bareng yuk di ${CFG.brand}! Kodenya: ${sess.code}`);
   const state = () => ({ t: 'state', kind: sess.kind, style: sess.style, cap: sess.cap, frame: sess.frame, couple: sess.couple, auto: sess.auto });

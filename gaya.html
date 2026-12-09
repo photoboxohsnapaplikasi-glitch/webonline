@@ -7,16 +7,16 @@
 <main class="wrap sec" style="padding-top:34px"><div class="lay">
 <aside class="side"><div class="phead" style="margin:0"><h1>Pilih <span class="hand">frame</span></h1><p>Tap yang paling kamu banget, langsung lanjut foto.</p></div>
 <div class="seg" id="seg"><button data-k="strip" class="on">🎞️ Memanjang</button><button data-k="instant">🖼️ Kartu</button><button data-k="kolase" class="hide" id="tKol">🧩 Kolase</button><button id="punya">🔒 Punyamu</button></div>
-<div class="card tip small mute" style="margin-top:16px;padding:16px"><b style="color:var(--ink)">Bedanya apaan?</b><br>Memanjang itu 3–4 kotak foto ke bawah, ala photobox klasik. Kartu itu lembaran isi 1–4 foto plus space buat caption. <a href="cerita.html?a=ukuran-strip">Lihat ukuran cetak</a>.</div></aside>
+<div class="card tip small mute" style="margin-top:16px;padding:16px"><b style="color:var(--ink)">Bedanya apaan?</b><br>Memanjang itu 3–4 kotak foto ke bawah, ala photobox klasik. Kartu itu lembaran isi 1–4 foto plus space buat caption. <a href="cerita?a=ukuran-strip">Lihat ukuran cetak</a>.</div></aside>
 <div style="min-width:0"><div class="kat hide" id="kat"></div><div class="gal" id="gal"></div></div></div></main>
 <div id="ftr"></div>
 <script type="module">
 import {$,$$,esc,flowHeader,shell} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
-$('#flow').outerHTML=flowHeader(3,'ritme.html');shell();
-import('./js/frameku.js').then(async({akses,layarBayar})=>{const b=$('#punya');let a=null;try{a=await akses()}catch{}if(a)b.textContent='✨ Punyamu';b.onclick=async e=>{e.stopPropagation();try{if(!a&&!(await layarBayar('Buka Frame Punyamu')&&(a=await akses())))return}catch{return}location.href='frame.html'}});
+$('#flow').outerHTML=flowHeader(3,'ritme');shell();
+import('./js/frameku.js').then(async({akses,layarBayar})=>{const b=$('#punya');let a=null;try{a=await akses()}catch{}if(a)b.textContent='✨ Punyamu';b.onclick=async e=>{e.stopPropagation();try{if(!a&&!(await layarBayar('Buka Frame Punyamu')&&(a=await akses())))return}catch{return}location.href='frame'}});
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
-const pick=(kind,style)=>{sess={...sess,kind,style};delete sess.frame;sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
-const pickF=f=>{sess={...sess,kind:'kustom',style:f.id,frame:{id:f.id,nama:f.nama,url:f.url,w:f.w,h:f.h,atas:f.atas,slots:f.slots,srv:true}};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
+const pick=(kind,style)=>{sess={...sess,kind,style};delete sess.frame;sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
+const pickF=f=>{sess={...sess,kind:'kustom',style:f.id,frame:{id:f.id,nama:f.nama,url:f.url,w:f.w,h:f.h,atas:f.atas,slots:f.slots,srv:true}};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
 let SRV={frame:[],kategori:[]},tab='strip',kat=null,fk=null;
 const JN={strip:'memanjang',instant:'kartu',kolase:'kolase'};
 function kartu(cv,tag,nama,ket,go){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');d.append(cv);

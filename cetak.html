@@ -10,11 +10,11 @@
 <div><label class="f">Jumlah lembar</label><input class="inp" type="number" id="jml" min="1" max="50" value="1" required></div></div>
 <button class="btn pri blk" style="margin-top:18px">Lanjut bayar →</button></form>
 <div class="card hide" id="hasil"><h3>Rincian pesanan</h3><div class="struk" id="struk"></div><p class="small mute" style="margin-top:10px">Pesananmu udah masuk ke sistem kami, fotonya juga. Bayar dulu, terus chat admin biar pesananmu langsung diproses. Simpan kode pesanannya, ya.</p><div class="row"><a class="btn pri" id="wa" target="_blank" rel="noopener">Chat admin di WhatsApp</a><button class="btn sm" id="ubah">Edit data</button></div></div></div>
-<aside class="card sum"><span class="eyebrow">Ringkasan</span><img id="ft" alt="Foto yang akan dicetak" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto"><p class="small mute" id="noft">Belum ada fotonya nih. <a href="bilik.html">Foto dulu, yuk</a>.</p>
+<aside class="card sum"><span class="eyebrow">Ringkasan</span><img id="ft" alt="Foto yang akan dicetak" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto"><p class="small mute" id="noft">Belum ada fotonya nih. <a href="bilik">Foto dulu, yuk</a>.</p>
 <p class="small mute" id="info" style="margin:12px 0 0;text-align:center"></p><div class="row between" style="margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--bd)"><span class="mute">Total bayar</span><b id="nom" style="font-size:1.5rem;color:var(--acc);font-family:'Fredoka',sans-serif"></b></div></aside></div></main>
 <div id="ftr"></div>
 <script type="module">import {$,flowHeader,toast,esc,uid,CFG} from './js/common.js';import {muatSetelan,namaCabang} from './js/setelan.js';import {pesanCetak,catat} from './js/frameku.js';
-$('#flow').outerHTML=flowHeader(6,'kamera.html');
+$('#flow').outerHTML=flowHeader(6,'kamera');
 const rp=n=>'Rp'+n.toLocaleString('id-ID');const img=sessionStorage.getItem('kb_cetak');
 if(img){$('#ft').src=img;$('#noft').remove()}else $('#ft').remove();
 await muatSetelan();$('#lok').innerHTML='<option value="">Pilih cabang…</option>'+CFG.cabang.map(c=>'<option>'+esc(namaCabang(c))+'</option>').join('');$('#info').textContent='Ukuran '+CFG.ukuranCetak+' · '+rp(CFG.hargaCetak)+' per lembar';

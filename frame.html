@@ -13,7 +13,7 @@
 <div id="ftr"></div>
 <script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto} from './js/frameku.js';
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
-const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera.html'};
+const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
 async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').classList.toggle('hide',!!l.length);
  for(const f of l){const d=document.createElement('div');d.className='it';g.append(d);
   try{const cv=renderKustom(f,await muat(f));cv.onclick=()=>pakai(f);d.append(cv)}catch{d.insertAdjacentHTML('beforeend','<p class="small mute">Gambar gagal dimuat</p>')}

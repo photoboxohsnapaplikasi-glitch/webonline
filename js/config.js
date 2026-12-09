@@ -4,7 +4,7 @@ export const CFG = {
   tagline: 'Jauh di mata, tetap satu frame.',
   email: 'halo@ohsnap.id',
   instagram: 'ohsnap_photobox', tiktok: 'ohsnap_photobox', wa: '6285117548242',
-  // Nilai cadangan. Cabang, harga cetak, sosmed, dan WA diatur dari /admin.html.
+  // Nilai cadangan. Cabang, harga cetak, sosmed, dan WA diatur dari /admin.
   cabang: [{ kode: 'CLP', nama: 'Cilacap' }, { kode: 'MJG', nama: 'Majenang' }, { kode: 'PKL', nama: 'Pekalongan' }, { kode: 'PML', nama: 'Pemalang' }, { kode: 'KDR', nama: 'Kediri' }],
   hargaCetak: 15000, ukuranCetak: '6x4',
   // Supabase: dipakai untuk bilik bareng (waktu-nyata) dan tautan berbagi.

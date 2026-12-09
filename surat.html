@@ -13,7 +13,7 @@
 <span class="mute small"><span id="cnt">0</span>/1500 karakter</span><button class="btn pri" id="go">Segel & buat link</button></div></div></div>
 <div id="view" class="hide center"><p class="mute" id="vh">Ada surat untukmu</p><div class="env" id="env" role="button" tabindex="0"><div class="flap"></div><div class="seal" id="vs">💌</div><div class="addr" id="va"></div></div><p class="mute small" id="hint">Ketuk amplop untuk membuka</p>
 <div class="paper hide" id="vp" style="max-width:560px;margin:0 auto;text-align:left"><p id="vto" style="font-weight:700"></p><p id="vb" style="white-space:pre-wrap"></p><p id="vf" style="text-align:right;font-weight:700"></p></div>
-<p style="margin-top:26px"><a class="btn sm" href="surat.html">Tulis surat balasan</a></p></div></main>
+<p style="margin-top:26px"><a class="btn sm" href="surat">Tulis surat balasan</a></p></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
 import {$,$$,qs,toast,shareSheet,pageUrl} from './js/common.js';
@@ -28,5 +28,5 @@ if(id){$('#make').classList.add('hide');$('#view').classList.remove('hide');cons
  chips($('#papers'),Object.keys(P),'kertas',v=>P[v]);chips($('#fonts'),Object.keys(F),'huruf',v=>F[v]);chips($('#envs'),E,'amplop');chips($('#seals'),SL,'segel');apply(pp,d);
  if(localStorage.kb_nama)$('#fr').value='Dari: '+localStorage.kb_nama;$('#bd').oninput=()=>$('#cnt').textContent=$('#bd').value.length;
  const strip=(s,p)=>s.replace(new RegExp('^'+p+':\\s*','i'),'').trim();
- $('#go').onclick=async()=>{const isi=$('#bd').value.trim();if(!isi)return toast('Suratnya masih kosong');const b=$('#go');b.disabled=true;try{const {putItem}=await import('./js/awan.js');const k=await putItem('surat',{...d,isi,untuk:strip($('#to').value,'Untuk'),dari:strip($('#fr').value,'Dari')});shareSheet(pageUrl('surat.html?s='+k),'Ada surat untukmu di Long Distance Photobox 💌')}catch(e){console.error(e);toast('Gagal membuat link. Coba lagi.')}b.disabled=false};
+ $('#go').onclick=async()=>{const isi=$('#bd').value.trim();if(!isi)return toast('Suratnya masih kosong');const b=$('#go');b.disabled=true;try{const {putItem}=await import('./js/awan.js');const k=await putItem('surat',{...d,isi,untuk:strip($('#to').value,'Untuk'),dari:strip($('#fr').value,'Dari')});shareSheet(pageUrl('surat?s='+k),'Ada surat untukmu di Long Distance Photobox 💌')}catch(e){console.error(e);toast('Gagal membuat link. Coba lagi.')}b.disabled=false};
 }</script></body></html>

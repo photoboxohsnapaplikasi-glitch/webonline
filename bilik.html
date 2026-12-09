@@ -18,9 +18,9 @@
 <script type="module">
 import {$,$$,flowHeader,toast,modal,uid,qs,shell} from './js/common.js';
 $('#flow').outerHTML=flowHeader(1);shell();
-const join=(k)=>{k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6&&k.length!==8)return toast('Kode undangan berisi 6 atau 8 karakter');location.href='kamera.html?kode='+k};
+const join=(k)=>{k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6&&k.length!==8)return toast('Kode undangan berisi 6 atau 8 karakter');location.href='kamera?kode='+k};
 if(qs('gabung'))join(qs('gabung'));
-const go=(s)=>{sessionStorage.setItem('kb_sess',JSON.stringify(s));location.href='ritme.html'};
+const go=(s)=>{sessionStorage.setItem('kb_sess',JSON.stringify(s));location.href='ritme'};
 $$('.opt').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
  if(m==='solo')return go({mode:'solo'});
  if(m==='duo'){const d=modal('<h3>Couple versi mana?</h3><p class="mute">Dua-duanya tetap foto dari tempat masing-masing.</p><button class="card opt2" data-c="bareng"><b>💞 Couple Oh Snap</b><br><span class="mute small">Kalian sebelahan di tiap kotak, cekrek barengan.</span></button><button class="card opt2" style="margin-top:12px" data-c="gantian"><b>🔁 Couple Gantian</b><br><span class="mute small">Satu kotak satu orang. Isi frame-nya gantian.</span></button>');

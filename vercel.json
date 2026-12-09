@@ -1,16 +1,36 @@
 {
-  "redirects": [
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "(admin|backend)\\..+" }],
-      "destination": "/admin.html",
-      "permanent": false
+      "has": [
+        {
+          "type": "host",
+          "value": "(admin|backend)\\..+"
+        }
+      ],
+      "destination": "/admin.html"
     }
   ],
   "headers": [
     {
+      "source": "/(admin|frame-builder)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/(admin|frame-builder).html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
