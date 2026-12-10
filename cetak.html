@@ -9,7 +9,7 @@
 <div><label class="f">Cabang pengambilan</label><select class="inp" id="lok" required></select></div>
 <div><label class="f">Tanggal ambil</label><input class="inp" type="date" id="tgl" required></div>
 <div><label class="f">Jumlah lembar</label><input class="inp" type="number" id="jml" min="1" max="50" value="1" required></div></div>
-<button class="btn pri blk" style="margin-top:18px">Lanjut bayar →</button></form>
+<button class="btn pri blk" style="margin-top:18px">Lanjut bayar</button></form>
 <div class="card hide" id="hasil"><h3>Rincian pesanan</h3><div class="struk" id="struk"></div><p class="small mute" style="margin-top:10px">Pesananmu udah masuk ke sistem kami, fotonya juga. Bayar dulu, terus chat admin biar pesananmu langsung diproses. Simpan kode pesanannya, ya.</p><div class="row"><a class="btn pri" id="wa" target="_blank" rel="noopener">Chat admin di WhatsApp</a><button class="btn sm" id="ubah">Edit data</button></div></div></div>
 <aside class="card sum"><span class="eyebrow">Ringkasan</span><img id="ft" alt="Foto yang akan dicetak" style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:0 auto"><p class="small mute" id="noft">Fotonya belum ada nih. <a href="bilik">Foto dulu, yuk</a>.</p>
 <p class="small mute" id="info" style="margin:12px 0 0;text-align:center"></p><div class="row between" style="margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--bd)"><span class="mute">Total bayar</span><b id="nom" style="font-size:1.5rem;color:var(--acc);font-family:'Bricolage Grotesque',sans-serif"></b></div></aside></div></main>
@@ -27,11 +27,11 @@ const total=()=>Math.max(1,Math.min(50,+$('#jml').value||1))*CFG.hargaCetak;cons
 $('#fm').onsubmit=async e=>{e.preventDefault();if(!img)return toast('Foto dulu, baru bisa pesan cetak');const b=e.target.querySelector('button');b.disabled=true;b.textContent='Ngirim foto HD…';
  const o={nama:$('#nama').value.trim(),hp:$('#hp').value.trim(),lok:$('#lok').value,tgl:$('#tgl').value,jml:Math.max(1,Math.min(50,+$('#jml').value||1))};localStorage.kb_nama=o.nama;
  let r=null;try{r=await pesanCetak({nama:o.nama,hp:o.hp,cabang:o.lok,tgl:o.tgl,jml:o.jml},await siapkanFoto())}catch{}
- if(!r){b.disabled=false;b.textContent='Lanjut bayar →';return toast('Pesanan gagal kekirim. Cek internet terus coba lagi, ya')}
+ if(!r){b.disabled=false;b.textContent='Lanjut bayar';return toast('Pesanan gagal kekirim. Cek internet terus coba lagi, ya')}
  o.no=r.no;o.total=r.total;catat('cetak');
  const wa=String(CFG.wa||'').replace(/\D/g,'').replace(/^0/,'62');
  $('#struk').innerHTML=[['Kode pesanan',o.no],['Pemesan',o.nama],['Nomor HP',o.hp],['Cabang',o.lok],['Diambil',o.tgl],['Ukuran',CFG.ukuranCetak],['Lembar',o.jml],['Status','Menunggu pembayaran']].map(([a,c])=>'<div><span>'+a+'</span><b>'+esc(String(c))+'</b></div>').join('')+'<div style="border-top:1.5px dashed var(--bd);margin-top:6px;padding-top:8px"><span>Total bayar</span><b class="t">'+rp(o.total)+'</b></div>'+(CFG.qris?'<img src="'+esc(CFG.qris)+'" alt="QRIS" style="display:block;width:200px;max-width:100%;margin:12px auto 0;border-radius:10px"><p class="small mute center">Scan QRIS ini, bayar sesuai total, terus kirim bukti bayarnya ke admin.</p>':'');
  const t='Halo Oh Snap, saya ingin mencetak foto dari Long Distance Photobox.\nKode pesanan: '+o.no+'\nNama: '+o.nama+'\nNo. HP: '+o.hp+'\nCabang: '+o.lok+'\nDiambil: '+o.tgl+'\nJumlah: '+o.jml+' lembar ('+CFG.ukuranCetak+')\nTotal: '+rp(o.total)+'\n(Foto sudah tersimpan di sistem. Bukti bayar saya kirim di sini.)';
- $('#wa').href='https://wa.me/'+wa+'?text='+encodeURIComponent(t);$('#fm').classList.add('hide');$('#hasil').classList.remove('hide');b.disabled=false;b.textContent='Lanjut bayar →'};
+ $('#wa').href='https://wa.me/'+wa+'?text='+encodeURIComponent(t);$('#fm').classList.add('hide');$('#hasil').classList.remove('hide');b.disabled=false;b.textContent='Lanjut bayar'};
 $('#ubah').onclick=()=>{$('#hasil').classList.add('hide');$('#fm').classList.remove('hide')};
 </script><script type="module" src="js/teks.js"></script></body></html>

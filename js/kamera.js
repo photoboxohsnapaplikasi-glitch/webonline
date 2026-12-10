@@ -48,7 +48,7 @@ async function startCam() {
     outStream = me.captureStream(30); room?.setStream(outStream);
   } catch (e) {
     const nf = e.name === 'NotFoundError' || e.name === 'OverconstrainedError';
-    $('#msg').innerHTML = `<div><h2>${nf ? 'Kamera tidak ditemukan' : 'Akses kamera ditolak'}</h2><p>${nf ? 'Tidak ada kamera yang terdeteksi di perangkat ini. Sambungkan kamera lalu coba lagi, atau pakai foto dari galeri.' : 'Izinkan kamera lewat ikon gembok di bilah alamat, lalu coba lagi.'}</p><button class="btn yel" id="enable">Ulangi</button> <button class="btn" id="up2">🖼️ Pakai foto</button></div>`;
+    $('#msg').innerHTML = `<div><h2>${nf ? 'Kamera tidak ditemukan' : 'Akses kamera ditolak'}</h2><p>${nf ? 'Tidak ada kamera yang terdeteksi di perangkat ini. Sambungkan kamera lalu coba lagi, atau pakai foto dari galeri.' : 'Izinkan kamera lewat ikon gembok di bilah alamat, lalu coba lagi.'}</p><button class="btn yel" id="enable">Ulangi</button> <button class="btn" id="up2">Pakai foto</button></div>`;
     $('#enable').onclick = startCam; $('#up2').onclick = () => $('#file').click();
   }
 }
@@ -86,7 +86,7 @@ const badge = () => {
   $('#badge').textContent = t;
 };
 $('#timer').value = String(sess.timer);
-$('#bMirror').onclick = () => { S.mirror = !S.mirror; $('#bMirror').textContent = S.mirror ? '🪞 Mirror' : '🪞 No mirror'; $('#bMirror').classList.toggle('yel', S.mirror); };
+$('#bMirror').onclick = () => { S.mirror = !S.mirror; $('#bMirror').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg> ' + (S.mirror ? 'Mirror' : 'No mirror'); $('#bMirror').classList.toggle('yel', S.mirror); };
 function applyFx() { const f = filterById(S.filter); tilesEl.style.filter = f.css; const fx = $('#fx'); fx.style.background = f.tint ? f.tint[0] : 'none'; fx.style.opacity = f.tint ? f.tint[1] : 0; fx.style.mixBlendMode = f.tint ? f.tint[2] : 'normal'; }
 function chips(box, items, cur, on) { box.innerHTML = ''; for (const it of items) { const b = el(`<button class="chip ${it.id === cur() ? 'on' : ''}">${esc(it.name)}</button>`); b.onclick = () => { on(it.id); $$('.chip', box).forEach((x) => x.classList.toggle('on', x === b)); }; box.append(b); } }
 chips($('#filters'), FILTERS, () => S.filter, (id) => { S.filter = id; applyFx(); });
@@ -158,7 +158,7 @@ async function showResult() {
 function backToCam() { toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
-$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save ✨'); };
+$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save'); };
 $('#shareR').onclick = async () => { const g = await gerbang(); if (g) catat('bagikan'), share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
 $('#spot').onclick = async () => { const k = Math.min(1, 1600 / outCanvas.width), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height); try { sessionStorage.setItem('kb_spot', c.toDataURL('image/jpeg', .92)); } catch { return toast('Fotonya kegedean buat disorot'); } location.href = 'profil#sorotan'; };
 
@@ -168,7 +168,7 @@ function buildTools() {
   t.innerHTML = `<h3>Edit fotomu</h3><div class="tabs">${tabs.map((x, i) => `<button class="chip ${i ? '' : 'on'}" data-tab="${x}">${x}</button>`).join('')}</div>
 <div data-p="Efek"><div class="chips" id="rF" style="flex-wrap:wrap"></div></div>
 <div data-p="Stiker" class="hide"><p class="small mute">Tap stiker buat nambah. Seret di foto buat geser, tap 2x buat hapus. Tap stikernya dulu, terus atur ukurannya di bawah.</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
-<div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px">↶ Urungkan</button></div>
+<div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
 <div data-p="Teks" class="hide"><label class="f">Tulisan (maks. 80)</label><input class="inp" id="cap" maxlength="80" placeholder="Tulis sesuatu yang manis…"></div>
 <div data-p="Tanggal" class="hide"><label class="row"><input type="checkbox" id="sd" checked> Tampilkan tanggal</label><label class="f">Lokasi</label><input class="inp" id="loc" maxlength="40" placeholder="mis. Yogyakarta"></div>`;
@@ -206,21 +206,21 @@ async function gerbang() {
     const d = modal(`<h3>Download fotomu</h3>
 <div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Gratis · ada watermark kecil</span>
 <p class="small mute" style="margin:6px 0 10px">${H ? 'Kode unduhnya ada di bio IG &amp; TikTok kita. Mampir, follow, terus masukin kodenya di sini.' : 'Follow IG atau TikTok kita, unduhan langsung kebuka.'}</p>
-<div class="row"><a class="btn sm" id="gIg" target="_blank" rel="noopener" href="${ig}">📷 @${esc(CFG.instagram)}</a><a class="btn sm" id="gTt" target="_blank" rel="noopener" href="${tt}">🎵 @${esc(CFG.tiktok)}</a></div>
+<div class="row"><a class="btn sm" id="gIg" target="_blank" rel="noopener" href="${ig}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg> @${esc(CFG.instagram)}</a><a class="btn sm" id="gTt" target="_blank" rel="noopener" href="${tt}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg> @${esc(CFG.tiktok)}</a></div>
 ${H ? '<div class="row" style="margin-top:10px"><input class="inp" id="gK" placeholder="Kode unduh" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="gOk">Buka</button></div>' : ''}</div>
 <div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Premium${CFG.harga ? ' · ' + esc(CFG.harga) : ''}</span>
-<p class="small mute" style="margin:6px 0 10px">Tanpa watermark, plus buka Live, GIF, dan Frame Buatanmu.</p><button class="btn pri blk" id="gPro">✨ Download tanpa watermark</button></div>
+<p class="small mute" style="margin:6px 0 10px">Tanpa watermark, plus buka Live, GIF, dan Frame Buatanmu.</p><button class="btn pri blk" id="gPro">Download tanpa watermark</button></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Batal</button></div>`);
     let ok = null; const fin = (v) => { ok = v; d.close(); };
     const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
     if (!H) { const fol = () => { bukaGratis = true; setTimeout(() => fin('free'), 600); }; $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol; }
-    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { bukaGratis = true; toast('Kodenya bener, makasih udah mampir 💖'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
+    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { bukaGratis = true; toast('Kodenya bener, makasih udah mampir'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
     $('#gPro', d.box).onclick = async () => { if (await premium()) fin('pro'); };
   });
 }
 function watermark(cv) {
   const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0);
-  const fs = Math.round(c.width * .036), t = '📸 @' + CFG.instagram; g.font = `800 ${fs}px 'Plus Jakarta Sans',sans-serif`;
+  const fs = Math.round(c.width * .036), t = '@' + CFG.instagram; g.font = `800 ${fs}px 'Plus Jakarta Sans',sans-serif`;
   const w = g.measureText(t).width + fs * 1.4, h = fs * 1.9, x = (c.width - w) / 2, y = c.height - h - c.height * .07;
   g.globalAlpha = .85; g.fillStyle = '#e8447f'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
   g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, y + h / 2);
@@ -299,6 +299,6 @@ async function initRoom() {
 }
 window.addEventListener('pagehide', () => room?.leave());
 badge(); layout(); applyFx();
-if (sess.src === 'upload' && !multi) { $('#msg').innerHTML = '<div><h2>Unggah fotomu</h2><p>Pilih ' + need() + ' foto dari galeri untuk dimasukkan ke frame.</p><button class="btn yel" id="up3">🖼️ Pilih foto</button> <button class="btn" id="cam3">📷 Pakai kamera</button></div>'; $('#up3').onclick = () => $('#file').click(); $('#cam3').onclick = startCam; } else await startCam();
+if (sess.src === 'upload' && !multi) { $('#msg').innerHTML = '<div><h2>Unggah fotomu</h2><p>Pilih ' + need() + ' foto dari galeri untuk dimasukkan ke frame.</p><button class="btn yel" id="up3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg> Pilih foto</button> <button class="btn" id="cam3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg> Pakai kamera</button></div>'; $('#up3').onclick = () => $('#file').click(); $('#cam3').onclick = startCam; } else await startCam();
 if (multi) initRoom();
 window.__kb = { S, sess, buatGif, get room() { return room; } };

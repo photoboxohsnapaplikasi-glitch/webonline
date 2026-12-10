@@ -8,8 +8,8 @@
 <main class="wrap sec" style="padding-top:34px;max-width:860px"><div class="phead"><h1>Set <span class="hand">ritme</span> fotomu</h1><p>Tiga setting cepat biar sesinya sesuai vibes kamu.</p></div>
 <div class="card" style="padding:4px 24px">
 <div class="set"><div><h3>Asal foto</h3><p class="mute small">Foto langsung atau pakai yang udah ada.</p></div><div class="gr two" data-g="src">
-<button class="opt2" data-v="live">📷 Kamera<small>Cekrek sekarang</small></button>
-<button class="opt2" data-v="upload">🖼️ Galeri<small>Upload dari HP</small></button></div>
+<button class="opt2" data-v="live"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg> Kamera<small>Cekrek sekarang</small></button>
+<button class="opt2" data-v="upload"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg> Galeri<small>Upload dari HP</small></button></div>
 <p class="small hide" id="noUp" style="grid-column:1/-1;margin:0;color:var(--acc)">Upload dari galeri cuma bisa di mode Sendirian.</p></div>
 <div id="liveOnly"><div class="set"><div><h3>Timer</h3><p class="mute small">Waktu buat siap-siap pose.</p></div><div class="gr" data-g="timer">
 <button class="opt2" data-v="3">3 detik<small>Sat-set</small></button>
@@ -19,7 +19,7 @@
 <button class="opt2" data-v="1">Auto<small>Sekali klik, semua kotak keisi</small></button>
 <button class="opt2" data-v="0">Manual<small>Klik tiap mau foto</small></button></div></div></div>
 </div>
-<div class="card dock"><span id="sum"></span><button class="btn pri" id="go">Lanjut pilih frame →</button></div></main>
+<div class="card dock"><span id="sum"></span><button class="btn pri" id="go">Lanjut pilih frame</button></div></main>
 <script type="module">import {$,$$,flowHeader} from './js/common.js';
 $('#flow').outerHTML=flowHeader(2,'bilik');
 const sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};const multi=sess.mode!=='solo';

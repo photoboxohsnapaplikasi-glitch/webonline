@@ -1,4 +1,4 @@
-:root{--bg:#fff1f5;--card:#fffafc;--ink:#3d1f33;--mute:#7b5a6c;--line:#3d1f33;--acc:#e8447f;--acc2:#ffd6e4;--acc3:#ff7a9c;--acc4:#b79cf5;--soft:#ffe3ec;--r:22px;--bd:#f2b3c9;--sh:0 10px 28px rgba(232,68,127,.13)}
+:root{--bg:#fff1f5;--card:#fffafc;--ink:#3d1f33;--mute:#7b5a6c;--line:#3d1f33;--acc:#e8447f;--acc2:#ffd6e4;--acc3:#ff7a9c;--acc4:#ffb08f;--soft:#ffe3ec;--r:22px;--bd:#f2b3c9;--sh:0 10px 28px rgba(232,68,127,.13)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:'Figtree',system-ui,sans-serif;font-size:1.02rem;color:var(--ink);background:var(--bg);background-image:radial-gradient(900px 500px at 100% -10%,#ffd9e6 0,transparent 60%),radial-gradient(700px 420px at -10% 30%,#f1e6ff 0,transparent 60%);background-attachment:fixed;line-height:1.55;-webkit-font-smoothing:antialiased}
 img,video,canvas{max-width:100%}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
@@ -97,3 +97,17 @@ details.faq summary{font-weight:650}
 .ftr h4{font-family:var(--ft);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}
 @media(max-width:620px){h1{letter-spacing:-.03em}.card{padding:18px}.lead{font-size:1.02rem}}
 .card h2{font-size:clamp(1.3rem,2.6vw,1.65rem)}.card.band h2{font-size:clamp(1.6rem,3.4vw,2.3rem)}.prose.card h2{font-size:clamp(1.2rem,2.4vw,1.45rem)}
+
+/* ikon garis, tanpa emoji, permukaan datar */
+body{background-image:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.ic{width:1.15em;height:1.15em;flex:none}
+.btn .ic{width:1.1em;height:1.1em}
+.sq .ic{width:20px;height:20px}
+.ico{background:var(--soft);color:var(--acc)}.ico .ic{width:24px;height:24px}
+.lock{display:inline-grid;place-items:center;padding:.15em .45em}.lock .ic{width:.85em;height:.85em}
+.ar{display:inline-grid;place-items:center;color:var(--acc)}.ar .ic{width:20px;height:20px;transition:transform .15s}
+b.go{display:inline-flex;align-items:center;gap:.35em;color:var(--acc)}b.go .ic{width:1em;height:1em;transition:transform .15s}
+a:hover b.go .ic,a:hover .ar .ic,button:hover .ar .ic{transform:translateX(3px)}
+.btn.pri{background:var(--acc)}.btn.pri:hover{background:#d93a72}
+.opt2 .ic{width:20px;height:20px;color:var(--acc);vertical-align:-4px;margin-right:4px}

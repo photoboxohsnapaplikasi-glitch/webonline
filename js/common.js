@@ -79,7 +79,7 @@ export function shell() {
   if (h) {
     h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
 <nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}">${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun">👤</a><button class="sq burger" id="bg" aria-label="Menu">☰</button></div></div></header>`;
+<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
     $('#bg').onclick = () => $('#nav').classList.toggle('open');
   }
   const f = $('#ftr');
@@ -94,6 +94,6 @@ export function shell() {
 }
 export function flowHeader(step, back = './') {
   const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali">←</a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil" aria-label="Akun">👤</a></header>`;
+  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
 }
 shell();
