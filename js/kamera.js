@@ -90,14 +90,14 @@ $('#bMirror').onclick = () => { S.mirror = !S.mirror; $('#bMirror').textContent 
 function applyFx() { const f = filterById(S.filter); tilesEl.style.filter = f.css; const fx = $('#fx'); fx.style.background = f.tint ? f.tint[0] : 'none'; fx.style.opacity = f.tint ? f.tint[1] : 0; fx.style.mixBlendMode = f.tint ? f.tint[2] : 'normal'; }
 function chips(box, items, cur, on) { box.innerHTML = ''; for (const it of items) { const b = el(`<button class="chip ${it.id === cur() ? 'on' : ''}">${esc(it.name)}</button>`); b.onclick = () => { on(it.id); $$('.chip', box).forEach((x) => x.classList.toggle('on', x === b)); }; box.append(b); } }
 chips($('#filters'), FILTERS, () => S.filter, (id) => { S.filter = id; applyFx(); });
-chips($('#latars'), BACKDROPS, () => S.latar, async (id) => { if (id !== 'none') { toast('Menyiapkan latar…'); try { await loadSegmenter(); } catch { return toast('Latar virtual tidak didukung di browser ini'); } } S.latar = id; });
+chips($('#latars'), BACKDROPS, () => S.latar, async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await loadSegmenter(); } catch { return toast('Browser ini belum bisa pakai latar virtual'); } } S.latar = id; });
 $('#bFilter').onclick = () => { $('#filters').classList.toggle('hide'); $('#latars').classList.add('hide'); };
 $('#bLatar').onclick = () => { $('#latars').classList.toggle('hide'); $('#filters').classList.add('hide'); };
 $$('#zoom button').forEach((b) => b.onclick = () => { S.zoom = +b.dataset.z; $$('#zoom button').forEach((x) => x.classList.toggle('on', x === b)); });
 $('#bFlash').onclick = () => { S.flash = !S.flash; $('#bFlash').style.background = S.flash ? 'var(--acc2)' : ''; toast(S.flash ? 'Kilat layar nyala' : 'Kilat layar mati'); }; $('#bFlash').style.background = 'var(--acc2)';
 $('#upload').onclick = () => $('#file').click();
 $('#file').onchange = async (e) => {
-  const fs = [...e.target.files].slice(0, need()); if (!fs.length) return; if (multi) return toast('Galeri hanya bisa dipakai di mode Sendirian');
+  const fs = [...e.target.files].slice(0, need()); if (!fs.length) return; if (multi) return toast('Galeri cuma bisa dipakai di mode Sendirian');
   S.shots = []; for (const f of fs) S.shots.push(await loadImg(await fileToDataURL(f))); while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % fs.length]);
   S.date = new Date(); liveBlob = null; showResult(); e.target.value = '';
 };
@@ -227,14 +227,14 @@ function watermark(cv) {
   return c;
 }
 const hasil = (g) => g === 'pro' ? outCanvas : watermark(outCanvas);
-async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Gagal memeriksa akses premium'); return false; } }
+async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Akses premium gagal dicek'); return false; } }
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const W = 960, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
   for (const sh of S.shots) { drawPhoto(g, sh, 0, 0, W, H, S.filter); const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256); gif.writeFrame(applyPalette(d, pal), W, H, { palette: pal, delay: 550 }); }
   gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
 }
-$('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi bikin GIF…'); try { download(await buatGif(), `ohsnap-photobox-${Date.now()}.gif`); catat('gif'); } catch { toast('Gagal membuat GIF'); } };
+$('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi bikin GIF…'); try { download(await buatGif(), `ohsnap-photobox-${Date.now()}.gif`); catat('gif'); } catch { toast('GIF-nya gagal dibuat'); } };
 $('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada kalau fotonya dari kamera'); if (!(await premium())) return; catat('live'); download(liveBlob, `ohsnap-photobox-${Date.now()}.${liveBlob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
 let qrLink = null;
 async function fileHasil() {

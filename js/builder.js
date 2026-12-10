@@ -116,7 +116,7 @@ $('#bgF').onchange = async (e) => {
   if (!/^image\/(png|jpeg|webp)$/.test(f.type)) return toast('Format harus PNG, JPG, atau WebP');
   if (f.size > 8 * 1048576) return toast('Maksimal 8 MB');
   const u = URL.createObjectURL(f);
-  try { const img = await loadImg(u); await pasangGambar(img, f.name, f.size); if (!S.slots.length) deteksi(true); } catch { toast('Gambar gagal dibaca'); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); }
+  try { const img = await loadImg(u); await pasangGambar(img, f.name, f.size); if (!S.slots.length) deteksi(true); } catch { toast('Gambarnya gagal dibaca'); } finally { setTimeout(() => URL.revokeObjectURL(u), 3000); }
 };
 $('#bgX').onclick = () => { src = null; S.bg = null; dirty = false; gambarBg(); $('#bgN').textContent = ''; cekValid(); };
 $('#ps').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; S.atas = b.dataset.v === '1'; chip($('#ps'), +S.atas); };

@@ -84,7 +84,7 @@ ${wa ? `<a class="btn pri" style="width:100%;justify-content:center" target="_bl
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti saja</button></div>`);
     let ok = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
     $('#kok', d.box).onclick = async () => {
-      try { if (await pakaiKode($('#kk', d.box).value)) { ok = true; toast('Premium kebuka 🎉'); d.close(); } else toast('Kode salah, dicabut, atau sudah dipakai di perangkat lain'); } catch { toast('Gagal memeriksa kode. Coba lagi.'); }
+      try { if (await pakaiKode($('#kk', d.box).value)) { ok = true; toast('Premium kebuka 🎉'); d.close(); } else toast('Kodenya salah, udah dicabut, atau udah dipakai di HP lain'); } catch { toast('Kodenya gagal dicek. Coba lagi, ya'); }
     };
   });
 }
