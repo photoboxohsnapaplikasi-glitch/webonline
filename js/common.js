@@ -88,6 +88,7 @@ export function shell() {
 <div class="cols">
 <div><h4>Photobox</h4><a href="bilik">Mulai foto</a><a href="gaya">Koleksi frame</a><a href="frame">Frame punyamu</a><a href="cetak">Cetak di booth</a></div>
 <div><h4>Pojok Seru</h4><a href="karya-kota">Kota Mini</a><a href="rakit-bareng">Susun Bareng</a><a href="kaset">Pesan Suara</a><a href="surat">Surat Digital</a><a href="radio">Suara Acak</a></div>
+<div><h4>Cabang</h4><a href="photobox-cilacap">Cilacap</a><a href="photobox-majenang">Majenang</a><a href="photobox-pekalongan">Pekalongan</a><a href="photobox-pemalang">Pemalang</a><a href="photobox-kediri">Kediri</a></div>
 <div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Akun &amp; galeri</a></div>
 </div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div></div></footer>`;
 }

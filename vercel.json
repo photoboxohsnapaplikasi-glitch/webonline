@@ -47,6 +47,18 @@
       ],
       "destination": "/admin",
       "permanent": false
+    },
+    {
+      "source": "/cerita",
+      "has": [
+        {
+          "type": "query",
+          "key": "a",
+          "value": "(?<s>[a-z-]+)"
+        }
+      ],
+      "destination": "/tips-:s",
+      "permanent": true
     }
   ]
 }

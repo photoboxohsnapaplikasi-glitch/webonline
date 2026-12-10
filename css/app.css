@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka:wght@500;600;700&family=Pacifico&family=Kalam:wght@400;700&family=Caveat+Brush&family=Shadows+Into+Light&family=Indie+Flower&family=Gochi+Hand&display=swap');
 :root{--bg:#fff1f5;--card:#fffafc;--ink:#3d1f33;--mute:#7b5a6c;--line:#3d1f33;--acc:#e8447f;--acc2:#ffd6e4;--acc3:#ff7a9c;--acc4:#b79cf5;--soft:#ffe3ec;--r:22px;--bd:#f2b3c9;--sh:0 10px 28px rgba(232,68,127,.13)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:'Nunito',system-ui,sans-serif;font-size:1.02rem;color:var(--ink);background:var(--bg);background-image:radial-gradient(900px 500px at 100% -10%,#ffd9e6 0,transparent 60%),radial-gradient(700px 420px at -10% 30%,#f1e6ff 0,transparent 60%);background-attachment:fixed;line-height:1.55;-webkit-font-smoothing:antialiased}
@@ -66,7 +65,7 @@ a.card{text-decoration:none}.lift{display:block;position:relative;transition:tra
 @media(max-width:860px){.hdr .nav{top:calc(100% + 8px);margin:0;border:1.5px solid var(--bd);border-radius:20px;padding:10px;gap:2px;box-shadow:var(--sh)}}
 .ftr{background:var(--soft);color:var(--ink);border-top:1.5px solid var(--bd);padding:40px 0 22px}.ftr a{color:var(--ink);opacity:1}.ftr a:hover{color:var(--acc)}.ftr h4{color:var(--acc)}.ftr .logo{color:var(--ink)}.ftr .logo small{color:var(--mute)}
 .ftr .topf{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:26px;margin-bottom:26px;border-bottom:1.5px solid var(--bd)}.ftr .topf p{margin:.4em 0 0;color:var(--mute)}
-.ftr .cols{grid-template-columns:repeat(3,1fr)}@media(max-width:620px){.ftr .cols{grid-template-columns:1fr 1fr}}
+.ftr .cols{grid-template-columns:repeat(4,1fr)}@media(max-width:620px){.ftr .cols{grid-template-columns:1fr 1fr}}
 .ftr .btm{border-top:1.5px solid var(--bd);opacity:1;color:var(--mute);display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}.ftr .btm a{display:inline;margin:0 0 0 14px;color:var(--mute)}
 .flow{gap:14px;border-bottom:1.5px solid var(--bd);background:rgba(255,241,245,.94);backdrop-filter:blur(8px);padding:10px 16px}
 .prog{flex:1;max-width:520px;margin:0 auto;min-width:0}.prog .pl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.prog .pl b{font-family:'Fredoka',sans-serif;font-size:1.05rem}.prog .pl span{font-size:.8rem;color:var(--mute);font-weight:700;white-space:nowrap}
