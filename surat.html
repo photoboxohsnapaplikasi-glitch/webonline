@@ -30,4 +30,4 @@ if(id){$('#make').classList.add('hide');$('#view').classList.remove('hide');cons
  if(localStorage.kb_nama)$('#fr').value='Dari: '+localStorage.kb_nama;$('#bd').oninput=()=>$('#cnt').textContent=$('#bd').value.length;
  const strip=(s,p)=>s.replace(new RegExp('^'+p+':\\s*','i'),'').trim();
  $('#go').onclick=async()=>{const isi=$('#bd').value.trim();if(!isi)return toast('Suratnya masih kosong');const b=$('#go');b.disabled=true;try{const {putItem}=await import('./js/awan.js');const k=await putItem('surat',{...d,isi,untuk:strip($('#to').value,'Untuk'),dari:strip($('#fr').value,'Dari')});shareSheet(pageUrl('surat?s='+k),'Ada surat untukmu di Long Distance Photobox 💌')}catch(e){console.error(e);toast('Gagal membuat link. Coba lagi.')}b.disabled=false};
-}</script></body></html>
+}</script><script type="module" src="js/teks.js"></script></body></html>

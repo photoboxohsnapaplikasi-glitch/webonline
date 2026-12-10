@@ -27,4 +27,4 @@ const v={src:multi?'live':(sess.src||'live'),timer:String(sess.timer||3),auto:se
 const paint=()=>{$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.classList.toggle('on',b.dataset.v===v[g.dataset.g])));$('#liveOnly').classList.toggle('hide',v.src==='upload');$('#sum').textContent=v.src==='upload'?'Upload dari galeri':'Kamera · timer '+v.timer+' detik · '+(v.auto==='1'?'auto':'manual')};
 $$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.onclick=()=>{if(multi&&g.dataset.g==='src'&&b.dataset.v==='upload'){$('#noUp').classList.remove('hide');return}v[g.dataset.g]=b.dataset.v;paint()}));
 $('#go').onclick=()=>{sessionStorage.setItem('kb_sess',JSON.stringify({...sess,src:v.src,timer:+v.timer,auto:v.auto==='1'}));location.href='gaya'};paint();
-</script></body></html>
+</script><script type="module" src="js/teks.js"></script></body></html>

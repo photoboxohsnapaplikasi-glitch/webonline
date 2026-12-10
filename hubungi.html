@@ -11,4 +11,4 @@
 import {$,toast,CFG} from './js/common.js';import {putItem} from './js/awan.js';import {muatSetelan} from './js/setelan.js';await muatSetelan();
 $('#em').textContent=CFG.email;$('#em').href='mailto:'+CFG.email;$('#ig').textContent='@'+CFG.instagram;$('#ig').href='https://instagram.com/'+CFG.instagram;
 $('#n').value=localStorage.kb_nama||'';
-$('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await putItem('masukan',{nama:$('#n').value,kontak:$('#e').value,topik:$('#t').value,pesan:$('#m').value,hal:'hubungi'});$('#m').value='';toast('Terkirim. Terima kasih!')}catch{toast('Gagal mengirim. Coba lagi.')}b.disabled=false};</script></body></html>
+$('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{await putItem('masukan',{nama:$('#n').value,kontak:$('#e').value,topik:$('#t').value,pesan:$('#m').value,hal:'hubungi'});$('#m').value='';toast('Terkirim. Terima kasih!')}catch{toast('Gagal mengirim. Coba lagi.')}b.disabled=false};</script><script type="module" src="js/teks.js"></script></body></html>

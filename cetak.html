@@ -34,4 +34,4 @@ $('#fm').onsubmit=async e=>{e.preventDefault();if(!img)return toast('Foto dulu, 
  const t='Halo Oh Snap, saya ingin mencetak foto dari Long Distance Photobox.\nKode pesanan: '+o.no+'\nNama: '+o.nama+'\nNo. HP: '+o.hp+'\nCabang: '+o.lok+'\nDiambil: '+o.tgl+'\nJumlah: '+o.jml+' lembar ('+CFG.ukuranCetak+')\nTotal: '+rp(o.total)+'\n(Foto sudah tersimpan di sistem. Bukti bayar saya kirim di sini.)';
  $('#wa').href='https://wa.me/'+wa+'?text='+encodeURIComponent(t);$('#fm').classList.add('hide');$('#hasil').classList.remove('hide');b.disabled=false;b.textContent='Lanjut bayar →'};
 $('#ubah').onclick=()=>{$('#hasil').classList.add('hide');$('#fm').classList.remove('hide')};
-</script></body></html>
+</script><script type="module" src="js/teks.js"></script></body></html>

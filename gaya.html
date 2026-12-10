@@ -34,4 +34,4 @@ $('#kat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;kat=b.da
 $$('#seg button[data-k]').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));kat=null;draw(b.dataset.k)});
 document.fonts.ready.then(()=>draw('strip'));
 import('./js/frameku.js').then(async m=>{fk=m;try{SRV=await m.frameDaftar()||SRV}catch{}$('#tKol').classList.toggle('hide',!SRV.frame.some(f=>f.jenis.includes('kolase')));draw(tab)});
-</script></body></html>
+</script><script type="module" src="js/teks.js"></script></body></html>

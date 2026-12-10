@@ -46,7 +46,13 @@
         }
       ],
       "destination": "/admin",
-      "permanent": false
+      "permanent": false,
+      "missing": [
+        {
+          "type": "query",
+          "key": "asli"
+        }
+      ]
     },
     {
       "source": "/cerita",

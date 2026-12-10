@@ -27,4 +27,4 @@ $('#beli').onclick=async()=>{try{if(await layarBayar())cek()}catch{toast('Gagal 
 $('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Mengunggah…';
  try{if(!await akses())throw new Error('Akses tidak aktif');const f=await tambah($('#fl').files[0],$('#nm').value,+$('#n').value);toast('Frame ditambahkan · '+f.slots.length+' tempat foto'+(f.atas?' (tanpa lubang)':''));e.target.reset();gambar()}catch(x){toast(x.message||'Gagal mengunggah')}
  b.disabled=false;b.textContent='Unggah frame'};
-cek();</script></body></html>
+cek();</script><script type="module" src="js/teks.js"></script></body></html>

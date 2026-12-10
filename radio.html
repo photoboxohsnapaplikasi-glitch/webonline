@@ -22,4 +22,4 @@ const set=b=>{blob=b;$('#mine').src=URL.createObjectURL(b);$('#mine').classList.
 const r=recorder(30,s=>$('#tm').textContent=mmss(s));
 $('#rec').onclick=async()=>{if(r.active){set(await r.stop());return}try{au.pause();await r.start();$('#rec').textContent='■ Selesai';r.result.then(set)}catch{toast('Mikrofon tidak bisa diakses. Periksa izinnya.')}};
 $('#send').onclick=async()=>{const b=$('#send');b.disabled=true;b.textContent='Menyiarkan…';try{const url=await upload(blob,'radio');await putItem('radio',{url,nama:$('#nk').value.trim(),mood});toast('Suaramu mengudara!');blob=null;$('#mine').classList.add('hide');await load()}catch(e){console.error(e);toast('Gagal menyiarkan. Coba lagi.');b.disabled=false}b.textContent='Siarkan'};
-load();</script></body></html>
+load();</script><script type="module" src="js/teks.js"></script></body></html>

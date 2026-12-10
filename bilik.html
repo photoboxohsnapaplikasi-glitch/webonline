@@ -30,4 +30,4 @@ $$('.opt').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
  $$('[data-n]',d.box).forEach(x=>x.onclick=()=>go({mode:'squad',cap:+x.dataset.n,host:true,code:uid(8)}));});
 $('#gabung').onclick=()=>join($('#kode').value);$('#kode').onkeydown=e=>e.key==='Enter'&&join($('#kode').value);
 $('#tempel').onclick=async()=>{try{$('#kode').value=(await navigator.clipboard.readText()).trim().slice(-8)}catch{toast('Nggak bisa paste, ketik manual aja ya')}};
-</script></body></html>
+</script><script type="module" src="js/teks.js"></script></body></html>

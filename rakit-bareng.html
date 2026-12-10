@@ -76,4 +76,4 @@ $('#join').onclick=()=>{const m=modal('<h3>Gabung ruang rakit</h3><input class="
 $('#pub').onclick=async()=>{if(!cells.size)return toast('Adegan masih kosong');try{const {putItem}=await import('./js/awan.js');const id=await putItem('rakit',{l:dump()});shareSheet(pageUrl('rakit-bareng?s='+id),'Lihat adegan mini buatanku di Long Distance Photobox 🧱')}catch(e){console.error(e);toast('Gagal menyimpan. Adegan mungkin terlalu besar.')}};
 $('#snap').onclick=async()=>{ghost.visible=false;grid.visible=false;R.render(S,cam);const blob=await canvasBlob(cv,'image/jpeg',.92);grid.visible=true;await gallery.add(blob,{kind:'rakit'});const u=URL.createObjectURL(blob);const m=modal('<h3>Foto adegan</h3><img src="'+u+'" style="border-radius:8px;border:1.5px solid var(--bd)"><p class="mute small">Tersimpan di galeri profilmu.</p><div class="row jc"><button class="btn sm pri" id="dl">⬇ Unduh</button><button class="btn sm" data-close>Tutup</button></div>');$('#dl',m.box).onclick=()=>download(blob,'ohsnap-photobox-rakit.jpg')};
 window.__rakit={cells,act,dump,get room(){return room}};
-</script></body></html>
+</script><script type="module" src="js/teks.js"></script></body></html>
