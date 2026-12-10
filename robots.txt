@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /frame-builder
+Disallow: /ambil
+
+Sitemap: https://ldp.ohsnap.id/sitemap.xml
