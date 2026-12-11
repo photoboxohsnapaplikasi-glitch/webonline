@@ -74,13 +74,20 @@ export const gallery = {
 const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 export function shell() {
+  document.documentElement.classList.add('js');
+  const main = $('main');
+  if (main && !main.id) main.id = 'main';
+  if (main && !$('.skip')) document.body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#main">Langsung ke isi</a>');
   const here = location.pathname.split('/').pop() || './';
   const h = $('#hdr');
   if (h) {
     h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
-<nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}">${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
-    $('#bg').onclick = () => $('#nav').classList.toggle('open');
+<nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
+    const nav = $('#nav'), bg = $('#bg');
+    const setNav = (o) => { nav.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); };
+    bg.onclick = () => setNav(!nav.classList.contains('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); bg.focus(); } });
   }
   const f = $('#ftr');
   if (f) f.outerHTML = `<footer class="ftr"><div class="wrap">
@@ -90,7 +97,13 @@ export function shell() {
 <div><h4>Pojok Seru</h4><a href="karya-kota">Kota Mini</a><a href="rakit-bareng">Susun Bareng</a><a href="kaset">Pesan Suara</a><a href="surat">Surat Digital</a><a href="radio">Suara Acak</a></div>
 <div><h4>Cabang</h4><a href="photobox-cilacap">Cilacap</a><a href="photobox-majenang">Majenang</a><a href="photobox-pekalongan">Pekalongan</a><a href="photobox-pemalang">Pemalang</a><a href="photobox-kediri">Kediri</a></div>
 <div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Akun &amp; galeri</a></div>
-</div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div></div></footer>`;
+</div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div><div class="mark" aria-hidden="true">Long Distance <span>Photobox</span></div></div></footer>`;
+  const rv = $$('[data-rv]');
+  if (rv.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach((e) => io.observe(e));
+    document.addEventListener('focusin', (e) => e.target.closest?.('[data-rv]')?.classList.add('in'));
+  } else rv.forEach((e) => e.classList.add('in'));
 }
 export function flowHeader(step, back = './') {
   const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
