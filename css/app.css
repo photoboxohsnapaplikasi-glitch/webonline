@@ -189,3 +189,4 @@ img[width][height]{height:auto}
 main .tip a,main .side a:not(.btn){text-underline-offset:3px;background:linear-gradient(var(--soft),var(--soft)) 0 100%/0 100% no-repeat;transition:color .25s var(--ease),background-size .45s var(--ease)}
 main .tip a:hover,main .side a:not(.btn):hover{color:var(--acc);background-size:100% 100%}
 @media(prefers-reduced-motion:reduce){.sq,.logo:before,.ftr .cols a{transition:none}}
+main p a,main li a,#em,#ig{display:inline-block;padding-block:.2em}
