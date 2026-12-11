@@ -177,3 +177,15 @@ main p a,main li a{text-decoration-thickness:1px;text-underline-offset:3px;backg
 /* font tulisan tangan untuk frame, surat, dan kaset */
 @font-face{font-family:'Kalam';src:url('/assets/fonts/kalam-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Kalam';src:url('/assets/fonts/kalam-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Shadows Into Light';src:url('/assets/fonts/shadows-into-light-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Indie Flower';src:url('/assets/fonts/indie-flower-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Gochi Hand';src:url('/assets/fonts/gochi-hand-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
 .as-h1{font-size:clamp(1.9rem,4.4vw,2.9rem);margin-bottom:.4em;font-weight:700;letter-spacing:-.02em}
+img[width][height]{height:auto}
+.sq{transition:background .3s var(--ease),color .3s var(--ease),transform .35s var(--ease),border-color .3s var(--ease)}
+.sq:hover{background:var(--ink);color:#fff;border-color:var(--ink);transform:translateY(-2px)}
+.logo:before{transition:transform .5s var(--ease)}
+.logo:hover:before{transform:scale(.82)}
+.seg button{transition:background .25s var(--ease),color .25s var(--ease)}
+.seg button:not(.on):hover{background:var(--soft);color:var(--ink)}
+.ftr .cols a{transition:color .25s var(--ease),translate .35s var(--ease)}
+.ftr .cols a:hover{translate:5px 0}
+main .tip a,main .side a:not(.btn){text-underline-offset:3px;background:linear-gradient(var(--soft),var(--soft)) 0 100%/0 100% no-repeat;transition:color .25s var(--ease),background-size .45s var(--ease)}
+main .tip a:hover,main .side a:not(.btn):hover{color:var(--acc);background-size:100% 100%}
+@media(prefers-reduced-motion:reduce){.sq,.logo:before,.ftr .cols a{transition:none}}
