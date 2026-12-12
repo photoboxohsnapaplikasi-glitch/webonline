@@ -33,6 +33,11 @@ export const admin = {
   driveTes: () => kirimGaleri([], '', 'tes'),
   galeri: () => kirimGaleri([], '', 'daftar'),
   galeriHapus: (id) => kirimGaleri([], '', 'hapus', { id }),
+  masukan: () => rpc('kb_admin_masukan', { p_sandi: sandiAdmin() }),
+  masukanHapus: (id) => rpc('kb_admin_masukan_hapus', { p_sandi: sandiAdmin(), p_id: id }),
+  wa: () => rpc('kb_admin_wa', { p_sandi: sandiAdmin() }),
+  waSimpan: (p) => rpc('kb_admin_wa_simpan', { p_sandi: sandiAdmin(), p }),
+  waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
 const FN = () => CFG.supabaseUrl + '/functions/v1/galeri';

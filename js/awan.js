@@ -5,6 +5,10 @@ export async function putItem(kind, data, id = uid(14)) {
   const sb = await supa(); const { error } = await sb.from('kb_items').insert({ id, kind, data });
   if (error) throw error; return id;
 }
+// Kabari admin lewat WhatsApp (fungsi server `wa`); gagal pun tidak mengganggu pengunjung.
+export function notifWA(id) {
+  fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'masukan', id }), keepalive: true }).catch(() => {});
+}
 export async function getItem(id) {
   const sb = await supa(); const { data, error } = await sb.rpc('kb_get', { p_id: id });
   if (error) throw error; return data;
