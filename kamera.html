@@ -10,7 +10,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 .fx{position:absolute;inset:0;pointer-events:none}.count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(5rem,22vw,11rem);font-weight:800;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.flash.go{animation:fl .5s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
 .badge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:.85rem;z-index:3}
-.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:#2a1422;z-index:4}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:#2a1422;z-index:4}.stage:has(.msg:not(.hide)) .badge{display:none}.msg .btn:not(.yel){background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}.msg .btn:not(.yel):hover{background:rgba(255,255,255,.1)}
 .bar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:16px}.zoom button{border:1.5px solid var(--bd);background:var(--card);border-radius:99px;padding:.25em .8em;font-weight:700;cursor:pointer}.zoom button.on{background:var(--acc2)}
 .shut{font-size:1.1rem;padding:1em 2.4em}.thumbs{display:flex;gap:8px;justify-content:center;margin-top:12px}.thumbs canvas{width:64px;border:1.5px solid var(--bd);border-radius:8px}
 .inv{margin-top:16px}.codebox{font-size:1.6rem;font-weight:800;letter-spacing:.25em;background:var(--acc2);border:1.5px dashed var(--bd);border-radius:12px;padding:.2em .6em}
