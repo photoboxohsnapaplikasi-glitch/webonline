@@ -20,11 +20,12 @@
 <button class="opt2" data-v="0">Manual<small>Klik tiap mau foto</small></button></div></div></div>
 </div>
 <div class="card dock"><span id="sum"></span><button class="btn pri" id="go">Lanjut pilih frame</button></div></main>
-<script type="module">import {$,$$,flowHeader} from './js/common.js';
+<script type="module">sessionStorage.removeItem('kb_t0');import {$,$$,flowHeader} from './js/common.js';
 $('#flow').outerHTML=flowHeader(2,'bilik');
 const sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};const multi=sess.mode!=='solo';
 const v={src:multi?'live':(sess.src||'live'),timer:String(sess.timer||3),auto:sess.auto===false?'0':'1'};
 const paint=()=>{$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.classList.toggle('on',b.dataset.v===v[g.dataset.g])));$('#liveOnly').classList.toggle('hide',v.src==='upload');$('#sum').textContent=v.src==='upload'?'Upload dari galeri':'Kamera · timer '+v.timer+' detik · '+(v.auto==='1'?'auto':'manual')};
-$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.onclick=()=>{if(multi&&g.dataset.g==='src'&&b.dataset.v==='upload'){$('#noUp').classList.remove('hide');return}v[g.dataset.g]=b.dataset.v;paint()}));
+const bind=()=>$$('[data-g]').forEach(g=>$$('.opt2',g).forEach(b=>b.onclick=()=>{if(multi&&g.dataset.g==='src'&&b.dataset.v==='upload'){$('#noUp').classList.remove('hide');return}v[g.dataset.g]=b.dataset.v;paint()}));bind();
+import('./js/sesi.js').then(async({muatSesi,SESI})=>{await muatSesi();const L=n=>n<=3?'Sat-set':n<=5?'Santuy':'Slow aja';$('[data-g=timer]').innerHTML=SESI.hitung.map(n=>'<button class="opt2" data-v="'+n+'">'+n+' detik<small>'+L(n)+'</small></button>').join('');if(!SESI.hitung.includes(+v.timer))v.timer=String(SESI.hitungAwal);bind();paint()}).catch(()=>{});
 $('#go').onclick=()=>{sessionStorage.setItem('kb_sess',JSON.stringify({...sess,src:v.src,timer:+v.timer,auto:v.auto==='1'}));location.href='gaya'};paint();
 </script><script type="module" src="js/teks.js"></script></body></html>

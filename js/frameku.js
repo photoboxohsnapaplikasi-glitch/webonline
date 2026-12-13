@@ -1,4 +1,4 @@
-// Frame Buatanmu: akses (developer gratis, lainnya pakai kode aktivasi), deteksi slot, dan render.
+// Custom Frame: akses (developer gratis, lainnya pakai kode aktivasi), deteksi slot, dan render.
 import { $, esc, toast, modal, loadImg, canvasBlob, uid, CFG } from './common.js';
 import { supa } from './rt.js';
 import { upload } from './awan.js';
@@ -77,7 +77,7 @@ export async function pakaiKode(k) {
   if (ok) localStorage.setItem('kb_kode', k); return ok;
 }
 // Layar bayar: QRIS + WhatsApp admin + isian kode aktivasi. Resolve true jika kode diterima.
-export async function layarBayar(judul = 'Buka Frame Buatanmu') {
+export async function layarBayar(judul = 'Buka Custom Frame') {
   const s = await setelanPublik() || {};
   const wa = String(s.wa || '').replace(/\D/g, '');
   const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses premium (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);

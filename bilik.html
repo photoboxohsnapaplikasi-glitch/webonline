@@ -16,7 +16,7 @@
 <input id="kode" class="inp" maxlength="8" placeholder="KODE" aria-label="Kode undangan"><div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn sm" id="tempel">Tempel</button><button class="btn pri sm" id="gabung" style="flex:1">Join sesi</button></div></div>
 <div class="card"><h2 class="h3">Siapin dulu</h2><ul class="chk"><li>HP atau laptop yang ada kameranya</li><li>Chrome, Safari, Firefox, atau Edge</li><li>Klik "Izinkan" pas browser minta akses kamera</li><li>Link dari Instagram? Pilih "Buka di browser"</li></ul></div></aside></div>
 </main><div id="ftr"></div>
-<script type="module">
+<script type="module">sessionStorage.removeItem('kb_t0');
 import {$,$$,flowHeader,toast,modal,uid,qs,shell} from './js/common.js';
 $('#flow').outerHTML=flowHeader(1);shell();
 const join=(k)=>{k=(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length!==6&&k.length!==8)return toast('Kode undangan berisi 6 atau 8 karakter');location.href='kamera?kode='+k};

@@ -2,7 +2,9 @@ import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, 
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto, skalaMaks } from './frames.js';
 import { muat, renderKustom, akses, layarBayar, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
-import { muatSetelan, hashUnduh } from './setelan.js';
+import { muatSetelan } from './setelan.js';
+import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
+import { upload, putItem } from './awan.js';
 muatSetelan();
 
 let sess = JSON.parse(sessionStorage.getItem('kb_sess') || 'null') || { mode: 'solo' };
@@ -85,12 +87,29 @@ const badge = () => {
   if (gantian() && room && room.peers.length > 1) t += room.peers[S.shots.length % room.peers.length]?.id === room.id ? ' · giliran kamu' : ' · giliran temanmu';
   $('#badge').textContent = t;
 };
-$('#timer').value = String(sess.timer);
 $('#bMirror').onclick = () => { S.mirror = !S.mirror; $('#bMirror').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg> ' + (S.mirror ? 'Mirror' : 'No mirror'); $('#bMirror').classList.toggle('yel', S.mirror); };
 function applyFx() { const f = filterById(S.filter); tilesEl.style.filter = f.css; const fx = $('#fx'); fx.style.background = f.tint ? f.tint[0] : 'none'; fx.style.opacity = f.tint ? f.tint[1] : 0; fx.style.mixBlendMode = f.tint ? f.tint[2] : 'normal'; }
 function chips(box, items, cur, on) { box.innerHTML = ''; for (const it of items) { const b = el(`<button class="chip ${it.id === cur() ? 'on' : ''}">${esc(it.name)}</button>`); b.onclick = () => { on(it.id); $$('.chip', box).forEach((x) => x.classList.toggle('on', x === b)); }; box.append(b); } }
-chips($('#filters'), FILTERS, () => S.filter, (id) => { S.filter = id; applyFx(); });
-chips($('#latars'), BACKDROPS, () => S.latar, async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await loadSegmenter(); } catch { return toast('Browser ini belum bisa pakai latar virtual'); } } S.latar = id; });
+const pakaiLatar = async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await Promise.all([loadSegmenter(), siapLatar(id)]); } catch { return toast('Latar ini belum bisa dipakai di browser ini'); } } S.latar = id; };
+function isiKontrol() {
+  const t = $('#timer'); t.innerHTML = SESI.hitung.map((n) => `<option value="${n}">${n} detik</option>`).join('');
+  t.value = String(SESI.hitung.includes(+sess.timer) ? sess.timer : SESI.hitungAwal);
+  chips($('#filters'), FILTERS, () => S.filter, (id) => { S.filter = id; applyFx(); });
+  chips($('#latars'), BACKDROPS, () => S.latar, pakaiLatar);
+}
+isiKontrol(); muatSesi().then(isiKontrol);
+/* ---------- timer sesi (dari pilih frame sampai foto kelar) ---------- */
+mulaiSesi();
+const waktuHabis = async () => {
+  if (!$('#camView') || $('#camView').classList.contains('hide')) return;
+  while (S.busy) await sleep(300);
+  if (S.shots.length && S.shots.length < need()) { const n = S.shots.length; while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % n]); recStop(); toast('Waktunya habis, fotomu langsung kita jadiin'); return showResult(); }
+  if (S.shots.length >= need()) return;
+  $('#shoot').disabled = true;
+  const d = modal(`<h3>Waktu sesimu habis</h3><p class="mute">Sesi foto dibatasi ${SESI.menit} menit dari pilih frame. Pilih frame lagi buat mulai sesi baru, ya.</p><div class="row jc"><button class="btn pri" id="tmB">Mulai sesi baru</button></div>`, { closable: false });
+  $('#tmB', d.box).onclick = async () => { resetSesi(); await room?.leave(); location.href = 'gaya'; };
+};
+const tmr = pasangTimer(waktuHabis);
 $('#bFilter').onclick = () => { $('#filters').classList.toggle('hide'); $('#latars').classList.add('hide'); };
 $('#bLatar').onclick = () => { $('#latars').classList.toggle('hide'); $('#filters').classList.add('hide'); };
 $$('#zoom button').forEach((b) => b.onclick = () => { S.zoom = +b.dataset.z; $$('#zoom button').forEach((x) => x.classList.toggle('on', x === b)); });
@@ -145,22 +164,32 @@ function compose() { // foto dasar + coretan + stiker
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (k.p.length === 1) c.lineTo(k.p[0][0] + .1, k.p[0][1]); c.stroke(); }
-  for (const k of S.opt.stickers) { c.font = `${k.s}px ${EMO}`; c.fillText(k.e, k.x, k.y); }
+  for (const k of S.opt.stickers) { if (k.img) { const r = k.img.naturalHeight / k.img.naturalWidth || 1, w = k.s * (r > 1 ? 1 / r : 1), h = w * r; c.drawImage(k.img, k.x - w / 2, k.y - h / 2, w, h); } else { c.font = `${k.s}px ${EMO}`; c.fillText(k.e, k.x, k.y); } }
   outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
 }
 const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compose(); }); };
 const pilihStiker = (k) => { S.sel = k; const r = $('#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $('#szv').textContent = r.value + '%'; } };
 let savedOnce = false;
 async function showResult() {
-  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; catat('sesi'); if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; catat('sesi'); pakaiJatah(); if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
   try { await gallery.add(await canvasBlob(outCanvas), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
-function backToCam() { toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
+function backToCam() { mulaiSesi(true); tmr.ulang(); toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
-$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(hasil(g)), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save'); };
-$('#shareR').onclick = async () => { const g = await gerbang(); if (g) catat('bagikan'), share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(hasil(g)), name: fname() }); };
-$('#spot').onclick = async () => { const k = Math.min(1, 1600 / outCanvas.width), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height); try { sessionStorage.setItem('kb_spot', c.toDataURL('image/jpeg', .92)); } catch { return toast('Fotonya kegedean buat disorot'); } location.href = 'profil#sorotan'; };
+$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(outCanvas), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save'); pajang(); };
+$('#shareR').onclick = async () => { const g = await gerbang(); if (g) { catat('bagikan'); share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(outCanvas), name: fname() }); pajang(); } };
+// Dinding Oh Snap: cuma kalau kotak "pajang" dicentang customer
+let dipajang = false;
+async function pajang() {
+  if (dipajang || !$('#pjg')?.checked) return; dipajang = true;
+  try {
+    const k = Math.min(1, 1400 / Math.max(outCanvas.width, outCanvas.height)), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height);
+    const url = await upload(await canvasBlob(c, 'image/jpeg', .88), 'sorotan');
+    await putItem('sorotan', { url, nama: (localStorage.kb_nama || 'Anonim').slice(0, 24), cap: '' });
+    localStorage.kb_nspot = (+localStorage.kb_nspot || 0) + 1; toast('Fotomu ikut mejeng di Dinding Oh Snap');
+  } catch { dipajang = false; }
+}
 
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
@@ -176,8 +205,12 @@ function buildTools() {
   $$('[data-tab]', t).forEach((b) => b.onclick = () => { $$('[data-tab]', t).forEach((x) => x.classList.toggle('on', x === b)); $$('[data-p]', t).forEach((p) => p.classList.toggle('hide', p.dataset.p !== b.dataset.tab)); });
   const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
   chips($('#rF'), FILTERS, () => S.filter, (id) => { S.filter = id; render(); });
-  $('#stk').innerHTML = Object.entries(STICKERS).map(([n, v]) => `<div class="small mute">${n}</div><div>${[...new Intl.Segmenter().segment(v)].map((x) => `<button class="stk">${x.segment}</button>`).join('')}</div>`).join('');
-  $$('.stk').forEach((b) => b.onclick = () => { const W = outCanvas.width, H = outCanvas.height; const k = { e: b.textContent, x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) }; S.opt.stickers.push(k); S.sel = k; compose(); });
+  $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
+  $$('.stk').forEach((b) => b.onclick = async () => {
+    const W = outCanvas.width, H = outCanvas.height; const k = { x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) };
+    if (b.dataset.u) { try { k.img = await muatGambar(b.dataset.u); } catch { return toast('Stikernya gagal dimuat'); } } else k.e = b.textContent;
+    S.opt.stickers.push(k); S.sel = k; compose();
+  });
   $('#sz').oninput = (e) => { $('#szv').textContent = e.target.value + '%'; if (S.sel && S.opt.stickers.includes(S.sel)) { S.sel.s = Math.round(outCanvas.width * (+e.target.value) / 100); recompose(); } };
   S.drawW = S.drawW || 10; $('#dw').value = S.drawW; $('#dwv').textContent = S.drawW; $('#dw').oninput = (e) => { S.drawW = +e.target.value; $('#dwv').textContent = S.drawW; };
   S.drawCol = S.drawCol || '#e8447f'; sw($('#dcol'), S.drawCol, (c) => { S.drawCol = c; });
@@ -194,39 +227,26 @@ function buildTools() {
 /* ---------- cetak ---------- */
 const toCetak = (on) => { if (on) qrLink = null; $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); $('#bLive').disabled = !liveBlob; window.scrollTo(0, 0); };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
-let bukaGratis = false;
-// Unduh: gratis pakai kode unduh dari bio IG/TikTok (dengan watermark) atau premium tanpa watermark.
+let lewatIklan = false;
+// Download standar (gratis): nonton iklan singkat dulu. Premium & developer langsung.
 async function gerbang() {
   await muatSetelan();
-  try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · download tanpa watermark'); return 'pro'; } } catch { }
-  const H = CFG.unduhHash;
-  if (bukaGratis) return 'free';
+  try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · tanpa iklan'); return 'pro'; } } catch { }
+  if (lewatIklan) return 'free';
+  const ik = CFG.iklan || {}, dtk = Math.max(3, Math.min(30, +ik.detik || 5)), pakai = ik.aktif && ik.gambar;
+  const isi = pakai
+    ? `<a class="ikl" href="${esc(ik.link || '#')}" target="_blank" rel="noopener sponsored"><img src="${esc(ik.gambar)}" alt="${esc(ik.judul || 'Iklan')}"></a>${ik.judul ? `<p class="small" style="margin:8px 0 0"><b>${esc(ik.judul)}</b></p>` : ''}`
+    : `<div class="ikl ikl0"><span class="eyebrow">Oh Snap Photobox</span><b>Cetak fotomu di booth Oh Snap</b><p class="small">Rp${(+CFG.hargaCetak || 0).toLocaleString('id-ID')} per lembar ${esc(CFG.ukuranCetak || '')}, ambil di ${CFG.cabang.map((c) => c.nama || c).slice(0, 5).join(', ')}.</p></div>`;
   return new Promise((res) => {
-    const ig = `https://instagram.com/${esc(CFG.instagram)}`, tt = `https://www.tiktok.com/@${esc(CFG.tiktok)}`;
-    const d = modal(`<h3>Download fotomu</h3>
-<div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Gratis · ada watermark kecil</span>
-<p class="small mute" style="margin:6px 0 10px">${H ? 'Kode unduhnya ada di bio IG &amp; TikTok kita. Mampir, follow, terus masukin kodenya di sini.' : 'Follow IG atau TikTok kita, unduhan langsung kebuka.'}</p>
-<div class="row"><a class="btn sm" id="gIg" target="_blank" rel="noopener" href="${ig}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg> @${esc(CFG.instagram)}</a><a class="btn sm" id="gTt" target="_blank" rel="noopener" href="${tt}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg> @${esc(CFG.tiktok)}</a></div>
-${H ? '<div class="row" style="margin-top:10px"><input class="inp" id="gK" placeholder="Kode unduh" style="flex:1;text-transform:uppercase"><button class="btn sm pri" id="gOk">Buka</button></div>' : ''}</div>
-<div class="card" style="padding:14px;margin-top:10px"><span class="eyebrow">Premium${CFG.harga ? ' · ' + esc(CFG.harga) : ''}</span>
-<p class="small mute" style="margin:6px 0 10px">Tanpa watermark, plus buka Live, GIF, dan Frame Buatanmu.</p><button class="btn pri blk" id="gPro">Download tanpa watermark</button></div>
-<div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Batal</button></div>`);
-    let ok = null; const fin = (v) => { ok = v; d.close(); };
-    const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
-    if (!H) { const fol = () => { bukaGratis = true; setTimeout(() => fin('free'), 600); }; $('#gIg', d.box).onclick = fol; $('#gTt', d.box).onclick = fol; }
-    else $('#gOk', d.box).onclick = async () => { const h = await hashUnduh($('#gK', d.box).value); if (h === H) { bukaGratis = true; toast('Kodenya bener, makasih udah mampir'); fin('free'); } else toast('Kodenya salah. Cek lagi di bio IG/TikTok, ya'); };
-    $('#gPro', d.box).onclick = async () => { if (await premium()) fin('pro'); };
+    const d = modal(`<h3>Download standar</h3><p class="small mute" style="margin:4px 0 10px">Gratis, cukup lihat iklan sebentar. Mau GIF, Live, dan foto satuan? Ambil yang Premium.</p><div class="iklw"><span class="ikt">Iklan</span>${isi}</div>
+<div class="row jc" style="margin-top:14px"><button class="btn sm" id="gX">Batal</button><button class="btn sm" id="gPro">Premium</button><button class="btn pri" id="gOk" disabled>Download dalam <b id="gN">${dtk}</b></button></div>`, { closable: false });
+    let ok = null, n = dtk; const fin = (v) => { ok = v; clearInterval(t); d.close(); res(ok); };
+    const t = setInterval(() => { n--; if (n > 0) $('#gN', d.box).textContent = n; else { clearInterval(t); const b = $('#gOk', d.box); b.disabled = false; b.textContent = 'Download sekarang'; } }, 1000);
+    catat('iklan');
+    $('#gOk', d.box).onclick = () => { lewatIklan = true; fin('free'); }; $('#gX', d.box).onclick = () => fin(null);
+    $('#gPro', d.box).onclick = async () => { clearInterval(t); d.close(); res(await premium() ? 'pro' : null); };
   });
 }
-function watermark(cv) {
-  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0);
-  const fs = Math.round(c.width * .036), t = '@' + CFG.instagram; g.font = `800 ${fs}px 'Plus Jakarta Sans',sans-serif`;
-  const w = g.measureText(t).width + fs * 1.4, h = fs * 1.9, x = (c.width - w) / 2, y = c.height - h - c.height * .07;
-  g.globalAlpha = .85; g.fillStyle = '#e8447f'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
-  g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, y + h / 2);
-  return c;
-}
-const hasil = (g) => g === 'pro' ? outCanvas : watermark(outCanvas);
 async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Akses premium gagal dicek'); return false; } }
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
