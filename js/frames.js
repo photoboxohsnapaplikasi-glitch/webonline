@@ -132,12 +132,17 @@ export const stamp = (d = new Date()) => d.toLocaleDateString('id-ID', { day: 'n
 
 // Strip vertikal. shots: array kanvas/gambar (boleh kosong untuk pratinjau).
 export function renderStrip(styleId, shots = [], { filter = 'none', date = new Date(), scale = 1 } = {}) {
-  const st = stripById(styleId), W = 600, px = st.px || 40, sw = W - px * 2, sh = Math.round(sw * .75), top = 96, gap = 22, foot = 118;
-  const H = top + st.n * sh + (st.n - 1) * gap + foot;
+  // Ukuran tetap 2×6 (2R, 1:3) supaya pas dicetak dobel di lembar 4R.
+  const st = stripById(styleId), W = 600, H = 1800, px = st.px || 40, sw = W - px * 2, gap = 22, n = st.n;
+  let top = 96, sh = Math.round(sw * .75), foot = 118;
+  const sisa = H - (top + n * sh + (n - 1) * gap + foot);
+  if (sisa < 0) sh = Math.floor((H - top - (n - 1) * gap - foot) / n);
+  else { sh += Math.floor(Math.min(sisa, n * sw * .15) / n); top += Math.round((H - (top + n * sh + (n - 1) * gap + foot)) * .4); }
+  foot = H - top - n * sh - (n - 1) * gap;
   const cv = document.createElement('canvas'); cv.width = Math.round(W * scale); cv.height = Math.round(H * scale); const c = cv.getContext('2d'); c.scale(scale, scale);
   st.bg(c, W, H);
   const font = st.font || "'Plus Jakarta Sans',sans-serif";
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = st.ink; c.font = `800 30px ${font}`; c.fillText(CFG.brand, W / 2, 52);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = st.ink; c.font = `800 30px ${font}`; c.fillText(CFG.brand, W / 2, top / 2 + 4);
   const fl = st.mono && filter === 'none' ? 'hitamputih' : filter;
   for (let i = 0; i < st.n; i++) {
     const y = top + i * (sh + gap), r = st.slot?.r || 0;
@@ -146,6 +151,14 @@ export function renderStrip(styleId, shots = [], { filter = 'none', date = new D
     else { c.save(); rr(c, px, y, sw, sh, r); c.clip(); c.fillStyle = ['#cfd4e6', '#d9cfe6', '#cfe6dc', '#e6dccf'][i % 4]; c.fillRect(px, y, sw, sh); c.fillStyle = 'rgba(22,27,51,.25)'; c.beginPath(); c.arc(W / 2, y + sh * .42, sh * .2, 0, 7); c.fill(); c.beginPath(); c.ellipse(W / 2, y + sh * 1.02, sh * .42, sh * .32, 0, 0, 7); c.fill(); c.restore(); }
   }
   c.fillStyle = st.ink2 || st.ink; c.font = `600 20px ${font}`; c.fillText(stamp(date), W / 2, H - foot / 2 + 4);
+  return cv;
+}
+
+// Lembar cetak 4R (4×6 in, 600 dpi): dua strip 2R berdampingan.
+export function lembar4R(strip) {
+  const W = 2400, H = 3600, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = 'high';
+  for (const x of [0, W / 2]) c.drawImage(strip, x, 0, W / 2, H);
   return cv;
 }
 

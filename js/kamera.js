@@ -1,5 +1,5 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, share, shareSheet, download, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, sementara, pageUrl, CFG } from './common.js';
-import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, drawCover, drawPhoto, skalaMaks } from './frames.js';
+import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks } from './frames.js';
 import { muat, renderKustom, akses, layarBayar, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite } from './latar.js';
 import { muatSetelan } from './setelan.js';
@@ -259,6 +259,7 @@ $('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada k
 let qrLink = null;
 async function fileHasil() {
   const out = [[await canvasBlob(outCanvas), 'hasil-foto.png']];
+  if (sess.kind === 'strip') out.push([await canvasBlob(lembar4R(outCanvas), 'image/jpeg', 1), 'lembar-4r.jpg']);
   for (const [i, sh] of [...new Set(S.shots)].entries()) {
     const c = document.createElement('canvas'); c.width = sh.naturalWidth || sh.videoWidth || sh.width; c.height = sh.naturalHeight || sh.videoHeight || sh.height;
     drawPhoto(c.getContext('2d'), sh, 0, 0, c.width, c.height, S.filter); out.push([await canvasBlob(c, 'image/jpeg', 1), `jepretan-${i + 1}.jpg`]);
@@ -278,7 +279,7 @@ $('#bQr').onclick = async () => {
   const m = modal(`<h3>Scan buat ambil fotomu</h3><img src="${await gambarQR(qrLink)}" alt="QR download" style="width:min(260px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Buka kamera HP, arahkan ke QR ini. Semua file (foto, GIF, Live) ada di sana.</p><div class="row jc"><button class="btn sm" id="qL">Salin link</button><a class="btn sm" href="${esc(qrLink)}" target="_blank" rel="noopener">Buka</a><button class="btn sm pri" data-close>Selesai</button></div>`);
   $('#qL', m.box).onclick = () => copyText(qrLink);
 };
-$('#bBooth').onclick = async () => { try { await sementara.set('cetak', await canvasBlob(outCanvas)); sessionStorage.removeItem('kb_cetak'); } catch { return toast('Fotonya gagal disiapin, coba lagi'); } location.href = 'cetak'; };
+$('#bBooth').onclick = async () => { try { const dobel = sess.kind === 'strip'; await sementara.set('cetak', dobel ? await canvasBlob(lembar4R(outCanvas), 'image/jpeg', 1) : await canvasBlob(outCanvas)); sessionStorage.removeItem('kb_cetak'); sessionStorage.setItem('kb_dobel', dobel ? '1' : ''); } catch { return toast('Fotonya gagal disiapin, coba lagi'); } location.href = 'cetak'; };
 
 function bindCanvas(cv) {
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };

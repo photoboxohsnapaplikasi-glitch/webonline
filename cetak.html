@@ -20,7 +20,7 @@ const rp=n=>'Rp'+n.toLocaleString('id-ID');const blob=await sementara.get('cetak
 if(img){$('#ft').src=blob?URL.createObjectURL(blob):img;$('#noft').remove()}else $('#ft').remove();
 const kecil=async b=>{const i=await createImageBitmap(b),k=Math.min(1,2400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.95)};
 let foto=null;const siapkanFoto=async()=>{if(foto)return foto;if(!blob)return foto=img;try{foto='e2:'+await kirimCetak(blob)}catch{foto=await kecil(blob)}return foto};
-await muatSetelan();$('#lok').innerHTML='<option value="">Pilih cabang…</option>'+CFG.cabang.map(c=>'<option>'+esc(namaCabang(c))+'</option>').join('');$('#info').textContent='Ukuran '+CFG.ukuranCetak+' · '+rp(CFG.hargaCetak)+' per lembar';
+await muatSetelan();$('#lok').innerHTML='<option value="">Pilih cabang…</option>'+CFG.cabang.map(c=>'<option>'+esc(namaCabang(c))+'</option>').join('');$('#info').textContent='Ukuran '+CFG.ukuranCetak+' · '+rp(CFG.hargaCetak)+' per lembar'+(sessionStorage.getItem('kb_dobel')?' · 2 strip per lembar':'');
 const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#tgl').min=$('#tgl').value=d.toISOString().slice(0,10);
 $('#nama').value=localStorage.kb_nama||'';
 const total=()=>Math.max(1,Math.min(50,+$('#jml').value||1))*CFG.hargaCetak;const upd=()=>$('#nom').textContent=rp(total());$('#jml').oninput=upd;upd();
