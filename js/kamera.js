@@ -5,6 +5,7 @@ import { BACKDROPS, loadSegmenter, composite } from './latar.js';
 import { muatSetelan } from './setelan.js';
 import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
 import { upload, putItem } from './awan.js';
+import { ic } from './ikon.js';
 muatSetelan();
 
 let sess = JSON.parse(sessionStorage.getItem('kb_sess') || 'null') || { mode: 'solo' };
@@ -177,7 +178,7 @@ async function showResult() {
 function backToCam() { mulaiSesi(true); tmr.ulang(); toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = () => `ohsnap-photobox-${Date.now()}.png`;
-$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(outCanvas), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save'); pajang(); };
+$('#save').onclick = async () => { const g = await gerbang(); if (!g) return; download(await canvasBlob(sess.kind === 'strip' ? lembar4R(outCanvas) : outCanvas), fname()); catat(g === 'pro' ? 'unduh_pro' : 'unduh'); toast('Udah ke-save'); pajang(); };
 $('#shareR').onclick = async () => { const g = await gerbang(); if (g) { catat('bagikan'); share({ title: CFG.brand, text: 'Hasil fotoku di ' + CFG.brand, blob: await canvasBlob(outCanvas), name: fname() }); pajang(); } };
 // Dinding Oh Snap: cuma kalau kotak "pajang" dicentang customer
 let dipajang = false;
@@ -191,20 +192,33 @@ async function pajang() {
   } catch { dipajang = false; }
 }
 
+function efekThumb(box) {
+  const src = S.shots[0], dpr = Math.min(2, devicePixelRatio || 1), w = 120, h = 90;
+  box.innerHTML = '';
+  for (const f of FILTERS) {
+    const b = el(`<button class="eft ${f.id === S.filter ? 'on' : ''}" aria-pressed="${f.id === S.filter}"><span>${esc(f.name)}</span></button>`);
+    const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
+    if (src) try { drawPhoto(c.getContext('2d'), src, 0, 0, c.width, c.height, f.id); } catch { }
+    b.prepend(c);
+    b.onclick = () => { S.filter = f.id; render(); $$('.eft', box).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
+    box.append(b);
+  }
+}
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
   const tabs = k === 'instant' ? ['Efek', 'Stiker', 'Coret', 'Latar', 'Teks', 'Tanggal'] : ['Efek', 'Stiker', 'Coret'];
-  t.innerHTML = `<h3>Edit fotomu</h3><div class="tabs">${tabs.map((x, i) => `<button class="chip ${i ? '' : 'on'}" data-tab="${x}">${x}</button>`).join('')}</div>
-<div data-p="Efek"><div class="chips" id="rF" style="flex-wrap:wrap"></div></div>
+  const IK = { Efek: 'wand', Stiker: 'star', Coret: 'edit', Latar: 'palette', Teks: 'type', Tanggal: 'cal' };
+  t.innerHTML = `<h3>Edit fotomu</h3><div class="etabs" role="tablist">${tabs.map((x, i) => `<button class="etab ${i ? '' : 'on'}" role="tab" aria-selected="${!i}" data-tab="${x}">${ic(IK[x])}<span>${x}</span></button>`).join('')}</div>
+<div data-p="Efek"><div class="efg" id="rF"></div></div>
 <div data-p="Stiker" class="hide"><p class="small mute">Tap stiker buat nambah. Seret di foto buat geser, tap 2x buat hapus. Tap stikernya dulu, terus atur ukurannya di bawah.</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
 <div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
 <div data-p="Teks" class="hide"><label class="f">Tulisan (maks. 80)</label><input class="inp" id="cap" maxlength="80" placeholder="Tulis sesuatu yang manis…"></div>
 <div data-p="Tanggal" class="hide"><label class="row"><input type="checkbox" id="sd" checked> Tampilkan tanggal</label><label class="f">Lokasi</label><input class="inp" id="loc" maxlength="40" placeholder="mis. Yogyakarta"></div>`;
   $$('[data-p]', t).forEach((p) => { if (!tabs.includes(p.dataset.p)) p.remove(); });
-  $$('[data-tab]', t).forEach((b) => b.onclick = () => { $$('[data-tab]', t).forEach((x) => x.classList.toggle('on', x === b)); $$('[data-p]', t).forEach((p) => p.classList.toggle('hide', p.dataset.p !== b.dataset.tab)); });
+  $$('[data-tab]', t).forEach((b) => b.onclick = () => { $$('[data-tab]', t).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); $$('[data-p]', t).forEach((p) => p.classList.toggle('hide', p.dataset.p !== b.dataset.tab)); });
   const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
-  chips($('#rF'), FILTERS, () => S.filter, (id) => { S.filter = id; render(); });
+  efekThumb($('#rF'));
   $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
   $$('.stk').forEach((b) => b.onclick = async () => {
     const W = outCanvas.width, H = outCanvas.height; const k = { x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) };
@@ -258,8 +272,7 @@ $('#bGif').onclick = async () => { if (!(await premium())) return; toast('Lagi b
 $('#bLive').onclick = async () => { if (!liveBlob) return toast('Live cuma ada kalau fotonya dari kamera'); if (!(await premium())) return; catat('live'); download(liveBlob, `ohsnap-photobox-${Date.now()}.${liveBlob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
 let qrLink = null;
 async function fileHasil() {
-  const out = [[await canvasBlob(outCanvas), 'hasil-foto.png']];
-  if (sess.kind === 'strip') out.push([await canvasBlob(lembar4R(outCanvas), 'image/jpeg', 1), 'lembar-4r.jpg']);
+  const out = sess.kind === 'strip' ? [[await canvasBlob(lembar4R(outCanvas)), 'hasil-foto-4r.png'], [await canvasBlob(outCanvas), 'strip-2r.png']] : [[await canvasBlob(outCanvas), 'hasil-foto.png']];
   for (const [i, sh] of [...new Set(S.shots)].entries()) {
     const c = document.createElement('canvas'); c.width = sh.naturalWidth || sh.videoWidth || sh.width; c.height = sh.naturalHeight || sh.videoHeight || sh.height;
     drawPhoto(c.getContext('2d'), sh, 0, 0, c.width, c.height, S.filter); out.push([await canvasBlob(c, 'image/jpeg', 1), `jepretan-${i + 1}.jpg`]);

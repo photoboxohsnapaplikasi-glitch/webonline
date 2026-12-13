@@ -236,3 +236,17 @@ div.cfp{cursor:default}button.cfp:first-child{background:#2b1220;color:#fff;bord
 .pjg{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;cursor:pointer;margin-bottom:12px}.pjg input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}.pjg span{display:grid;gap:2px}.pjg small{font-size:.84rem;line-height:1.4}
 .stk.gb{padding:4px;width:52px;height:52px}.stk.gb img{width:100%;height:100%;object-fit:contain;display:block}
 @media(max-width:860px){body.ada-tmr{padding-bottom:64px}.tmr{right:50%;transform:translateX(50%);bottom:12px;padding:8px 14px;font-size:.78rem}}
+/* Editor: tab berikon + thumbnail efek */
+.etabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:14px;border:1px solid var(--hair,var(--bd));border-radius:14px;background:var(--card)}
+.etab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;border-radius:10px;font-weight:600;font-size:.9rem;color:var(--ink);transition:background .15s,color .15s}
+.etab .ic{width:18px;height:18px;flex:none;color:var(--mute)}
+.etab:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.etab.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}.etab.on .ic{color:var(--acc)}
+.etab:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.efg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;max-height:340px;overflow-y:auto;padding:2px}
+.eft{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:4px;border-radius:12px;border:2px solid transparent;text-align:center}
+.eft canvas{width:100%;aspect-ratio:4/3;height:auto;border-radius:8px;display:block;background:var(--bd)}
+.eft span{font-size:.78rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eft:hover canvas{filter:brightness(1.04)}
+.eft.on{border-color:var(--acc)}.eft.on span{color:var(--acc)}
+.eft:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
