@@ -31,7 +31,7 @@ const pickF=f=>{sess={...sess,kind:'kustom',style:f.id,frame:{id:f.id,nama:f.nam
 let SRV={frame:[],kategori:[]},tab='strip',kat=null,fk=null;
 const JN={strip:'memanjang',instant:'kartu',kolase:'kolase'};
 function kartu(cv,tag,nama,ket,go){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');d.append(cv);
- d.insertAdjacentHTML('beforeend',(tag?'<span class="tape">'+tag+'</span>':'')+'<b>'+nama+'</b><small>'+ket+'</small>');d.onclick=go;d.onkeydown=e=>e.key==='Enter'&&go();return d}
+ d.insertAdjacentHTML('beforeend',(tag?'<span class="tape">'+tag+'</span>':'')+'<b>'+nama+'</b><small>'+ket+'</small>');d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter')go()};return d}
 function chips(){const el=$('#kat'),ada=SRV.kategori.filter(k=>SRV.frame.some(f=>f.kategori.includes(k.id)&&f.jenis.includes(JN[tab])));el.classList.toggle('hide',!ada.length);
  el.innerHTML='<button data-c="" class="'+(kat?'':'on')+'">Semua</button>'+ada.map(k=>'<button data-c="'+k.id+'" class="'+(kat===k.id?'on':'')+'">'+esc(k.nama)+'</button>').join('')}
 async function draw(k){tab=k;const g=$('#gal');g.innerHTML='';chips();

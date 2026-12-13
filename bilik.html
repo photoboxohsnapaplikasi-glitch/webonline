@@ -28,6 +28,6 @@ $$('.opt').forEach(b=>b.onclick=()=>{const m=b.dataset.m;
   $$('[data-c]',d.box).forEach(x=>x.onclick=()=>go({mode:'duo',cap:2,host:true,code:uid(6),couple:x.dataset.c}));return}
  const d=modal('<h2 class="h3">Circle-mu berapa orang?</h2><p class="mute">Biar layarnya dibagi rata.</p><div class="row jc"><button class="btn yel" data-n="3">Bertiga</button><button class="btn yel" data-n="4">Berempat</button></div>');
  $$('[data-n]',d.box).forEach(x=>x.onclick=()=>go({mode:'squad',cap:+x.dataset.n,host:true,code:uid(8)}));});
-$('#gabung').onclick=()=>join($('#kode').value);$('#kode').onkeydown=e=>e.key==='Enter'&&join($('#kode').value);
+$('#gabung').onclick=()=>join($('#kode').value);$('#kode').onkeydown=e=>{if(e.key==='Enter')join($('#kode').value)};
 $('#tempel').onclick=async()=>{try{$('#kode').value=(await navigator.clipboard.readText()).trim().slice(-8)}catch{toast('Nggak bisa paste, ketik manual aja ya')}};
 </script><script type="module" src="js/teks.js"></script></body></html>
