@@ -37,6 +37,10 @@ export const admin = {
   masukanHapus: (id) => rpc('kb_admin_masukan_hapus', { p_sandi: sandiAdmin(), p_id: id }),
   wa: () => rpc('kb_admin_wa', { p_sandi: sandiAdmin() }),
   waSimpan: (p) => rpc('kb_admin_wa_simpan', { p_sandi: sandiAdmin(), p }),
+  doku: () => rpc('kb_admin_doku', { p_sandi: sandiAdmin() }),
+  dokuSimpan: (p) => rpc('kb_admin_doku_simpan', { p_sandi: sandiAdmin(), p }),
+  dokuTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
+  bayarDaftar: () => rpc('kb_admin_bayar', { p_sandi: sandiAdmin() }),
   waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
@@ -76,9 +80,67 @@ export async function pakaiKode(k) {
   const ok = await rpc('kb_kode_cek', { p_kode: k, p_perangkat: perangkat() });
   if (ok) localStorage.setItem('kb_kode', k); return ok;
 }
-// Layar bayar: QRIS + WhatsApp admin + isian kode aktivasi. Resolve true jika kode diterima.
-export async function layarBayar(judul = 'Buka Custom Frame') {
+// Checkout otomatis DOKU (QRIS). Halaman bayar DOKU dibuka di tab baru, tab ini menunggu status lunas.
+const FNB = () => CFG.supabaseUrl + '/functions/v1/bayar';
+async function panggilBayar(body) {
+  const r = await fetch(FNB(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, perangkat: perangkat() }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Pembayaran gagal diproses'); return j;
+}
+export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
+export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
+const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto' };
+export const hargaProduk = (s, produk) => Math.round(+(s?.[produk === 'custom' ? 'hargaCustom' : 'hargaPremium']) || 0);
+export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1000);
+// Resolve { status: 'lunas', kode? } saat lunas, atau null kalau dibatalkan.
+export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
+  const lama = JSON.parse(localStorage.getItem('kb_pembeli') || '{}'), v = { ...lama, ...isi };
+  return new Promise((res) => {
+    const d = modal(`<h3>${esc(judul || NAMA_PRODUK[produk])}</h3><p class="mute small" style="margin:4px 0 12px">${esc(NAMA_PRODUK[produk])}${ref ? ' · ' + esc(ref) : ''} · <b style="color:var(--acc)">${rupiah(nominal)}</b></p>
+<form id="ckF" class="col" style="gap:2px"><label class="f" for="ckN">Nama</label><input class="inp" id="ckN" maxlength="60" required autocomplete="name" value="${esc(v.nama || '')}">
+<label class="f" for="ckE">Email (buat kirim invoice${produk === 'cetak' ? '' : ' dan kode'})</label><input class="inp" id="ckE" type="email" maxlength="80" required autocomplete="email" value="${esc(v.email || '')}">
+<label class="f" for="ckH">Nomor HP / WhatsApp</label><input class="inp" id="ckH" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="08xxxxxxxxxx" value="${esc(v.hp || '')}">
+<button class="btn pri blk" style="margin-top:14px">Bayar pakai QRIS</button><button type="button" class="btn sm" data-close style="margin-top:6px">Nanti dulu</button></form>`, { closable: false });
+    let selesai = null, t = null;
+    const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); clearTimeout(t); res(selesai); } }); obs.observe(document.body, { childList: true });
+    $('#ckF', d.box).onsubmit = async (e) => {
+      e.preventDefault();
+      const p = { nama: $('#ckN', d.box).value.trim(), email: $('#ckE', d.box).value.trim(), hp: $('#ckH', d.box).value.trim() };
+      if (p.hp.replace(/\D/g, '').length < 9) return toast('Nomor HP-nya kurang lengkap');
+      localStorage.setItem('kb_pembeli', JSON.stringify(p));
+      const b = e.target.querySelector('button.pri'); b.disabled = true; b.textContent = 'Nyiapin QRIS…';
+      const w = window.open('', '_blank');
+      let r;
+      try { r = await panggilBayar({ aksi: 'buat', produk, ref, ...p, asal: location.origin }); }
+      catch (er) { w?.close(); b.disabled = false; b.textContent = 'Bayar pakai QRIS'; return toast(er.message); }
+      if (w) { w.opener = null; w.location.href = r.url; }
+      else { sessionStorage.setItem('kb_balik', location.href); location.href = r.url; return; }
+      tunggu(r.inv, r.url);
+    };
+    function tunggu(inv, url) {
+      d.box.innerHTML = `<h3>Selesaikan pembayaran</h3><p class="mute small">Scan QRIS di tab DOKU yang barusan kebuka, bayar ${rupiah(nominal)}. Halaman ini otomatis lanjut begitu pembayaran masuk.</p>
+<div class="row jc" style="margin:16px 0 6px"><span class="spin" aria-hidden="true"></span><b id="ckS">Menunggu pembayaran…</b></div><p class="small mute center">No. invoice <b>${esc(inv)}</b></p>
+<div class="row jc" style="margin-top:12px"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Buka halaman QRIS lagi</a><button class="btn sm" data-close>Tutup</button></div>`;
+      const mulai = Date.now();
+      const cek = async () => {
+        let r = null; try { r = await cekBayar(inv); } catch {}
+        if (r?.status === 'lunas') {
+          if (r.kode) localStorage.setItem('kb_kode', r.kode);
+          selesai = { status: 'lunas', kode: r.kode || null, inv };
+          d.box.innerHTML = `<h3>Pembayaran berhasil</h3><p class="mute small">Makasih! Invoice ${esc(inv)} udah lunas.</p>${r.kode ? `<p class="small mute center" style="margin:14px 0 2px">Kode premium kamu</p><p class="center" style="font:800 1.7rem ui-monospace,monospace;letter-spacing:.08em;margin:0 0 6px">${esc(r.kode)}</p><p class="small mute center">Simpan kodenya. Kode ini udah aktif di HP ini.</p>` : ''}<button class="btn pri blk" data-close style="margin-top:14px">Lanjut</button>`;
+          return;
+        }
+        if (r && r.status !== 'menunggu') { const s = $('#ckS', d.box); if (s) s.textContent = r.status === 'kedaluwarsa' ? 'Waktu bayar habis. Tutup terus coba lagi, ya' : 'Pembayaran gagal. Tutup terus coba lagi, ya'; return; }
+        if (Date.now() - mulai < 40 * 60e3) t = setTimeout(cek, 4000);
+      };
+      t = setTimeout(cek, 4000);
+    }
+  });
+}
+
+// Layar bayar: checkout DOKU kalau aktif, kalau belum pakai QRIS statis + WhatsApp admin + isian kode aktivasi. Resolve true jika akses terbuka.
+export async function layarBayar(judul = 'Buka Custom Frame', produk = 'custom') {
   const s = await setelanPublik() || {};
+  if (dokuSiap(s, produk)) return (await checkout({ produk, nominal: hargaProduk(s, produk), judul }))?.status === 'lunas';
   const wa = String(s.wa || '').replace(/\D/g, '');
   const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses premium (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);
   return new Promise((res) => {

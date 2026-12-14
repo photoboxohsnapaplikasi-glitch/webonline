@@ -1,0 +1,144 @@
+// Checkout otomatis DOKU (QRIS): buat link bayar, terima notifikasi DOKU (dicek tanda tangannya), dan cek status pesanan.
+const SB = Deno.env.get('SUPABASE_URL')!;
+const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const PATH_NOTIF = '/functions/v1/bayar', NOTIF_URL = `${SB}${PATH_NOTIF}`;
+const ASAL = /^https:\/\/(ldp\.ohsnap\.id|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const NAMA_PRODUK: Record<string, string> = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto' };
+
+type Cfg = { aktif: boolean; mode: string; client_id: string; rahasia: string };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const db = (path: string, init: RequestInit = {}) =>
+  fetch(`${SB}/rest/v1/${path}`, { ...init, headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) } });
+const rpc = async (fn: string, args: unknown) => { const r = await db(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) }); return r.ok ? r.json() : null; };
+const satu = async (path: string) => (await (await db(path)).json().catch(() => []))?.[0] ?? null;
+const enc = new TextEncoder();
+const b64 = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const sha = async (s: string) => b64(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+async function hmac(rahasia: string, s: string) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(rahasia), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return 'HMACSHA256=' + b64(await crypto.subtle.sign('HMAC', k, enc.encode(s)));
+}
+const sama = (a: string, b: string) => { if (a.length !== b.length) return false; let x = 0; for (let i = 0; i < a.length; i++) x |= a.charCodeAt(i) ^ b.charCodeAt(i); return x === 0; };
+const tanda = async (c: Cfg, id: string, ts: string, target: string, body?: string) =>
+  hmac(c.rahasia, `Client-Id:${c.client_id}\nRequest-Id:${id}\nRequest-Timestamp:${ts}\nRequest-Target:${target}` + (body === undefined ? '' : `\nDigest:${await sha(body)}`));
+const host = (c: Cfg) => (c.mode === 'production' ? 'https://api.doku.com' : 'https://api-sandbox.doku.com');
+const waktu = () => new Date().toISOString().slice(0, 19) + 'Z';
+
+async function cfg(): Promise<Cfg | null> {
+  const c = await satu('kb_doku?id=eq.1&select=aktif,mode,client_id,rahasia');
+  return c?.client_id && c?.rahasia ? c : null;
+}
+
+async function doku(c: Cfg, method: 'GET' | 'POST', target: string, body?: unknown) {
+  const id = crypto.randomUUID(), ts = waktu(), raw = body === undefined ? undefined : JSON.stringify(body);
+  const r = await fetch(host(c) + target, { method, body: raw, headers: { 'Client-Id': c.client_id, 'Request-Id': id, 'Request-Timestamp': ts,
+    Signature: await tanda(c, id, ts, target, raw), ...(raw ? { 'Content-Type': 'application/json' } : {}) } });
+  return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
+}
+
+async function buatLink(c: Cfg, inv: string, nominal: number, produk: string, p: { nama: string; email: string; hp: string }, kembali: string) {
+  const r = await doku(c, 'POST', '/checkout/v1/payment', {
+    order: { amount: nominal, invoice_number: inv, currency: 'IDR', callback_url: kembali, callback_url_result: kembali, auto_redirect: true, language: 'ID',
+      line_items: [{ id: produk, name: NAMA_PRODUK[produk], price: nominal, quantity: 1 }] },
+    payment: { payment_due_date: 30, payment_method_types: ['QRIS'] },
+    customer: { id: p.hp, name: p.nama, email: p.email, phone: p.hp },
+    additional_info: { override_notification_url: NOTIF_URL },
+  });
+  const url = r.j?.response?.payment?.url;
+  if (!r.ok || !url) throw new Error('DOKU menolak: ' + ([].concat(r.j?.message || r.j?.error?.message || `HTTP ${r.status}`).join(', ')).slice(0, 200));
+  return url as string;
+}
+
+const terakhirCek = new Map<string, number>();
+async function sinkron(c: Cfg, b: { inv: string; status: string; dibuat: string }) {
+  if (b.status !== 'menunggu' || Date.now() - new Date(b.dibuat).getTime() < 45_000) return;
+  if (Date.now() - (terakhirCek.get(b.inv) || 0) < 15_000) return;
+  terakhirCek.set(b.inv, Date.now());
+  const r = await doku(c, 'GET', `/orders/v1/status/${encodeURIComponent(b.inv)}`).catch(() => null);
+  const st = r?.j?.transaction?.status;
+  if (st === 'SUCCESS') await rpc('kb_bayar_lunas', { p_inv: b.inv, p_nominal: Math.round(+r!.j.order?.amount || 0), p_info: { sumber: 'cek', channel: r!.j.channel?.id || null } });
+  else if (st === 'EXPIRED' || st === 'FAILED') await db(`kb_bayar?inv=eq.${b.inv}&status=eq.menunggu`, { method: 'PATCH', body: JSON.stringify({ status: st === 'EXPIRED' ? 'kedaluwarsa' : 'gagal' }) });
+}
+
+async function notifikasi(req: Request, raw: string) {
+  const c = await cfg();
+  if (!c) return json({ ok: false }, 503);
+  const h = (k: string) => req.headers.get(k) || '';
+  if (h('Client-Id') !== c.client_id) return json({ ok: false, error: 'client' }, 401);
+  const sig = h('Signature'), targets = [...new Set([PATH_NOTIF, new URL(req.url).pathname])];
+  let sah = false;
+  for (const t of targets) if (sama(await tanda(c, h('Request-Id'), h('Request-Timestamp'), t, raw), sig)) sah = true;
+  if (!sah) return json({ ok: false, error: 'signature' }, 401);
+  const b = JSON.parse(raw || '{}'), inv = String(b.order?.invoice_number || ''), st = b.transaction?.status;
+  if (st === 'SUCCESS') {
+    const r = await rpc('kb_bayar_lunas', { p_inv: inv, p_nominal: Math.round(+b.order?.amount || 0), p_info: { sumber: 'notif', channel: b.channel?.id || null, waktu: b.transaction?.date || null } });
+    if (!r?.ok) console.error('lunas gagal', inv, r);
+  } else if (st === 'EXPIRED' || st === 'FAILED') {
+    await db(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&status=eq.menunggu`, { method: 'PATCH', body: JSON.stringify({ status: st === 'EXPIRED' ? 'kedaluwarsa' : 'gagal' }) });
+  }
+  return json({ ok: true });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  if (req.method !== 'POST') return json({ ok: false, error: 'Metode tidak didukung' }, 405);
+  try {
+    const raw = await req.text();
+    if (req.headers.get('Signature') && req.headers.get('Client-Id')) return await notifikasi(req, raw);
+    const b = JSON.parse(raw || '{}');
+    const perangkat = String(b.perangkat || '').slice(0, 40);
+
+    if (b.aksi === 'buat') {
+      const c = await cfg();
+      if (!c || !c.aktif) return json({ ok: false, error: 'Pembayaran otomatis belum aktif' }, 503);
+      const produk = String(b.produk || '');
+      if (!NAMA_PRODUK[produk]) return json({ ok: false, error: 'Produk tidak dikenal' }, 400);
+      const nama = String(b.nama || '').trim().slice(0, 60), email = String(b.email || '').trim().toLowerCase().slice(0, 80);
+      let hp = String(b.hp || '').replace(/\D/g, ''); if (hp.startsWith('0')) hp = '62' + hp.slice(1); else if (hp.startsWith('8')) hp = '62' + hp;
+      if (!nama || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^62\d{8,13}$/.test(hp) || perangkat.length < 8) return json({ ok: false, error: 'Cek lagi nama, email, dan nomor HP-nya' }, 400);
+      const asal = String(b.asal || '');
+      if (!ASAL.test(asal)) return json({ ok: false, error: 'Asal halaman tidak diizinkan' }, 400);
+      const jam = await (await db(`kb_bayar?perangkat=eq.${encodeURIComponent(perangkat)}&dibuat=gt.${new Date(Date.now() - 3600_000).toISOString()}&select=inv`)).json().catch(() => []);
+      if (Array.isArray(jam) && jam.length >= 10) return json({ ok: false, error: 'Kebanyakan percobaan bayar. Coba lagi sejam lagi, ya' }, 429);
+      let nominal = 0, ref: string | null = null;
+      if (produk === 'cetak') {
+        ref = String(b.ref || '').toUpperCase();
+        const p = await satu(`kb_pesanan?no=eq.${encodeURIComponent(ref)}&select=total,status,perangkat`);
+        if (!p || p.perangkat !== perangkat) return json({ ok: false, error: 'Pesanan cetak tidak ditemukan' }, 404);
+        if (p.status !== 'baru') return json({ ok: false, error: 'Pesanan ini sudah dibayar' }, 409);
+        nominal = p.total;
+      } else {
+        const s = await satu('kb_setelan?id=eq.1&select=data');
+        nominal = Math.round(+(s?.data?.[produk === 'premium' ? 'hargaPremium' : 'hargaCustom']) || 0);
+      }
+      if (!(nominal >= 1000)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
+      const inv = 'LDP' + Date.now().toString(36).toUpperCase() + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 4);
+      const kembali = `${asal}/bayar?inv=${inv}`;
+      const url = await buatLink(c, inv, nominal, produk, { nama, email, hp }, kembali);
+      const ins = await db('kb_bayar', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ inv, produk, ref, nominal, nama, email, hp, perangkat, url }) });
+      if (!ins.ok) throw new Error('Gagal mencatat pesanan');
+      return json({ ok: true, inv, url, nominal });
+    }
+
+    if (b.aksi === 'cek') {
+      const inv = String(b.inv || '');
+      if (!/^LDP[A-Z0-9]{6,20}$/.test(inv)) return json({ ok: false, error: 'Invoice tidak valid' }, 400);
+      const row = await satu(`kb_bayar?inv=eq.${inv}&select=inv,status,dibuat`);
+      if (!row) return json({ ok: false, error: 'Invoice tidak ditemukan' }, 404);
+      const c = await cfg(); if (c) await sinkron(c, row).catch(() => {});
+      return json({ ok: true, ...(await rpc('kb_bayar_cek', { p_inv: inv, p_perangkat: perangkat })) });
+    }
+
+    if (b.aksi === 'tes') {
+      if (!(await rpc('kb_admin_ok', { p_sandi: String(b.sandi || '') }))) return json({ ok: false, error: 'Sandi admin salah' }, 401);
+      const c = await cfg();
+      if (!c) return json({ ok: false, error: 'Isi Client ID dan Secret Key dulu' }, 400);
+      const url = await buatLink(c, 'TES' + Date.now(), 10000, 'premium', { nama: 'Tes Backend', email: 'tes@ohsnap.id', hp: '6285117548242' }, 'https://ldp.ohsnap.id/bayar');
+      return json({ ok: true, url, mode: c.mode });
+    }
+    return json({ ok: false, error: 'Aksi tidak dikenal' }, 400);
+  } catch (e) {
+    return json({ ok: false, error: (e as Error).message || 'Server error' }, 500);
+  }
+});

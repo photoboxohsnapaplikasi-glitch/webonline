@@ -261,7 +261,7 @@ async function gerbang() {
     $('#gPro', d.box).onclick = async () => { clearInterval(t); d.close(); res(await premium() ? 'pro' : null); };
   });
 }
-async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium') && !!(await akses()); } catch { toast('Akses premium gagal dicek'); return false; } }
+async function premium() { try { const a = await akses(); if (a) { if (a === 'admin') toast('Mode developer · gratis'); return true; } return await layarBayar('Buka Premium', 'premium') && !!(await akses()); } catch { toast('Akses premium gagal dicek'); return false; } }
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const W = 960, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();

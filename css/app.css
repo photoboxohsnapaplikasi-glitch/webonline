@@ -256,3 +256,4 @@ p,li,figcaption{text-wrap:pretty}.prose p,.prose li{max-width:62ch}
 .ed{display:grid;grid-template-columns:136px minmax(0,1fr);gap:16px;align-items:start}.epan{min-width:0}
 .ed .etabs{grid-template-columns:1fr;grid-auto-rows:auto;margin:0;position:sticky;top:84px}.ed .etab{justify-content:flex-start;padding:10px 12px}
 @media(max-width:560px){.ed{grid-template-columns:72px minmax(0,1fr);gap:10px}.ed .etabs{padding:3px;top:72px}.ed .etab{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;font-size:.72rem;min-height:56px}.ed .etab .ic{width:20px;height:20px}.ed .efg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
