@@ -10,6 +10,8 @@ export const CFG = {
   // Supabase: dipakai untuk bilik bareng (waktu-nyata) dan tautan berbagi.
   supabaseUrl: 'https://phbvqsxoktrrgkuwnopy.supabase.co',
   supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoYnZxc3hva3RycmdrdXdub3B5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1MjkxMjMsImV4cCI6MjExMjEwNTEyM30.uPpFBASa1puUQm3I2ZWOGHcyP3PECY5crhFOzbU3BDc',
+  // Client ID OAuth Google (publik, bukan rahasia) untuk tombol Sign in with Google.
+  googleClientId: '617166025858-rtdnqscktopo1edrak39r846270av4aa.apps.googleusercontent.com',
   bucket: 'kilas-media',
   iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }],
 };
