@@ -9,7 +9,7 @@ export function terapkan(s = {}) {
   if (Array.isArray(s.contoh)) CFG.contoh = s.contoh;
   if (s.sesi && typeof s.sesi === 'object') CFG.sesi = s.sesi;
   if (s.iklan && typeof s.iklan === 'object') CFG.iklan = s.iklan;
-  CFG.doku = !!s.doku; CFG.hargaPremium = +s.hargaPremium || 0; CFG.hargaCustom = +s.hargaCustom || 0;
+  CFG.doku = !!s.doku; CFG.loginGoogle = !!s.loginGoogle; CFG.hargaPremium = +s.hargaPremium || 0; CFG.hargaCustom = +s.hargaCustom || 0;
   for (const k of ['ukuranCetak', 'instagram', 'tiktok', 'wa', 'email', 'harga', 'unduhHash', 'qris']) if (s[k]) CFG[k] = String(s[k]);
   return CFG;
 }

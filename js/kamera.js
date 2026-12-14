@@ -172,7 +172,7 @@ const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0;
 const pilihStiker = (k) => { S.sel = k; const r = $('#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $('#szv').textContent = r.value + '%'; } };
 let savedOnce = false;
 async function showResult() {
-  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; catat('sesi'); pakaiJatah(); if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; catat('sesi'); pakaiJatah(); if (localStorage.getItem('kb_login') === '1') import('./akun.js').then((m) => m.sinkron(true)).catch(() => {}); if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
   try { await gallery.add(await canvasBlob(outCanvas), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
 function backToCam() { mulaiSesi(true); tmr.ulang(); toCetak(false); S.shots = []; S.opt.stickers = []; S.opt.strokes = []; $('#thumbs').innerHTML = ''; badge(); $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); }

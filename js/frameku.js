@@ -41,6 +41,7 @@ export const admin = {
   dokuSimpan: (p) => rpc('kb_admin_doku_simpan', { p_sandi: sandiAdmin(), p }),
   dokuTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
   bayarDaftar: () => rpc('kb_admin_bayar', { p_sandi: sandiAdmin() }),
+  cust: () => rpc('kb_admin_cust', { p_sandi: sandiAdmin() }),
   waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
