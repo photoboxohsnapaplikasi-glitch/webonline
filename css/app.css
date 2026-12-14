@@ -257,3 +257,12 @@ p,li,figcaption{text-wrap:pretty}.prose p,.prose li{max-width:62ch}
 .ed .etabs{grid-template-columns:1fr;grid-auto-rows:auto;margin:0;position:sticky;top:84px}.ed .etab{justify-content:flex-start;padding:10px 12px}
 @media(max-width:560px){.ed{grid-template-columns:72px minmax(0,1fr);gap:10px}.ed .etabs{padding:3px;top:72px}.ed .etab{flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;font-size:.72rem;min-height:56px}.ed .etab .ic{width:20px;height:20px}.ed .efg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--acc) 25%,transparent);border-top-color:var(--acc);animation:spin .8s linear infinite;flex:none}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+
+.akun-in{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.hdr .sq.akun-on,.flow .sq.akun-on{padding:0;overflow:hidden;background:var(--acc);color:#fff}
+.akun-on img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.akun-dot{position:relative}.akun-dot::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+.akun-tip{position:fixed;top:78px;right:16px;left:auto;z-index:60;max-width:min(320px,calc(100vw - 32px));background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:.88rem;line-height:1.45;box-shadow:0 14px 32px rgba(40,10,25,.22);display:flex;gap:12px;align-items:flex-start;animation:akunTip .45s var(--ease)}
+.akun-tip a{color:#fff;font-weight:700;text-underline-offset:3px}.akun-tip button{flex:none;background:none;border:0;color:#fff;opacity:.75;cursor:pointer;font-size:1.25rem;line-height:1;padding:0 2px}.akun-tip button:hover{opacity:1}
+@keyframes akunTip{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.akun-tip{animation:none}}

@@ -75,6 +75,7 @@ const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['karya', 'Pojok Seru'], ['ce
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 export function shell() {
   document.documentElement.classList.add('js');
+  setTimeout(pasangAkun);
   const main = $('main');
   if (main && !main.id) main.id = 'main';
   if (main && !$('.skip')) document.body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#main">Langsung ke isi</a>');
@@ -83,7 +84,7 @@ export function shell() {
   if (h) {
     h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
 <nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
+<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq akun" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
     const nav = $('#nav'), bg = $('#bg');
     const setNav = (o) => { nav.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); };
     bg.onclick = () => setNav(!nav.classList.contains('open'));
@@ -105,9 +106,46 @@ export function shell() {
     document.addEventListener('focusin', (e) => e.target.closest?.('[data-rv]')?.classList.add('in'));
   } else rv.forEach((e) => e.classList.add('in'));
 }
+const GICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
+const loginKlik = async (e) => { e.preventDefault(); try { await (await import('./akun.js')).loginGoogle(); } catch { location.href = 'profil'; } };
+async function pasangAkun() {
+  const els = $$('a.akun:not([data-ak])');
+  if (!els.length) return;
+  els.forEach((a) => a.setAttribute('data-ak', ''));
+  try {
+    if (localStorage.getItem('kb_login') === '1') {
+      const { pengguna, namaPengguna } = await import('./akun.js');
+      const u = await pengguna();
+      if (u) {
+        const f = u.user_metadata?.avatar_url, n = namaPengguna(u);
+        els.forEach((a) => {
+          a.classList.add('akun-on'); a.title = n; a.setAttribute('aria-label', 'Akun ' + n);
+          a.innerHTML = f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(n.charAt(0).toUpperCase())}</b>`;
+        });
+        return;
+      }
+    }
+    const { muatSetelan } = await import('./setelan.js');
+    await muatSetelan();
+    if (!CFG.loginGoogle) return;
+    els.forEach((a) => {
+      a.title = 'Login pakai Google'; a.setAttribute('aria-label', 'Login pakai Google'); a.onclick = loginKlik;
+      if (a.closest('.hdr')) { a.className = 'btn sm akun akun-in'; a.innerHTML = GICON + 'Login'; } else a.classList.add('akun-dot');
+    });
+    if ((location.pathname.split('/').pop() || '').startsWith('profil') || sessionStorage.getItem('kb_tip') || $('.akun-tip')) return;
+    sessionStorage.setItem('kb_tip', '1');
+    const { SESI, muatSesi, jatahTerpakai } = await import('./sesi.js');
+    await muatSesi();
+    const b = SESI.batas, s = Math.max(0, b - jatahTerpakai());
+    document.body.insertAdjacentHTML('beforeend', `<div class="akun-tip" role="status"><span>${b > 0 ? `Tanpa login, jatah foto gratismu tinggal <b>${s}x</b>. ` : ''}<a href="profil" class="akun-tl">Login pakai Google</a> biar foto sepuasnya, tetap gratis.</span><button type="button" aria-label="Tutup">&times;</button></div>`);
+    const t = $('.akun-tip'), tutup = () => t.remove();
+    t.querySelector('button').onclick = tutup; t.querySelector('.akun-tl').onclick = loginKlik;
+    setTimeout(tutup, 10000);
+  } catch {}
+}
 export function flowHeader(step, back = './') {
   const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
+  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq akun" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
 }
 shell();
 
