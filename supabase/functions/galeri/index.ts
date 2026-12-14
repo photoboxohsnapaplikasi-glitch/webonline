@@ -1,4 +1,5 @@
 // Gallery: terima hasil premium, simpan ke IDrive e2 (S3), catat di kb_galeri, dan bagikan link unduhan bertanda tangan.
+import { kirimEmail, bingkai, tombol, esc, SITUS } from '../_shared/email.ts';
 import { AwsClient } from 'https://esm.sh/aws4fetch@1.0.20';
 import { zipSync } from 'https://esm.sh/fflate@0.8.2';
 
@@ -34,6 +35,16 @@ async function kirim(c: Cfg, key: string, body: ArrayBuffer | string, mime: stri
   if (!r.ok) throw new Error(`IDrive menolak (${r.status}): ${(await r.text()).slice(0, 160)}`);
 }
 const hapusObjek = (c: Cfg, files: Berkas[]) => Promise.all(files.map((f) => s3(c).fetch(alamat(c, f.key), { method: 'DELETE' }).catch(() => null)));
+
+async function emailSoftfile(id: string, kode: string, perangkat: string) {
+  const b = (await (await db(`kb_bayar?kode=eq.${encodeURIComponent(kode.toUpperCase())}&status=eq.lunas&select=inv,nama,email,perangkat&limit=1`)).json().catch(() => []))?.[0];
+  if (!b?.email || (b.perangkat && b.perangkat !== perangkat)) return;
+  const url = `${SITUS}/ambil?g=${id}`;
+  const isi = `<p style="margin:0;font-size:15px;line-height:1.6">Hai ${esc(b.nama)}, hasil fotomu udah jadi. Frame, GIF, live mode, dan foto satuannya bisa diunduh dari link ini:</p>${tombol(url, 'Buka softfile')}
+<p style="margin:0;font-size:13px;line-height:1.6;color:#8a6476">Link: <a href="${url}" style="color:#cc2c64">${url}</a><br>Invoice: ${esc(b.inv)}. Simpan filenya ke HP, ya. Galeri bisa dihapus berkala.</p>`;
+  const wa = String(((await (await db('kb_setelan?id=eq.1&select=data')).json().catch(() => []))?.[0]?.data || {}).wa || '6285117548242').replace(/\D/g, '');
+  await kirimEmail(db, { kunci: 'soft:' + id, ke: b.email, jenis: 'softfile', subjek: 'Softfile foto kamu udah siap', html: bingkai('Softfile kamu udah siap', isi, wa) });
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -104,6 +115,7 @@ Deno.serve(async (req) => {
     }
     const ins = await db('kb_galeri', { method: 'POST', body: JSON.stringify({ id, perangkat: s('perangkat'), jenis: s('jenis'), files: hasil }) });
     if (!ins.ok) { await hapusObjek(c, hasil); return json({ error: 'Gagal mencatat galeri' }, 500); }
+    if (!adm && s('kode')) await emailSoftfile(id, s('kode'), s('perangkat')).catch((e) => console.error('email', e));
     return json({ id });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 502);
