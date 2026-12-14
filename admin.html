@@ -323,7 +323,7 @@ $('#dkR').onclick=bayarDoku;$('#dkUc').onclick=()=>copyText($('#dkU').value);
 $('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hc=Math.max(0,Math.round(+$('#hCu').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
  if((hp&&hp<1000)||(hc&&hc<1000))return toast('Harga minimal Rp1.000, atau kosongkan');
  if(aktif&&mode==='production'&&!await confirmBox('Aktifkan Production?','Pembeli akan membayar dengan uang asli lewat DOKU.','Aktifkan'))return;
- const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||''});
+ const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||'',doku:aktif});
   if(ok){cur.hargaPremium=hp||'';cur.hargaCustom=hc||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
 $('#dkT').onclick=async()=>{const b=$('#dkT');b.disabled=true;try{const r=await admin.dokuTes();toast('Tersambung ke DOKU '+(r.mode==='production'?'Production':'Sandbox')+'. Link bayar uji Rp10.000 dibuka di tab baru, tidak perlu dibayar',5000);window.open(r.url,'_blank','noopener')}catch(e){toast(e.message,6000)}b.disabled=false};
 async function cekCepat(){const [dv,fr,mk,wa]=await Promise.all([admin.drive().catch(()=>null),admin.frameSemua().catch(()=>null),admin.masukan().catch(()=>null),admin.wa().catch(()=>null)]);

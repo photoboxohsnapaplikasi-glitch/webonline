@@ -38,13 +38,15 @@ async function doku(c: Cfg, method: 'GET' | 'POST', target: string, body?: unkno
 }
 
 async function buatLink(c: Cfg, inv: string, nominal: number, produk: string, p: { nama: string; email: string; hp: string }, kembali: string) {
-  const r = await doku(c, 'POST', '/checkout/v1/payment', {
+  const isi = (metode?: string[]) => ({
     order: { amount: nominal, invoice_number: inv, currency: 'IDR', callback_url: kembali, callback_url_result: kembali, auto_redirect: true, language: 'ID',
       line_items: [{ id: produk, name: NAMA_PRODUK[produk], price: nominal, quantity: 1 }] },
-    payment: { payment_due_date: 30, payment_method_types: ['QRIS'] },
+    payment: { payment_due_date: 30, ...(metode ? { payment_method_types: metode } : {}) },
     customer: { id: p.hp, name: p.nama, email: p.email, phone: p.hp },
     additional_info: { override_notification_url: NOTIF_URL },
   });
+  let r = await doku(c, 'POST', '/checkout/v1/payment', isi(['QRIS']));
+  if (!r.ok && /CHANNEL IS INACTIVE/i.test(JSON.stringify(r.j || ''))) r = await doku(c, 'POST', '/checkout/v1/payment', isi());
   const url = r.j?.response?.payment?.url;
   if (!r.ok || !url) throw new Error('DOKU menolak: ' + ([].concat(r.j?.message || r.j?.error?.message || `HTTP ${r.status}`).join(', ')).slice(0, 200));
   return url as string;
