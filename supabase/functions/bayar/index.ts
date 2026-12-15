@@ -179,6 +179,14 @@ Deno.serve(async (req) => {
       const r = await kirimEmail(db, { kunci: 'tes:' + Date.now(), ke, jenis: 'tes', subjek: 'Tes email Oh Snap Photobox', html, paksa: true });
       return json(r.ok ? { ok: true } : { ok: false, error: r.info || 'Gagal kirim' }, r.ok ? 200 : 400);
     }
+    if (b.aksi === 'email_ulang') {
+      const svc = req.headers.get('Authorization') === 'Bearer ' + (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '-');
+      if (!svc && !(await rpc('kb_admin_ok', { p_sandi: String(b.sandi || '') }))) return json({ ok: false, error: 'Sandi admin salah' }, 401);
+      const inv = String(b.inv || '');
+      if (!/^LDP[A-Z0-9]{6,20}$/.test(inv)) return json({ ok: false, error: 'Invoice tidak valid' }, 400);
+      await emailLunas(inv);
+      return json({ ok: true, log: await satu(`kb_email_log?kunci=eq.bayar:${inv}&select=ok,info,dikirim`) });
+    }
     return json({ ok: false, error: 'Aksi tidak dikenal' }, 400);
   } catch (e) {
     return json({ ok: false, error: (e as Error).message || 'Server error' }, 500);
