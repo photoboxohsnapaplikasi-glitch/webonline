@@ -67,7 +67,7 @@ async function sinkron(c: Cfg, b: { inv: string; status: string; dibuat: string 
   else if (st === 'EXPIRED' || st === 'FAILED') await db(`kb_bayar?inv=eq.${b.inv}&status=eq.menunggu`, { method: 'PATCH', body: JSON.stringify({ status: st === 'EXPIRED' ? 'kedaluwarsa' : 'gagal' }) });
 }
 
-async function emailLunas(inv: string) {
+async function emailLunas(inv: string, ulang = '') {
   const b = await satu(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&status=eq.lunas&select=inv,produk,nominal,nama,email,hp,ref,kode,dibayar`);
   if (!b || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) return;
   const st = (await satu('kb_setelan?id=eq.1&select=data'))?.data || {};
@@ -98,7 +98,7 @@ async function emailLunas(inv: string) {
       wa,
     });
   } else return;
-  await kirimEmail(db, { kunci: 'bayar:' + b.inv, ke: b.email, jenis: b.produk, subjek, html });
+  await kirimEmail(db, { kunci: 'bayar:' + b.inv + ulang, ke: b.email, jenis: b.produk, subjek, html });
 }
 
 async function notifikasi(req: Request, raw: string) {
@@ -191,8 +191,9 @@ Deno.serve(async (req) => {
       if (!svc && !(await rpc('kb_admin_ok', { p_sandi: String(b.sandi || '') }))) return json({ ok: false, error: 'Sandi admin salah' }, 401);
       const inv = String(b.inv || '');
       if (!/^LDP[A-Z0-9]{6,20}$/.test(inv)) return json({ ok: false, error: 'Invoice tidak valid' }, 400);
-      await emailLunas(inv);
-      return json({ ok: true, log: await satu(`kb_email_log?kunci=eq.bayar:${inv}&select=ok,info,dikirim`) });
+      const ulang = ':ulang' + Date.now();
+      await emailLunas(inv, ulang);
+      return json({ ok: true, log: await satu(`kb_email_log?kunci=eq.bayar:${inv}${ulang}&select=ok,info,dikirim`) });
     }
     return json({ ok: false, error: 'Aksi tidak dikenal' }, 400);
   } catch (e) {
