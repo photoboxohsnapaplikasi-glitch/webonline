@@ -74,10 +74,11 @@ async function emailLunas(inv: string) {
   const wa = String(st.wa || '6285117548242').replace(/\D/g, '');
   const tgl = new Date(b.dibayar || Date.now()).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
   const dasar: [string, string][] = [['Invoice', b.inv], ['Nama', b.nama], ['No. HP', b.hp], ['Email', b.email], ['Produk', NAMA_PRODUK[b.produk] || b.produk]];
-  let subjek = '', isi = '';
+  let subjek = '', judul = '', isi = '';
   if (b.kode) {
-    subjek = `Kode ${b.produk === 'custom' ? 'custom frame' : 'premium'} kamu: ${b.kode}`;
-    isi = `<p style="margin:0;font-size:15px;line-height:1.6">Hai ${esc(b.nama)}, pembayaranmu udah masuk. Ini kode buat buka ${b.produk === 'custom' ? 'custom frame dan semua fitur premium' : 'semua fitur premium'}:</p>
+    judul = 'Orderan kamu berhasil';
+    subjek = `Orderan kamu berhasil, ini kode ${b.produk === 'custom' ? 'custom frame' : 'premium'}-mu: ${b.kode}`;
+    isi = `<p style="margin:0;font-size:15px;line-height:1.6">Hai ${esc(b.nama)}, orderan ${esc(NAMA_PRODUK[b.produk] || b.produk)} kamu udah berhasil dan pembayarannya udah masuk. Ini kode buat buka ${b.produk === 'custom' ? 'custom frame dan semua fitur premium' : 'semua fitur premium'}:</p>
 <p style="margin:18px 0;padding:18px;border:2px dashed #cc2c64;border-radius:16px;text-align:center;font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#cc2c64">${esc(b.kode)}</p>
 <p style="margin:0;font-size:14px;line-height:1.6">Kodenya udah otomatis aktif di HP yang dipakai buat bayar. Kalau belum kebuka, masukin manual lewat link ini:</p>
 ${tombol(`${SITUS}/gaya?kode=${encodeURIComponent(b.kode)}`, 'Masukin kode di sini')}
@@ -85,11 +86,12 @@ ${rincian([...dasar, ['Harga', rupiah(b.nominal)], ['Status', 'Lunas'], ['Dibaya
   } else if (b.produk === 'cetak') {
     const o = await satu(`kb_pesanan?no=eq.${encodeURIComponent(b.ref || '')}&select=no,cabang,tgl,jml,total`);
     const cab = (Array.isArray(st.cabang) ? st.cabang : []).find((x: { kode: string }) => x.kode === o?.cabang)?.nama || o?.cabang || '-';
-    subjek = `Invoice cetak ${b.inv}: pesanan ${o?.no || ''} lunas`;
-    isi = `<p style="margin:0;font-size:15px;line-height:1.6">Hai ${esc(b.nama)}, pesanan cetakmu udah lunas. Tunjukin email ini pas ambil fotonya di booth Oh Snap, ya.</p>
+    judul = 'Orderan cetak kamu berhasil';
+    subjek = `Orderan cetak kamu berhasil (${o?.no || b.inv})`;
+    isi = `<p style="margin:0;font-size:15px;line-height:1.6">Hai ${esc(b.nama)}, orderan cetakmu udah berhasil dan lunas. Tunjukin email ini pas ambil fotonya di booth Oh Snap, ya.</p>
 ${rincian([...dasar, ['No. pesanan', o?.no || '-'], ['Cabang ambil', cab], ['Tanggal ambil', o?.tgl ? new Date(o.tgl + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'long' }) : '-'], ['Jumlah', `${o?.jml || 1} lembar 6×4`], ['Total', rupiah(b.nominal)], ['Status', 'Lunas'], ['Dibayar', tgl]])}`;
   } else return;
-  await kirimEmail(db, { kunci: 'bayar:' + b.inv, ke: b.email, jenis: b.produk, subjek, html: bingkai(subjek.split(':')[0], isi, wa) });
+  await kirimEmail(db, { kunci: 'bayar:' + b.inv, ke: b.email, jenis: b.produk, subjek, html: bingkai(judul, isi, wa) });
 }
 
 async function notifikasi(req: Request, raw: string) {
