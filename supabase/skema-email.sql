@@ -22,3 +22,4 @@ update kb_email set aktif = coalesce((p->>'aktif')::boolean, aktif), api_key = c
 return true; end $$;
 
 grant execute on function public.kb_admin_email(text), public.kb_admin_email_simpan(text, jsonb) to anon, authenticated;
+grant execute on function public.kb_admin_ok(text) to service_role;
