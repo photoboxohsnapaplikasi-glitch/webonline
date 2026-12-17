@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
         const s = await satu('kb_setelan?id=eq.1&select=data');
         nominal = Math.round(+(s?.data?.[produk === 'premium' ? 'hargaPremium' : 'hargaCustom']) || 0);
       }
-      if (!(nominal >= 1000)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
+      if (!(nominal >= 1)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
       const inv = 'LDP' + Date.now().toString(36).toUpperCase() + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 4);
       const kembali = `${asal}/bayar?inv=${inv}`;
       const url = await buatLink(c, inv, nominal, produk, { nama, email, hp }, kembali);

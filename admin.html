@@ -85,7 +85,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 
 <section data-p="premium" class="hide"><div class="top"><div><h2>Kode premium</h2><p class="mute small" style="margin:0">Buka Custom Frame, Live, GIF, dan download tanpa iklan</p></div></div>
 <div class="pnl"><h3>Buat kode</h3><p class="mute small">Buat satu kode untuk tiap pembeli setelah pembayaran masuk, lalu kirim lewat WhatsApp. Kode terkunci ke perangkat pertama yang memakainya.</p>
-<div class="row"><input class="inp" id="kc" maxlength="80" placeholder="Catatan (nama/nomor pembeli)" style="flex:2;min-width:180px"><input class="inp" id="kn" type="number" min="0" step="1000" placeholder="Nominal (Rp)" style="flex:1;min-width:120px"><button class="btn sm pri" id="kb">Buat kode</button></div></div>
+<div class="row"><input class="inp" id="kc" maxlength="80" placeholder="Catatan (nama/nomor pembeli)" style="flex:2;min-width:180px"><input class="inp" id="kn" type="number" min="0" step="1" placeholder="Nominal (Rp)" style="flex:1;min-width:120px"><button class="btn sm pri" id="kb">Buat kode</button></div></div>
 <div class="pnl"><div class="tw"><table><thead><tr><th>Kode</th><th>Catatan</th><th>Nominal</th><th>Dibuat</th><th>Status</th><th></th></tr></thead><tbody id="kl"></tbody></table></div></div></section>
 
 <section data-p="unduh" class="hide"><div class="top"><h2>Kode unduh gratis</h2></div>
@@ -325,7 +325,7 @@ $('#wSimpan').onclick=async()=>{const p={phone_id:$('#wPid').value,token:$('#wTk
 $('#wTes').onclick=async()=>{const b=$('#wTes');b.disabled=true;try{await admin.waTes();toast('Pesan tes terkirim. Cek WhatsApp admin')}catch(e){toast(e.message||'Gagal kirim tes')}b.disabled=false;waStatus()};
 const PRD={premium:'Premium',custom:'Custom frame',cetak:'Cetak'},STB={menunggu:['s-baru','Menunggu'],lunas:['s-lunas','Lunas'],gagal:['s-batal','Gagal'],kedaluwarsa:['s-batal','Kedaluwarsa']};
 async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hCu').value=+cur.hargaCustom||'';
- $('#dkH').textContent='Harga cetak ikut menu Cabang & usaha ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Premium dan custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1.000. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
+ $('#dkH').textContent='Harga cetak ikut menu Cabang & usaha ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Premium dan custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
  try{const d=await admin.doku();if(d){$('#dkM').value=d.mode;$('#dkC').value=d.client_id||'';$('#dkS').value='';$('#dkS').placeholder=d.rahasia?'Tersimpan '+d.rahasia+', kosongkan kalau tidak diganti':'Belum diisi';$('#dkA').checked=!!d.aktif;
   const on=d.aktif&&d.client_id&&d.rahasia;$('#dkSt').innerHTML='<span class="tag '+(on?'s-lunas':'s-baru')+'">'+(on?'Aktif · '+(d.mode==='production'?'Production':'Sandbox'):'Belum aktif')+'</span>'}}catch{$('#dkSt').textContent='Gagal memuat'}
  trx()}
@@ -341,7 +341,7 @@ function isiCust(){const q=$('#cuQ').value.trim().toLowerCase(),f=$('#cuF').valu
 ['#cuQ','#cuF'].forEach(k=>$(k).oninput=isiCust);$('#cuR').onclick=custs;
 $('#dkR').onclick=bayarDoku;$('#dkUc').onclick=()=>copyText($('#dkU').value);
 $('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hc=Math.max(0,Math.round(+$('#hCu').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
- if((hp&&hp<1000)||(hc&&hc<1000))return toast('Harga minimal Rp1.000, atau kosongkan');
+ if((hp&&hp<1)||(hc&&hc<1))return toast('Harga minimal Rp1, atau kosongkan');
  if(aktif&&mode==='production'&&!await confirmBox('Aktifkan Production?','Pembeli akan membayar dengan uang asli lewat DOKU.','Aktifkan'))return;
  const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||'',doku:aktif});
   if(ok){cur.hargaPremium=hp||'';cur.hargaCustom=hc||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};

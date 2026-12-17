@@ -94,7 +94,7 @@ export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
 export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
 const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto' };
 export const hargaProduk = (s, produk) => Math.round(+(s?.[produk === 'custom' ? 'hargaCustom' : 'hargaPremium']) || 0);
-export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1000);
+export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1);
 // Resolve { status: 'lunas', kode? } saat lunas, atau null kalau dibatalkan.
 export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
   const lama = JSON.parse(localStorage.getItem('kb_pembeli') || '{}'), v = { ...lama, ...isi };
