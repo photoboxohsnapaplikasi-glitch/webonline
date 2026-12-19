@@ -298,9 +298,9 @@ $('#vis').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) ret
 
 async function mulaiPelanggan() {
   try { HAK = await hakSaya(); } catch {}
-  if (!HAK?.login && !HAK?.kode) {
-    $('#gH').textContent = 'Login dulu buat bikin frame'; $('#gP').textContent = 'Frame buatanmu nempel di akun Google, jadi aman dan bisa dipakai lagi kapan aja.';
-    const a = $('#gA'); a.textContent = 'Login pakai Google'; a.href = '#'; a.onclick = async (e) => { e.preventDefault(); try { const { loginGoogle } = await import('./akun.js'); await loginGoogle(location.href.split('#')[0]); } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
+  if (!HAK?.login && HAK?.paket !== 'admin') {
+    $('#gH').textContent = 'Login dulu buat bikin frame'; $('#gP').textContent = 'Bikin dan upload frame wajib login Google. Habis login kamu masuk dashboard, tinggal klik Bikin frame sendiri.';
+    const a = $('#gA'); a.textContent = 'Login pakai Google'; a.href = '#'; a.onclick = async (e) => { e.preventDefault(); try { const { loginGoogle } = await import('./akun.js'); await loginGoogle(); } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
     return $('#gate').classList.remove('hide');
   }
   document.title = 'Bikin frame | long distance photobox';

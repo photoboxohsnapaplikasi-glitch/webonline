@@ -5,7 +5,7 @@ const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const PATH_NOTIF = '/functions/v1/bayar', NOTIF_URL = `${SB}${PATH_NOTIF}`;
 const ASAL = /^https:\/\/(ldp\.ohsnap\.id|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const NAMA_PRODUK: Record<string, string> = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan LDP', addon: 'Addon Live & GIF' };
+const NAMA_PRODUK: Record<string, string> = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan LDP', addon: 'Addon Live & GIF', jasa: 'Jasa custom frame' };
 
 type Cfg = { aktif: boolean; mode: string; client_id: string; rahasia: string };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -111,6 +111,14 @@ async function emailLunas(inv: string, ulang = '') {
       baris: [['Invoice', b.inv], ['Cabang ambil', cab], ['Tanggal ambil', o?.tgl ? new Date(o.tgl + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'long' }) : '-'], ['Jumlah', `${o?.jml || 1} lembar 6\u00d74`]],
       wa,
     });
+  } else if (b.produk === 'jasa') {
+    subjek = `Orderan jasa custom frame kamu berhasil (${b.inv})`;
+    html = tiket({
+      judul: 'Orderan Berhasil!', sub: `Hai ${esc(b.nama)}, pembayaran jasa custom frame udah masuk. Kirim ide dan foto referensimu ke admin lewat WhatsApp, nanti kami bikinin frame-nya dan kirim kodenya.`,
+      label: 'NO. INVOICE', nilai: b.inv, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
+      baris: [['Invoice', b.inv], ['Produk', produk], ['Status', 'Lunas']],
+      tombol: [`https://wa.me/${wa}?text=${encodeURIComponent(`Halo admin, aku udah bayar jasa custom frame. Invoice ${b.inv} atas nama ${b.nama}. Ini ide frame-ku:`)}`, 'Chat admin di WhatsApp'], wa,
+    });
   } else return;
   await kirimEmail(db, { kunci: 'bayar:' + b.inv + ulang, ke: b.email, jenis: b.produk, subjek, html });
 }
@@ -181,7 +189,7 @@ Deno.serve(async (req) => {
         nominal = p.total;
       } else {
         const s = await satu('kb_setelan?id=eq.1&select=data');
-        nominal = Math.round(+(s?.data?.[({ premium: 'hargaPremium', custom: 'hargaCustom' } as Record<string, string>)[produk]]) || 0);
+        nominal = Math.round(+(s?.data?.[({ premium: 'hargaPremium', custom: 'hargaCustom', jasa: 'hargaJasa' } as Record<string, string>)[produk]]) || 0);
       }
       if (!(nominal >= 1)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
       const inv = 'LDP' + Date.now().toString(36).toUpperCase() + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 4);

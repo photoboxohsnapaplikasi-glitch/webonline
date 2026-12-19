@@ -99,8 +99,22 @@ async function panggilBayar(body) {
 }
 export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
 export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
-const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan', addon: 'Addon' };
-export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom' }[produk] || 'hargaPremium']) || 0);
+const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan', addon: 'Addon', jasa: 'Jasa custom frame' };
+export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom', jasa: 'hargaJasa' }[produk] || 'hargaPremium']) || 0);
+// Jasa custom frame: bayar QRIS dulu, lalu chat admin lewat WhatsApp. Kalau harga/DOKU belum siap, langsung ke WhatsApp.
+export async function pesanJasa() {
+  const { muatSetelan } = await import('./setelan.js'), C = await muatSetelan(), s = await setelanPublik().catch(() => ({})) || {};
+  const wa = String(C.wa || '').replace(/\D/g, ''), harga = hargaProduk(s, 'jasa');
+  const link = (t) => (wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(t) : 'hubungi'), tanya = link(`Halo admin ${C.brand}, aku mau pesan jasa custom frame.`);
+  if (!s.doku || !(harga >= 1)) { location.href = tanya; return; }
+  const d = modal(`<h3>Jasa custom frame</h3><p class="mute small" style="margin:4px 0 12px">Nggak sempat desain? Admin yang bikinin. Bayar pakai QRIS, terus kirim ide dan foto referensimu lewat WhatsApp. Kodenya dikirim begitu frame jadi.</p>
+<p style="margin:0 0 14px"><b style="font:800 1.6rem 'Bricolage Grotesque',sans-serif;color:var(--acc)">${rupiah(harga)}</b> <span class="small mute">· 1 desain frame</span></p>
+<button class="btn pri blk" id="jsB">Bayar pakai QRIS</button><a class="btn blk" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(tanya)}">Tanya admin dulu di WhatsApp</a><div class="row jc" style="margin-top:8px"><button class="btn sm flat" data-close>Nanti aja</button></div>`);
+  $('#jsB', d.box).onclick = async () => {
+    d.close(); const c = await checkout({ produk: 'jasa', nominal: harga, judul: 'Jasa custom frame' }); if (c?.status !== 'lunas') return;
+    modal(`<h3>Pembayaran masuk</h3><p class="mute small">Invoice ${esc(c.inv)} udah lunas. Sekarang kirim ide dan foto referensimu ke admin, ya.</p><a class="btn pri blk" style="margin-top:12px" target="_blank" rel="noopener" href="${esc(link(`Halo admin ${C.brand}, aku udah bayar jasa custom frame. Invoice ${c.inv}. Ini ide frame-ku:`))}">Chat admin di WhatsApp</a><div class="row jc" style="margin-top:8px"><button class="btn sm flat" data-close>Nanti</button></div>`);
+  };
+}
 export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1);
 // Resolve { status: 'lunas', kode? } saat lunas, atau null kalau dibatalkan.
 export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {

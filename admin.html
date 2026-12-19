@@ -106,7 +106,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div class="g2"><div><label class="f" for="dkM">Mode</label><select class="inp" id="dkM"><option value="sandbox">Sandbox (tes, uang bohongan)</option><option value="production">Production (uang asli)</option></select></div><div><label class="f" for="dkC">Client ID</label><input class="inp" id="dkC" autocomplete="off" spellcheck="false" placeholder="BRN-…"></div></div>
 <label class="f" for="dkS">Secret Key</label><input class="inp" type="password" id="dkS" autocomplete="new-password" spellcheck="false" placeholder="Belum diisi">
 <label class="f" for="dkU">Notification URL</label><div class="row"><input class="inp" id="dkU" readonly style="flex:1;min-width:0"><button type="button" class="btn sm" id="dkUc" data-ic="copy">Salin</button></div>
-<div class="g2"><div><label class="f" for="hPr">Harga Premium hasil foto (Rp)</label><input class="inp" type="number" id="hPr" min="0" step="500" placeholder="Kosong = belum dijual"></div><div><label class="f" for="hCu">Harga Custom frame (Rp)</label><input class="inp" type="number" id="hCu" min="0" step="500" placeholder="Kosong = belum dijual"></div></div>
+<div class="g2"><div><label class="f" for="hPr">Harga Premium hasil foto (Rp)</label><input class="inp" type="number" id="hPr" min="0" step="500" placeholder="Kosong = belum dijual"></div><div><label class="f" for="hCu">Harga Custom frame (Rp)</label><input class="inp" type="number" id="hCu" min="0" step="500" placeholder="Kosong = belum dijual"></div><div><label class="f" for="hJs">Harga Jasa custom frame (Rp)</label><input class="inp" type="number" id="hJs" min="0" step="500" placeholder="Kosong = langsung chat WA"></div></div>
 <p class="small mute" style="margin:6px 0 0">Harga paket Premium, Eksklusif, dan addon diatur di menu <a href="#paket" data-go="paket"><u>Paket &amp; addon</u></a>.</p>
 <p class="small mute" style="margin:0">Langganan ditawarkan saat jatah Premium gratis bulanan customer habis. Kuota bulanan diatur di Sesi foto → Timer.</p>
 <p class="small mute" id="dkH" style="margin:0"></p>
@@ -334,7 +334,7 @@ $('#wSimpan').onclick=async()=>{const p={phone_id:$('#wPid').value,token:$('#wTk
  try{if(!(await admin.waSimpan(p)))return toast('Gagal menyimpan');$('#wTk').value='';toast('Tersimpan');waStatus()}catch(e){toast(e.message||'Gagal menyimpan')}};
 $('#wTes').onclick=async()=>{const b=$('#wTes');b.disabled=true;try{await admin.waTes();toast('Pesan tes terkirim. Cek WhatsApp admin')}catch(e){toast(e.message||'Gagal kirim tes')}b.disabled=false;waStatus()};
 const PRD={premium:'Premium',custom:'Custom frame',cetak:'Cetak'},STB={menunggu:['s-baru','Menunggu'],lunas:['s-lunas','Lunas'],gagal:['s-batal','Gagal'],kedaluwarsa:['s-batal','Kedaluwarsa']};
-async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hCu').value=+cur.hargaCustom||'';
+async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hCu').value=+cur.hargaCustom||'';$('#hJs').value=+cur.hargaJasa||'';
  $('#dkH').textContent='Harga cetak ikut menu Cabang & usaha ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Premium dan custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
  try{const d=await admin.doku();if(d){$('#dkM').value=d.mode;$('#dkC').value=d.client_id||'';$('#dkS').value='';$('#dkS').placeholder=d.rahasia?'Tersimpan '+d.rahasia+', kosongkan kalau tidak diganti':'Belum diisi';$('#dkA').checked=!!d.aktif;
   const on=d.aktif&&d.client_id&&d.rahasia;$('#dkSt').innerHTML='<span class="tag '+(on?'s-lunas':'s-baru')+'">'+(on?'Aktif · '+(d.mode==='production'?'Production':'Sandbox'):'Belum aktif')+'</span>'}}catch{$('#dkSt').textContent='Gagal memuat'}
@@ -364,11 +364,11 @@ function isiCust(){const q=$('#cuQ').value.trim().toLowerCase(),f=$('#cuF').valu
 
 ['#cuQ','#cuF'].forEach(k=>$(k).oninput=isiCust);$('#cuR').onclick=custs;
 $('#dkR').onclick=bayarDoku;$('#dkUc').onclick=()=>copyText($('#dkU').value);
-$('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hc=Math.max(0,Math.round(+$('#hCu').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
+$('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hc=Math.max(0,Math.round(+$('#hCu').value||0)),hj=Math.max(0,Math.round(+$('#hJs').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
  if((hp&&hp<1)||(hc&&hc<1))return toast('Harga minimal Rp1, atau kosongkan');
  if(aktif&&mode==='production'&&!await confirmBox('Aktifkan Production?','Pembeli akan membayar dengan uang asli lewat DOKU.','Aktifkan'))return;
- const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||'',doku:aktif});
-  if(ok){cur.hargaPremium=hp||'';cur.hargaCustom=hc||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
+ const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||'',hargaJasa:hj||'',doku:aktif});
+  if(ok){cur.hargaPremium=hp||'';cur.hargaCustom=hc||'';cur.hargaJasa=hj||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
 const JEM={premium:'Kode premium',custom:'Kode custom',cetak:'Invoice cetak',softfile:'Softfile',tes:'Tes'};
 async function emailCfg(){$('#emI').textContent='Memuat…';let d=null;try{d=await admin.email()}catch{}if(!d){$('#emSt').textContent='Gagal memuat';$('#emI').textContent='';return}
  $('#emK').value='';$('#emK').placeholder=d.api_key?'Tersimpan '+d.api_key+', kosongkan kalau tidak diganti':'re_…';$('#emP').value=d.pengirim||'';$('#emB').value=d.balas||'';$('#emA').checked=!!d.aktif;

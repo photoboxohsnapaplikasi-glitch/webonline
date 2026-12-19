@@ -5,7 +5,7 @@
 @media(max-width:560px){.bkr{grid-template-columns:1fr}.bkr-art{display:none}}
 .pbl{display:flex;flex-direction:column;gap:8px}.pbi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;font-size:.88rem}.pbi b{flex:1}.pbi small{display:block;color:var(--mute);font-weight:400}.pbs{padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800;white-space:nowrap}.pbs.review{background:#fff3d6;color:#7a5200}.pbs.terbit{background:#dcf5e6;color:#1d6b3f}.pbs.tolak{background:#fde2e2;color:#9b2222}</style></head><body>
 <main class="wrap sec" style="max-width:860px"><div class="center"><h1 style="font-size:clamp(1.9rem,5vw,3rem)">Frame <span class="hand">buatanmu</span></h1><p class="lead center">Rakit frame dari nol di editor, atau upload desain PNG-mu sendiri.</p><p id="st" class="pill">Ngecek akses…</p></div>
-<div id="kunci" class="card center hide" style="margin-top:22px"><h2 class="h3">Login dulu, yuk</h2><p class="mute">Bikin frame sendiri gratis buat yang login. Paket Free dapet 1x, Premium & Eksklusif unlimited.</p><div class="row jc"><button class="btn pri" id="beli">Login pakai Google</button><button class="btn" id="kode">Punya kode?</button></div></div>
+<div id="kunci" class="card center hide" style="margin-top:22px"><h2 class="h3">Login dulu, yuk</h2><p class="mute">Bikin dan upload frame wajib login Google. Paket Free dapet 1x, Premium & Eksklusif unlimited.</p><div class="row jc"><button class="btn pri" id="beli">Login pakai Google</button></div></div>
 <div id="isi" class="hide">
 <a class="bkr" href="frame-builder?saya=1"><div class="bkr-tx"><h2 class="h3">Bikin frame di editor</h2><p>Pilih template background, tempel vector dan teks, terus atur kotak fotonya: kotak, rounded, bulat, oval, atau hati.</p><span class="btn pri">Buka editor</span></div><div class="bkr-art" aria-hidden="true"><i class="k"></i><i class="o"></i><i class="h"></i></div></a>
 <div id="pub" class="card hide" style="margin-top:18px"><h2 class="h3" style="margin:0 0 4px">Pengajuan publik</h2><p class="small mute" style="margin:0 0 10px">Frame publik direview admin dulu sebelum tampil buat semua orang. Versi pribadinya tetap bisa kamu pakai.</p><div id="pubL" class="pbl"></div></div>
@@ -28,15 +28,14 @@ async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').cl
   d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+jumlahFoto(f)+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
   d.querySelector('[data-a=p]').onclick=()=>pakai(f);d.querySelector('[data-a=h]').onclick=async()=>{if(await confirmBox('Hapus frame?',f.nama,'Hapus')){hapus(f.id);gambar()}};}}
 let HAK=null;
-async function cek(){let a=null;try{a=await akses()}catch{}
+let a0=null;async function cek(){let a=null;try{a=await akses()}catch{}a0=a;
  try{HAK=await hakSaya()}catch{$('#st').textContent='Gagal ngecek akun. Muat ulang halaman, ya.';return}
- const boleh=!!a||!!HAK.login;
- $('#st').textContent=a==='admin'?'Mode developer · gratis':a?'Kode premium aktif di HP ini':HAK.login?`Paket ${HAK.nama} · jatah bikin frame: ${jatahTeks(HAK.frame)}`:'Belum login';
+ const boleh=a==='admin'||!!HAK.login;
+ $('#st').textContent=a==='admin'?'Mode developer · gratis':HAK.login?`Paket ${HAK.nama} · jatah bikin frame: ${jatahTeks(HAK.frame)}`:'Belum login';
  $('#kunci').classList.toggle('hide',boleh);$('#isi').classList.toggle('hide',!boleh);if(boleh){gambar();if(HAK.login)publik()}}
-$('#beli').onclick=async()=>{try{const {loginGoogle}=await import('./js/akun.js');await loginGoogle(location.href.split('#')[0])}catch{toast('Login Google lagi bermasalah, coba lagi')}};
-$('#kode').onclick=async()=>{try{if(await layarBayar('Masukin kode premium','kode'))cek()}catch{toast('Kodenya gagal dicek')}};
+$('#beli').onclick=async()=>{try{const {loginGoogle}=await import('./js/akun.js');await loginGoogle()}catch{toast('Login Google lagi bermasalah, coba lagi')}};
 $('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Mengunggah…';
- try{if(!HAK?.kode){const r=await pakaiJatah('frame');if(r?.login)throw new Error('Login dulu, ya');
+ try{if(a0!=='admin'){const r=await pakaiJatah('frame');if(r?.login)throw new Error('Login dulu, ya');
    if(!r?.ok){b.disabled=false;b.textContent='Unggah frame';if(await tawarPaket({judul:'Jatah bikin frame habis',isi:`Paket Free dapet ${r?.batas??1}x. Ambil Premium atau Eksklusif biar unlimited.`}))cek();return}}
   const f=await tambah($('#fl').files[0],$('#nm').value,+$('#n').value);toast('Frame ditambahkan · '+f.slots.length+' tempat foto'+(f.atas?' (tanpa lubang)':''));e.target.reset();cek()}catch(x){toast(x.message||'Gagal mengunggah')}
  b.disabled=false;b.textContent='Unggah frame'};

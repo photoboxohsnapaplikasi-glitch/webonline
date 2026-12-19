@@ -47,7 +47,7 @@
 <section class="card dsec" id="buat"><h2>Buat frame</h2><p class="lead2" id="buatL">Upload desain PNG-mu sendiri, kotak fotonya dikenali otomatis.</p>
 <div class="qa"><a href="frame-builder?saya=1"><b data-ic="frame">Bikin frame sendiri</b><small id="buatJ">Template, vector, kotak bulat, oval, atau hati.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
 <section class="card dsec" id="custom"><h2>Custom frame</h2><p class="lead2">Nggak sempat desain? Biar tim Oh Snap yang bikinin.</p>
-<div class="qa"><a id="cWa" target="_blank" rel="noopener" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Chat admin, kirim ide, nanti kamu dapet kode.</small></a>
+<div class="qa"><a id="cWa" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Bayar pakai QRIS, terus chat admin. Kami bikinin, kamu dapet kode.</small></a>
 <div class="q"><b data-ic="key">Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;min-width:0;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div></section>
 <section class="card dsec" id="galeri"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0 0 4px">Gallery</h2><p class="lead2">File cloud kehapus otomatis pas hitung mundurnya habis.</p></div></div>
 <div class="tabs" role="tablist"><button class="on" data-t="cloud" role="tab" aria-selected="true">Cloud (QR)</button><button data-t="hp" role="tab" aria-selected="false">Di HP ini</button></div>
@@ -115,7 +115,7 @@ function kepala(){const k=$('#kepala .dhd');if(!U){k.querySelector('.who').inner
  $('#out').onclick=async()=>{await (await import('./js/akun.js')).keluar();toast('Udah keluar');location.reload()}}
 async function muatAkun(){try{ST=await fk.statusAkun()}catch{ST=null}if(U&&!ST){$('#stIsi').innerHTML='<p class="mute small">Status paket gagal dimuat. Refresh halaman, ya.</p>'}else status();kepala();profil();kartuPaket();galCloud()}
 async function mulai(){fk=await fkP;const {muatSetelan}=await import('./js/setelan.js');await muatSetelan();P=fk.paketCfg(await fk.setelanPublik().catch(()=>({}))||{});
- const wa=String(CFG.wa||'').replace(/\D/g,'');if(wa)$('#cWa').href='https://wa.me/'+wa+'?text='+encodeURIComponent('Halo admin '+CFG.brand+', aku mau pesan jasa custom frame.');
+ $('#cWa').onclick=e=>{e.preventDefault();fk.pesanJasa().catch(()=>toast('Gagal membuka jasa custom frame'))};
  try{U=await (await import('./js/akun.js')).sinkron()}catch{U=null}await muatAkun()}
 mulai();galHp();
 $('#cOk').onclick=async()=>{try{if(await fk.pakaiKode($('#cK').value)){toast('Kodenya aktif');location.href='frame'}else toast('Kodenya salah atau udah dipakai di HP lain')}catch{toast('Kodenya gagal dicek, coba lagi')}};

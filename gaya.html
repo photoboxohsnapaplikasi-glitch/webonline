@@ -20,11 +20,11 @@ import('./js/sesi.js').then(({muatSesi,mulaiSesi,resetSesi,pasangTimer,SESI})=>{
 $('#cfx').onclick=async()=>{const {akses,layarBayar,pakaiKode}=await import('./js/frameku.js');const {muatSetelan}=await import('./js/setelan.js');const C=await muatSetelan();let a=null;try{a=await akses()}catch{}
  const wa=String(C.wa||'').replace(/\D/g,''),tx=encodeURIComponent('Halo admin '+C.brand+', aku mau pesan jasa custom frame.');
  const d=modal(`<h3>Custom frame</h3><p class="mute small" style="margin:4px 0 12px">Frame-nya kamu banget. Pilih caranya:</p>
-<div class="cfo"><button class="cfp" id="cA"><b>Upload frame sendiri</b><small>${a?'Kode premium aktif di HP ini.':'Upload desainmu, langsung dipakai foto. Free 1x/bulan, paket berbayar unlimited.'}</small></button>
-<a class="cfp" id="cB" target="_blank" rel="noopener" href="${wa?'https://wa.me/'+wa+'?text='+tx:'hubungi'}"><b>Jasa custom frame</b><small>Nggak sempat desain? Chat admin, kita bikinin, nanti kamu dapat kode.</small></a>
+<div class="cfo"><button class="cfp" id="cA"><b>Upload frame sendiri</b><small>Wajib login Google. Rakit di editor atau upload desainmu. Free 1x, paket berbayar unlimited.</small></button>
+<button class="cfp" id="cB"><b>Jasa custom frame</b><small>Nggak sempat desain? Bayar pakai QRIS, terus chat admin. Kami bikinin, kamu dapat kode.</small></button>
 <div class="cfp"><b>Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti aja</button></div>`);
- $('#cA',d.box).onclick=()=>{location.href='frame'};
+ $('#cA',d.box).onclick=()=>{location.href='frame'};$('#cB',d.box).onclick=async()=>{d.close();try{await (await import('./js/frameku.js')).pesanJasa()}catch{toast('Gagal membuka jasa custom frame')}};
  $('#cOk',d.box).onclick=async()=>{try{if(await pakaiKode($('#cK',d.box).value)){toast('Kodenya aktif');location.href='frame'}else toast('Kodenya salah atau udah dipakai di HP lain')}catch{toast('Kodenya gagal dicek, coba lagi')}}};
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pick=(kind,style)=>{sess={...sess,kind,style};delete sess.frame;sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};

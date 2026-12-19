@@ -48,3 +48,7 @@ $$ select case when kb_admin_ok(p_sandi) then jsonb_build_object(
 revoke all on function public.kb_frame_ajukan(jsonb), public.kb_frame_saya() from public, anon;
 grant execute on function public.kb_frame_ajukan(jsonb), public.kb_frame_saya() to authenticated;
 grant execute on function public.kb_frame_daftar(), public.kb_admin_frame_review(text, text, boolean, text), public.kb_admin_frame_semua(text) to anon, authenticated;
+
+-- Jasa custom frame: bayar QRIS dulu, lalu chat admin via WhatsApp.
+alter table public.kb_bayar drop constraint if exists kb_bayar_produk_check;
+alter table public.kb_bayar add constraint kb_bayar_produk_check check (produk in ('premium', 'custom', 'cetak', 'langganan', 'addon', 'jasa'));

@@ -32,8 +32,8 @@ async function buatNonce() {
 }
 
 // Tombol resmi Google di ldp.ohsnap.id, jadi Google menampilkan "lanjutkan ke ldp.ohsnap.id".
-// tetap: true = jangan reload (dipakai di halaman kamera biar foto nggak hilang). Resolve true kalau berhasil login.
-export async function loginGoogle(balik = location.href.split('#')[0], { tetap = false, pesan = '', judul = '' } = {}) {
+// Default habis login langsung ke dashboard (/profil). tetap: true = jangan pindah halaman (dipakai di halaman kamera biar foto nggak hilang). Resolve true kalau berhasil login.
+export async function loginGoogle(balik = location.origin + '/profil', { tetap = false, pesan = '', judul = '' } = {}) {
   if (!CFG.googleClientId) return loginAlih(balik);
   try { await muatGsi(); } catch { return loginAlih(balik); }
   let beres = false, lepas; const hasil = new Promise((r) => { lepas = r; });
@@ -54,7 +54,7 @@ export async function loginGoogle(balik = location.href.split('#')[0], { tetap =
       if (error) { msg.textContent = 'Login gagal. Coba lagi, ya.'; return; }
       localStorage.setItem('kb_login', '1');
       await sb.rpc('kb_cust_sinkron', { p_perangkat: perangkat(), p_sesi: false }).then(() => {}, () => {});
-      if (!tetap) return location.reload();
+      if (!tetap) { location.href = balik; return; }
       beres = true; m.close(); lepas(true);
     },
   });
