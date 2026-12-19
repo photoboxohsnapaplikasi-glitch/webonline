@@ -7,7 +7,7 @@ import { BACKDROPS } from './latar.js';
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const BD = new Map(BACKDROPS.map((b) => [b.id, b.f]));
 export const BAWAAN = {
-  menit: 7, hitung: [3, 5, 10], hitungAwal: 3, batas: 0,
+  menit: 7, hitung: [3, 5, 10], hitungAwal: 3, batas: 0, kuotaStandar: 10, kuotaPremium: 2,
   efek: salin(FILTERS),
   latar: BACKDROPS.map(({ id, name }) => ({ id, name })),
   warna: [...COLORS],

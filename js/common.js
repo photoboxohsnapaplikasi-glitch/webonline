@@ -137,15 +137,16 @@ async function pasangAkun() {
     const { SESI, muatSesi, jatahTerpakai } = await import('./sesi.js');
     await muatSesi();
     const b = SESI.batas, s = Math.max(0, b - jatahTerpakai());
-    document.body.insertAdjacentHTML('beforeend', `<div class="akun-tip" role="status"><span>${b > 0 ? `Tanpa login, jatah foto gratismu tinggal <b>${s}x</b>. ` : ''}<a href="profil" class="akun-tl">Login pakai Google</a> biar foto sepuasnya, tetap gratis.</span><button type="button" aria-label="Tutup">&times;</button></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div class="akun-tip" role="status"><span>${b > 0 ? `Tanpa login, jatah foto gratismu tinggal <b>${s}x</b>. ` : ''}<a href="profil" class="akun-tl">Login pakai Google</a> biar dapet jatah foto bulanan plus Premium gratis.</span><button type="button" aria-label="Tutup">&times;</button></div>`);
     const t = $('.akun-tip'), tutup = () => t.remove();
     t.querySelector('button').onclick = tutup; t.querySelector('.akun-tl').onclick = loginKlik;
     setTimeout(tutup, 10000);
   } catch {}
 }
-export function flowHeader(step, back = './') {
-  const s = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Cetak'];
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari 6"><div class="pl"><b>${s[step - 1]}</b><span>Langkah ${step} dari 6</span></div><div class="pb">${s.map((t, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div><a class="sq akun" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
+export const LANGKAH = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Simpan'];
+export function flowHeader(step, back = './', label = LANGKAH[step - 1]) {
+  const n = LANGKAH.length;
+  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari ${n}"><div class="pl"><b>${label}</b><span>Langkah ${step} dari ${n}</span></div><div class="pb">${LANGKAH.map((t, i) => `<i class="${i < step ? 'on' : ''}" title="${t}"></i>`).join('')}</div></div><a class="sq akun" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
 }
 shell();
 

@@ -6,13 +6,13 @@ import { ic } from './ikon.js';
 
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const MENU = {
-  'sesi-timer': ['Timer', 'Batas waktu sesi dan pilihan hitung mundur sebelum jepret', 'timer'],
+  'sesi-timer': ['Timer', 'Batas waktu sesi, hitung mundur otomatis, dan kuota foto', 'timer'],
   'sesi-latar': ['Background', 'Latar virtual yang bisa dipilih di kamera. Upload foto sendiri atau atur latar bawaan', 'latar'],
   'sesi-warna': ['Warna', 'Pilihan warna kertas frame kartu dan warna coretan di editor', 'warna'],
   'sesi-efek': ['Efek', 'Filter foto di kamera dan editor', 'efek'],
   'sesi-stiker': ['Stiker', 'Grup stiker di editor. Isi emoji atau upload gambar PNG transparan', 'stiker'],
 };
-const KUNCI = { timer: ['menit', 'hitung', 'hitungAwal', 'batas'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
+const KUNCI = { timer: ['menit', 'hitung', 'hitungAwal', 'batas', 'kuotaStandar', 'kuotaPremium'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
 let ctx, D = {}, ubah = {};
 const tandai = (g) => { ubah[g] = true; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) { b.classList.add('pri'); b.innerHTML = ic('check') + ' Simpan perubahan'; } };
 const bersih = (g) => { ubah[g] = false; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) b.innerHTML = ic('check') + ' Simpan'; };
@@ -38,7 +38,7 @@ function buatSeksi() {
 async function simpanG(g) {
   const s = { ...(ctx.cur().sesi || {}) };
   for (const k of KUNCI[g]) s[k] = salin(D[k]);
-  if (g === 'timer') { s.menit = Math.max(0, Math.min(60, Math.round(+s.menit || 0))); s.batas = Math.max(0, Math.min(100, Math.round(+s.batas || 0))); if (!s.hitung.length) return toast('Minimal satu pilihan hitung mundur'); }
+  if (g === 'timer') { s.menit = Math.max(0, Math.min(60, Math.round(+s.menit || 0))); s.batas = Math.max(0, Math.min(100, Math.round(+s.batas || 0))); s.kuotaStandar = Math.max(0, Math.min(1000, Math.round(+s.kuotaStandar || 0))); s.kuotaPremium = Math.max(0, Math.min(1000, Math.round(+s.kuotaPremium || 0))); if (!s.hitung.length) return toast('Minimal satu pilihan hitung mundur'); }
   const ok = await ctx.simpan({ sesi: s });
   if (ok) { ctx.cur().sesi = s; bersih(g); toast(MENU['sesi-' + g][0] + ' tersimpan. Pengunjung lihat perubahan paling lambat 5 menit'); } else toast('Gagal menyimpan');
 }
@@ -50,13 +50,17 @@ const id = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice
 function gTimer(box) {
   box.innerHTML = `<div class="pnl col"><h3>Durasi sesi</h3><p class="small mute" style="margin:0">Dihitung sejak pengunjung masuk halaman Pilih frame sampai fotonya selesai. Waktu sisa tampil di pojok layar. Kalau habis: foto yang sudah ada langsung dijadikan hasil, kalau belum ada pengunjung mulai sesi baru. Isi 0 untuk tanpa batas.</p>
 <div class="row"><input class="inp" id="txM" type="number" min="0" max="60" style="max-width:120px" aria-label="Durasi sesi (menit)"><span>menit</span></div></div>
-<div class="pnl col"><h3>Batas foto tanpa login</h3><p class="small mute" style="margin:0">Jumlah sesi foto gratis per perangkat (browser) sebelum pengunjung diminta login. Pemegang kode premium tidak dibatasi. Customer yang login pakai Google tidak dibatasi. Isi 0 untuk mematikan.</p>
-<div class="row"><input class="inp" id="txB" type="number" min="0" max="100" style="max-width:120px" aria-label="Batas sesi tanpa login"><span>sesi per perangkat</span></div></div>
-<div class="pnl col"><h3>Hitung mundur sebelum jepret</h3><p class="small mute" style="margin:0">Pilihan detik di halaman Ritme dan kamera. Klik angka untuk jadikan pilihan awal.</p><div class="row" id="txL"></div>
+<div class="pnl col"><h3>Kuota foto</h3><p class="small mute" style="margin:0">Jatah dihitung per sesi foto. Kuota bulanan dihitung per akun Google dan reset tiap tanggal 1 (WIB). Pemegang kode premium dan pelanggan aktif tidak dibatasi. Harga langganan diatur di menu Pembayaran.</p>
+<div class="grid g3" style="gap:14px"><div><label class="f" for="txB">Tanpa login</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="txB" type="number" min="0" max="100" style="max-width:100px"><span class="small">x per perangkat</span></div><p class="small mute" style="margin:4px 0 0">Habis, wajib login. 0 = tanpa batas.</p></div>
+<div><label class="f" for="txS">Login (Standar)</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="txS" type="number" min="0" max="1000" style="max-width:100px"><span class="small">x per bulan</span></div><p class="small mute" style="margin:4px 0 0">0 = tanpa batas.</p></div>
+<div><label class="f" for="txP">Premium gratis</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="txP" type="number" min="0" max="1000" style="max-width:100px"><span class="small">x per bulan</span></div><p class="small mute" style="margin:4px 0 0">Habis, ditawari langganan.</p></div></div></div>
+<div class="pnl col"><h3>Hitung mundur sebelum jepret</h3><p class="small mute" style="margin:0">Pengunjung tidak memilih timer saat sesi foto. Yang dipakai otomatis angka bertanda <b>dipakai</b>. Klik angka lain untuk menggantinya.</p><div class="row" id="txL"></div>
 <div class="row"><input class="inp" id="txN" type="number" min="1" max="30" placeholder="detik" style="max-width:120px" aria-label="Detik baru"><button type="button" class="btn sm" id="txT">${ic('plus')} Tambah</button></div></div>`;
   $('#txB').value = D.batas ?? 0; $('#txB').oninput = (e) => { D.batas = +e.target.value; tandai('timer'); };
+  $('#txS').value = D.kuotaStandar ?? 10; $('#txS').oninput = (e) => { D.kuotaStandar = +e.target.value; tandai('timer'); };
+  $('#txP').value = D.kuotaPremium ?? 2; $('#txP').oninput = (e) => { D.kuotaPremium = +e.target.value; tandai('timer'); };
   $('#txM').value = D.menit; $('#txM').oninput = (e) => { D.menit = +e.target.value; tandai('timer'); };
-  const daftar = () => { D.hitung.sort((a, b) => a - b); $('#txL').innerHTML = D.hitung.map((n) => `<span class="sxc ${n === +D.hitungAwal ? 'on' : ''}"><button type="button" data-n="${n}" title="Jadikan pilihan awal">${n} detik${n === +D.hitungAwal ? ' · awal' : ''}</button><button type="button" data-h="${n}" aria-label="Hapus ${n} detik">${ic('x')}</button></span>`).join('');
+  const daftar = () => { D.hitung.sort((a, b) => a - b); $('#txL').innerHTML = D.hitung.map((n) => `<span class="sxc ${n === +D.hitungAwal ? 'on' : ''}"><button type="button" data-n="${n}" title="Pakai hitung mundur ini">${n} detik${n === +D.hitungAwal ? ' · dipakai' : ''}</button><button type="button" data-h="${n}" aria-label="Hapus ${n} detik">${ic('x')}</button></span>`).join('');
     $$('#txL [data-n]').forEach((b) => b.onclick = () => { D.hitungAwal = +b.dataset.n; tandai('timer'); daftar(); });
     $$('#txL [data-h]').forEach((b) => b.onclick = () => { if (D.hitung.length < 2) return toast('Minimal satu pilihan'); D.hitung = D.hitung.filter((n) => n !== +b.dataset.h); if (!D.hitung.includes(+D.hitungAwal)) D.hitungAwal = D.hitung[0]; tandai('timer'); daftar(); }); };
   daftar();

@@ -45,6 +45,7 @@ export const admin = {
   dokuTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
   bayarDaftar: () => rpc('kb_admin_bayar', { p_sandi: sandiAdmin() }),
   cust: () => rpc('kb_admin_cust', { p_sandi: sandiAdmin() }),
+  langganan: (akun, hari) => rpc('kb_admin_langganan', { p_sandi: sandiAdmin(), p_akun: akun, p_hari: hari }),
   waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
@@ -87,13 +88,15 @@ export async function pakaiKode(k) {
 // Checkout otomatis DOKU (QRIS). Halaman bayar DOKU dibuka di tab baru, tab ini menunggu status lunas.
 const FNB = () => CFG.supabaseUrl + '/functions/v1/bayar';
 async function panggilBayar(body) {
-  const r = await fetch(FNB(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, perangkat: perangkat() }) });
+  const h = { 'Content-Type': 'application/json' };
+  if (body.produk === 'langganan') { const sb = await supa(); const t = (await sb.auth.getSession()).data.session?.access_token; if (!t) throw new Error('Login dulu buat langganan'); h['X-Akun'] = t; }
+  const r = await fetch(FNB(), { method: 'POST', headers: h, body: JSON.stringify({ ...body, perangkat: perangkat() }) });
   const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Pembayaran gagal diproses'); return j;
 }
 export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
 export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
-const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto' };
-export const hargaProduk = (s, produk) => Math.round(+(s?.[produk === 'custom' ? 'hargaCustom' : 'hargaPremium']) || 0);
+const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Langganan Premium' };
+export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom', langganan: 'hargaLangganan' }[produk] || 'hargaPremium']) || 0);
 export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1);
 // Resolve { status: 'lunas', kode? } saat lunas, atau null kalau dibatalkan.
 export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
@@ -141,10 +144,50 @@ export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
   });
 }
 
+/* ---------- kuota & langganan (per akun Google) ---------- */
+// { ok, sisa, batas, langganan, sampai } dari server. null kalau belum login / server belum siap.
+export async function kuotaPakai(jenis) {
+  const sb = await supa(); const { data, error } = await sb.rpc('kb_kuota_pakai', { p_jenis: jenis, p_perangkat: perangkat() });
+  if (error) throw error; return data;
+}
+export async function kuotaStatus() {
+  const sb = await supa(); const { data: ss } = await sb.auth.getSession(); if (!ss.session) return null;
+  const { data, error } = await sb.rpc('kb_kuota_status'); if (error) throw error; return data;
+}
+const tgl = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+// Premium: wajib login → pakai jatah gratis bulanan → kalau habis, tawarkan langganan (atau kode).
+export async function bukaPremium() {
+  const { pengguna, loginGoogle } = await import('./akun.js');
+  if (!(await pengguna())) {
+    const s = await setelanPublik() || {}, n = +(s.sesi?.kuotaPremium ?? 2);
+    const ok = await loginGoogle(location.href.split('#')[0], { tetap: true, pesan: `Premium khusus yang login. Login pakai Google, dapet Premium gratis ${n}x tiap bulan.` });
+    if (!ok) return false;
+  }
+  const r = await kuotaPakai('premium');
+  if (r?.ok) { toast(r.langganan ? `Langganan aktif sampai ${tgl(r.sampai)}` : `Premium gratis kepakai. Sisa ${r.sisa}x bulan ini`); return true; }
+  return tawarLangganan(r);
+}
+export async function tawarLangganan(r = {}, judul = 'Jatah Premium gratis habis', isi = '') {
+  const s = await setelanPublik() || {}, harga = hargaProduk(s, 'langganan'), hari = +s.hariLangganan || 30;
+  if (!(harga >= 1)) return layarBayar('Buka Premium', 'premium');
+  return new Promise((res) => {
+    const d = modal(`<h3>${esc(judul)}</h3><p class="mute small" style="margin:4px 0 12px">${isi || `Premium gratis bulan ini udah kepakai ${r?.batas ?? ''}x. Langganan biar bebas pakai Premium.`}</p>
+<div class="card" style="padding:14px;display:grid;gap:4px;background:#fff6f9"><span class="eyebrow">Langganan Premium</span><b style="font:800 1.5rem 'Bricolage Grotesque',sans-serif">${rupiah(harga)} <small class="mute" style="font-size:.85rem">/ ${hari} hari</small></b><span class="small mute">Foto tanpa batas, plus Full HD, Live berframe, GIF, foto satuan, dan QR download.</span></div>
+<button class="btn pri blk" id="lgB" style="margin-top:12px">Langganan sekarang</button><button class="btn sm blk" id="lgK" style="margin-top:6px">Punya kode premium?</button><button class="btn sm blk" data-close style="margin-top:6px">Nanti dulu</button>`);
+    let ok = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
+    $('#lgB', d.box).onclick = async () => {
+      d.close(); const c = await checkout({ produk: 'langganan', nominal: harga, judul: 'Langganan Premium' });
+      if (c?.status !== 'lunas') return;
+      try { const x = await kuotaPakai('premium'); if (x?.ok) { ok = true; toast(`Langganan aktif sampai ${tgl(x.sampai)}`); } } catch { toast('Langganan masuk, tapi gagal dicek. Refresh halaman, ya'); }
+    };
+    $('#lgK', d.box).onclick = async () => { d.close(); ok = await layarBayar('Masukin kode premium', 'kode'); };
+  });
+}
+
 // Layar bayar: checkout DOKU kalau aktif, kalau belum pakai QRIS statis + WhatsApp admin + isian kode aktivasi. Resolve true jika akses terbuka.
 export async function layarBayar(judul = 'Buka Custom Frame', produk = 'custom') {
   const s = await setelanPublik() || {};
-  if (dokuSiap(s, produk)) return (await checkout({ produk, nominal: hargaProduk(s, produk), judul }))?.status === 'lunas';
+  if (produk !== 'kode' && dokuSiap(s, produk)) return (await checkout({ produk, nominal: hargaProduk(s, produk), judul }))?.status === 'lunas';
   const wa = String(s.wa || '').replace(/\D/g, '');
   const teks = encodeURIComponent(`Halo admin ${CFG.brand}, saya mau beli akses premium (${s.harga || ''}). ID perangkat: ${perangkat().slice(0, 8)}`);
   return new Promise((res) => {
