@@ -12,7 +12,7 @@ const MENU = {
   'sesi-efek': ['Efek', 'Filter foto di kamera dan editor', 'efek'],
   'sesi-stiker': ['Stiker', 'Grup stiker di editor. Isi emoji atau upload gambar PNG transparan', 'stiker'],
 };
-const KUNCI = { timer: ['menit', 'hitung', 'hitungAwal', 'batas', 'kuotaStandar', 'kuotaPremium'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
+const KUNCI = { timer: ['timerAktif', 'menit', 'hitung', 'hitungAwal', 'batas', 'kuotaStandar', 'kuotaPremium'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
 let ctx, D = {}, ubah = {};
 const tandai = (g) => { ubah[g] = true; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) { b.classList.add('pri'); b.innerHTML = ic('check') + ' Simpan perubahan'; } };
 const bersih = (g) => { ubah[g] = false; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) b.innerHTML = ic('check') + ' Simpan'; };
@@ -49,6 +49,7 @@ const id = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice
 /* ---------- Timer ---------- */
 function gTimer(box) {
   box.innerHTML = `<div class="pnl col"><h3>Durasi sesi</h3><p class="small mute" style="margin:0">Dihitung sejak pengunjung masuk halaman Pilih frame sampai fotonya selesai. Waktu sisa tampil di pojok layar. Kalau habis: foto yang sudah ada langsung dijadikan hasil, kalau belum ada pengunjung mulai sesi baru. Isi 0 untuk tanpa batas.</p>
+<label class="chk"><input type="checkbox" id="txA"> Aktifkan timer sesi (tampil "Sisa waktu" di halaman foto)</label>
 <div class="row"><input class="inp" id="txM" type="number" min="0" max="60" style="max-width:120px" aria-label="Durasi sesi (menit)"><span>menit</span></div></div>
 <div class="pnl col"><h3>Kuota foto</h3><p class="small mute" style="margin:0">Jatah dihitung per sesi foto. Kuota bulanan dihitung per akun Google dan reset tiap tanggal 1 (WIB). Pemegang kode premium dan pelanggan aktif tidak dibatasi. Harga langganan diatur di menu Pembayaran.</p>
 <div class="grid g3" style="gap:14px"><div><label class="f" for="txB">Tanpa login</label><div class="row" style="flex-wrap:nowrap"><input class="inp" id="txB" type="number" min="0" max="100" style="max-width:100px"><span class="small">x per perangkat</span></div><p class="small mute" style="margin:4px 0 0">Habis, wajib login. 0 = tanpa batas.</p></div>
@@ -59,6 +60,7 @@ function gTimer(box) {
   $('#txB').value = D.batas ?? 0; $('#txB').oninput = (e) => { D.batas = +e.target.value; tandai('timer'); };
   $('#txS').value = D.kuotaStandar ?? 10; $('#txS').oninput = (e) => { D.kuotaStandar = +e.target.value; tandai('timer'); };
   $('#txP').value = D.kuotaPremium ?? 2; $('#txP').oninput = (e) => { D.kuotaPremium = +e.target.value; tandai('timer'); };
+  $('#txA').checked = D.timerAktif === true; $('#txA').onchange = (e) => { D.timerAktif = e.target.checked; tandai('timer'); };
   $('#txM').value = D.menit; $('#txM').oninput = (e) => { D.menit = +e.target.value; tandai('timer'); };
   const daftar = () => { D.hitung.sort((a, b) => a - b); $('#txL').innerHTML = D.hitung.map((n) => `<span class="sxc ${n === +D.hitungAwal ? 'on' : ''}"><button type="button" data-n="${n}" title="Pakai hitung mundur ini">${n} detik${n === +D.hitungAwal ? ' · dipakai' : ''}</button><button type="button" data-h="${n}" aria-label="Hapus ${n} detik">${ic('x')}</button></span>`).join('');
     $$('#txL [data-n]').forEach((b) => b.onclick = () => { D.hitungAwal = +b.dataset.n; tandai('timer'); daftar(); });
@@ -198,5 +200,5 @@ export function bukaSesi(s) {
   if (!ubah[g]) { const s0 = ctx.cur().sesi || {}; for (const k of KUNCI[g]) D[k] = salin(s0[k] ?? BAWAAN[k]); }
   gambar(g);
 }
-export const ringkasSesi = (cur) => { const s = cur.sesi || {}, m = s.menit ?? BAWAAN.menit, n = (s.efek || BAWAAN.efek).filter((f) => !f.off).length, b = (s.latar || BAWAAN.latar).filter((x) => !x.off).length, st = (s.stiker || BAWAAN.stiker).length;
+export const ringkasSesi = (cur) => { const s = cur.sesi || {}, m = s.timerAktif ? (s.menit ?? BAWAAN.menit) : 0, n = (s.efek || BAWAAN.efek).filter((f) => !f.off).length, b = (s.latar || BAWAAN.latar).filter((x) => !x.off).length, st = (s.stiker || BAWAAN.stiker).length;
   return `Timer ${m ? m + ' menit' : 'tanpa batas'}, ${n} efek, ${b} background, ${st} grup stiker`; };

@@ -7,7 +7,7 @@ import { BACKDROPS } from './latar.js';
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const BD = new Map(BACKDROPS.map((b) => [b.id, b.f]));
 export const BAWAAN = {
-  menit: 7, hitung: [3, 5, 10], hitungAwal: 3, batas: 0, kuotaStandar: 10, kuotaPremium: 2,
+  timerAktif: false, menit: 7, hitung: [3, 5, 10], hitungAwal: 3, batas: 0, kuotaStandar: 10, kuotaPremium: 2,
   efek: salin(FILTERS),
   latar: BACKDROPS.map(({ id, name }) => ({ id, name })),
   warna: [...COLORS],
@@ -23,6 +23,7 @@ export function muatGambar(url) {
 }
 const ganti = (arr, isi) => arr.splice(0, arr.length, ...isi);
 export function terapkanSesi(s = {}) {
+  SESI.timerAktif = s.timerAktif === true;
   if (+s.menit >= 0 && s.menit !== '' && s.menit != null) SESI.menit = +s.menit;
   if (s.batas != null && s.batas !== '' && +s.batas >= 0) SESI.batas = Math.round(+s.batas);
   if (Array.isArray(s.hitung) && s.hitung.length) { SESI.hitung = s.hitung.map(Number).filter((n) => n > 0 && n <= 30).sort((a, b) => a - b); }
@@ -63,7 +64,7 @@ const KJ = 'kb_jatah';
 export const jatahTerpakai = () => +localStorage.getItem(KJ) || 0;
 export const pakaiJatah = () => localStorage.setItem(KJ, String(jatahTerpakai() + 1));
 export const jatahHabis = () => SESI.batas > 0 && jatahTerpakai() >= SESI.batas;
-export const sisaSesi = () => { const t0 = +sessionStorage.getItem(K); return t0 && SESI.menit > 0 ? t0 + SESI.menit * 60000 - Date.now() : null; };
+export const sisaSesi = () => { const t0 = +sessionStorage.getItem(K); return t0 && SESI.timerAktif && SESI.menit > 0 ? t0 + SESI.menit * 60000 - Date.now() : null; };
 const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 export function pasangTimer(onHabis) {
   let el = document.getElementById('tmr'), habis = false, id = 0;
