@@ -71,7 +71,7 @@ export const gallery = {
 };
 
 /* ---------- kerangka halaman ---------- */
-const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
+const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['paket', 'Paket'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 export function shell() {
   document.documentElement.classList.add('js');
@@ -94,10 +94,10 @@ export function shell() {
   if (f) f.outerHTML = `<footer class="ftr"><div class="wrap">
 <div class="topf"><div>${LOGO}<p>${CFG.tagline}</p><div class="soc"><a href="https://instagram.com/${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram @${CFG.instagram}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg></a><a href="https://www.tiktok.com/@${CFG.tiktok}" target="_blank" rel="noopener" aria-label="TikTok @${CFG.tiktok}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.3 5 4.5"/></svg></a><a href="https://wa.me/${CFG.wa}" target="_blank" rel="noopener" aria-label="WhatsApp Oh Snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.8c0 2.8 3 6 6 6l1-1.6-2-1-1 .8c-.9-.4-1.8-1.3-2.2-2.2l.8-1-1-2z"/></svg></a></div></div><a class="btn pri" href="bilik">Gas foto</a></div>
 <div class="cols">
-<div><h4>Photobox</h4><a href="bilik">Mulai foto</a><a href="gaya">Koleksi frame</a><a href="frame">Custom frame</a><a href="cetak">Cetak di booth</a></div>
+<div><h4>Photobox</h4><a href="bilik">Mulai foto</a><a href="gaya">Koleksi frame</a><a href="frame">Custom frame</a><a href="paket">Paket &amp; harga</a><a href="cetak">Cetak di booth</a></div>
 <div><h4>Pojok Seru</h4><a href="karya-kota">Kota Mini</a><a href="rakit-bareng">Susun Bareng</a><a href="kaset">Pesan Suara</a><a href="surat">Surat Digital</a><a href="radio">Suara Acak</a></div>
 <div><h4>Cabang</h4><a href="photobox-cilacap">Cilacap</a><a href="photobox-majenang">Majenang</a><a href="photobox-pekalongan">Pekalongan</a><a href="photobox-pemalang">Pemalang</a><a href="photobox-kediri">Kediri</a></div>
-<div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Akun &amp; galeri</a></div>
+<div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Dashboard akun</a></div>
 </div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div><div class="mark" aria-hidden="true">Long Distance <span>Photobox</span></div></div></footer>`;
   const rv = $$('[data-rv]');
   if (rv.length && 'IntersectionObserver' in window) {
@@ -137,7 +137,7 @@ async function pasangAkun() {
     const { SESI, muatSesi, jatahTerpakai } = await import('./sesi.js');
     await muatSesi();
     const b = SESI.batas, s = Math.max(0, b - jatahTerpakai());
-    document.body.insertAdjacentHTML('beforeend', `<div class="akun-tip" role="status"><span>${b > 0 ? `Tanpa login, jatah foto gratismu tinggal <b>${s}x</b>. ` : ''}<a href="profil" class="akun-tl">Login pakai Google</a> biar dapet jatah foto bulanan plus Premium gratis.</span><button type="button" aria-label="Tutup">&times;</button></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div class="akun-tip" role="status"><span>${b > 0 ? `Tanpa login, jatah foto gratismu tinggal <b>${s}x</b>. ` : ''}<a href="profil" class="akun-tl">Login pakai Google</a> biar foto sepuasnya dan fotomu kesimpen di galeri cloud.</span><button type="button" aria-label="Tutup">&times;</button></div>`);
     const t = $('.akun-tip'), tutup = () => t.remove();
     t.querySelector('button').onclick = tutup; t.querySelector('.akun-tl').onclick = loginKlik;
     setTimeout(tutup, 10000);

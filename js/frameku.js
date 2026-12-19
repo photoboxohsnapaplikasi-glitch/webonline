@@ -45,7 +45,8 @@ export const admin = {
   dokuTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
   bayarDaftar: () => rpc('kb_admin_bayar', { p_sandi: sandiAdmin() }),
   cust: () => rpc('kb_admin_cust', { p_sandi: sandiAdmin() }),
-  langganan: (akun, hari) => rpc('kb_admin_langganan', { p_sandi: sandiAdmin(), p_akun: akun, p_hari: hari }),
+  paket: (akun, paket, hari) => rpc('kb_admin_paket', { p_sandi: sandiAdmin(), p_akun: akun, p_paket: paket, p_hari: hari }),
+  framePremium: (id, on) => rpc('kb_admin_frame_premium', { p_sandi: sandiAdmin(), p_id: id, p_on: on }),
   waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
@@ -55,11 +56,13 @@ export async function kirimGaleri(files, jenis = '', aksi = 'simpan', extra = {}
   fd.append('perangkat', perangkat()); fd.append('kode', localStorage.getItem('kb_kode') || ''); fd.append('sandi', sandiAdmin()); fd.append('jenis', jenis); fd.append('aksi', aksi);
   for (const [k, v] of Object.entries(extra)) fd.append(k, v);
   for (const [blob, nama] of files) fd.append('f', blob, nama);
-  const r = await fetch(FN(), { method: 'POST', body: fd });
+  const h = {}; if (aksi === 'simpan' || aksi === 'saya') { try { const t = await tokenAkun(); if (t) h['X-Akun'] = t; } catch {} }
+  const r = await fetch(FN(), { method: 'POST', headers: h, body: fd });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.ok === false) throw new Error(j.error || 'Gagal menyimpan ke IDrive'); return j;
 }
 export const kirimCetak = async (blob) => (await kirimGaleri([[blob, blob.type === 'image/png' ? 'cetak.png' : 'cetak.jpg']], '', 'cetak')).key;
+export const galeriSaya = () => kirimGaleri([], '', 'saya');
 export const galeriZip = (id) => FN() + '?zip=1&g=' + encodeURIComponent(id);
 export async function ambilGaleri(id) { const r = await fetch(FN() + '?g=' + encodeURIComponent(id)); return r.ok || r.status === 410 ? r.json() : null; }
 export async function gambarQR(teks, skala = 8) {
@@ -89,20 +92,20 @@ export async function pakaiKode(k) {
 const FNB = () => CFG.supabaseUrl + '/functions/v1/bayar';
 async function panggilBayar(body) {
   const h = { 'Content-Type': 'application/json' };
-  if (body.produk === 'langganan') { const sb = await supa(); const t = (await sb.auth.getSession()).data.session?.access_token; if (!t) throw new Error('Login dulu buat langganan'); h['X-Akun'] = t; }
+  if (body.produk === 'langganan' || body.produk === 'addon') { const sb = await supa(); const t = (await sb.auth.getSession()).data.session?.access_token; if (!t) throw new Error('Login dulu buat langganan'); h['X-Akun'] = t; }
   const r = await fetch(FNB(), { method: 'POST', headers: h, body: JSON.stringify({ ...body, perangkat: perangkat() }) });
   const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Pembayaran gagal diproses'); return j;
 }
 export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
 export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
-const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Langganan Premium' };
-export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom', langganan: 'hargaLangganan' }[produk] || 'hargaPremium']) || 0);
+const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan', addon: 'Addon' };
+export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom' }[produk] || 'hargaPremium']) || 0);
 export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1);
 // Resolve { status: 'lunas', kode? } saat lunas, atau null kalau dibatalkan.
 export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
   const lama = JSON.parse(localStorage.getItem('kb_pembeli') || '{}'), v = { ...lama, ...isi };
   return new Promise((res) => {
-    const d = modal(`<h3>${esc(judul || NAMA_PRODUK[produk])}</h3><p class="mute small" style="margin:4px 0 12px">${esc(NAMA_PRODUK[produk])}${ref ? ' · ' + esc(ref) : ''} · <b style="color:var(--acc)">${rupiah(nominal)}</b></p>
+    const d = modal(`<h3>${esc(judul || NAMA_PRODUK[produk])}</h3><p class="mute small" style="margin:4px 0 12px">${esc(NAMA_PRODUK[produk])}${ref && produk === 'cetak' ? ' · ' + esc(ref) : ''} · <b style="color:var(--acc)">${rupiah(nominal)}</b></p>
 <form id="ckF" class="col" style="gap:2px"><label class="f" for="ckN">Nama</label><input class="inp" id="ckN" maxlength="60" required autocomplete="name" value="${esc(v.nama || '')}">
 <label class="f" for="ckE">Email (buat kirim invoice${produk === 'cetak' ? '' : ' dan kode'})</label><input class="inp" id="ckE" type="email" maxlength="80" required autocomplete="email" value="${esc(v.email || '')}">
 <label class="f" for="ckH">Nomor HP / WhatsApp</label><input class="inp" id="ckH" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="08xxxxxxxxxx" value="${esc(v.hp || '')}">
@@ -144,43 +147,86 @@ export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
   });
 }
 
-/* ---------- kuota & langganan (per akun Google) ---------- */
-// { ok, sisa, batas, langganan, sampai } dari server. null kalau belum login / server belum siap.
-export async function kuotaPakai(jenis) {
-  const sb = await supa(); const { data, error } = await sb.rpc('kb_kuota_pakai', { p_jenis: jenis, p_perangkat: perangkat() });
+/* ---------- paket Free / Premium / Eksklusif (nempel di akun Google) ---------- */
+// Cadangan kalau admin belum ngatur paket. Sumber utamanya setelan.paket dari backend.
+export const PAKET_BAWAAN = {
+  hari: 30,
+  free: { nama: 'Free', harga: 0, unduh: 1, livegif: 0, frame: 1, iklan: true, hd: false, framePremium: false, maksMB: 6 },
+  premium: { nama: 'Premium', harga: 14999, unduh: 7, livegif: 10, frame: -1, iklan: false, hd: true, framePremium: true, maksMB: 0 },
+  eksklusif: { nama: 'Eksklusif', harga: 19999, unduh: 30, livegif: -1, frame: -1, iklan: false, hd: true, framePremium: true, maksMB: 0 },
+  addon: [{ id: 'lg10', nama: '+10 Live & GIF', livegif: 10, harga: 5000 }],
+};
+export function paketCfg(s = {}) {
+  const p = s?.paket || {}, b = PAKET_BAWAAN;
+  return { hari: +p.hari || b.hari, free: { ...b.free, ...p.free }, premium: { ...b.premium, ...p.premium }, eksklusif: { ...b.eksklusif, ...p.eksklusif }, addon: Array.isArray(p.addon) ? p.addon : b.addon };
+}
+export const tgl = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+export const masaTeks = (h) => (+h <= 1 ? '1x24 jam' : `${+h} hari`);
+export const jatahTeks = (j) => (!j ? '-' : j.batas < 0 ? 'Unlimited' : `${Math.max(0, j.batas - j.pakai)} dari ${j.batas}`);
+export function fiturPaket(q) {
+  return [
+    q.hd ? 'Foto kualitas HD penuh' : `Foto kualitas standar${+q.maksMB ? ` (maks ${q.maksMB} MB)` : ''}`,
+    +q.livegif < 0 ? 'Live mode + GIF unlimited' : +q.livegif > 0 ? `Live mode + GIF ${q.livegif}x` : 'Tanpa Live mode & GIF',
+    `Link download aktif ${masaTeks(q.unduh)}`,
+    q.iklan ? 'Ada iklan sebelum download' : 'Bebas iklan',
+    +q.frame < 0 ? 'Bikin frame sendiri unlimited' : `Bikin frame sendiri ${q.frame}x/bulan`,
+    q.framePremium ? 'Akses frame premium' : null,
+    'Upload frame sendiri',
+  ].filter(Boolean);
+}
+async function tokenAkun() { const sb = await supa(); return (await sb.auth.getSession()).data.session?.access_token || null; }
+export async function statusAkun() {
+  if (!(await tokenAkun())) return null;
+  const sb = await supa(); const { data, error } = await sb.rpc('kb_akun_status'); if (error) throw error; return data;
+}
+// Hak akses sekarang: kode premium lama / admin (setara Eksklusif), paket akun, atau Free.
+export async function hakSaya() {
+  const P = paketCfg(await setelanPublik().catch(() => ({})) || {});
+  let a = null; try { a = await akses(); } catch {}
+  if (a) return { ...P.eksklusif, paket: a, nama: a === 'admin' ? 'Developer' : 'Kode premium', livegif: { batas: -1, pakai: 0 }, frame: { batas: -1, pakai: 0 }, kode: true };
+  let st = null; try { st = await statusAkun(); } catch {}
+  if (st) return { ...st, login: true };
+  return { ...P.free, paket: 'free', livegif: { batas: 0, pakai: 0 }, frame: { batas: +P.free.frame, pakai: 0 }, login: false };
+}
+// jenis: 'livegif' | 'frame'. { ok, sisa, batas } dari server.
+export async function pakaiJatah(jenis) {
+  const sb = await supa(); const { data, error } = await sb.rpc('kb_paket_pakai', { p_jenis: jenis, p_perangkat: perangkat() });
   if (error) throw error; return data;
 }
-export async function kuotaStatus() {
-  const sb = await supa(); const { data: ss } = await sb.auth.getSession(); if (!ss.session) return null;
-  const { data, error } = await sb.rpc('kb_kuota_status'); if (error) throw error; return data;
-}
-const tgl = (t) => new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-// Premium: wajib login → pakai jatah gratis bulanan → kalau habis, tawarkan langganan (atau kode).
-export async function bukaPremium() {
+export async function wajibLogin(pesan) {
   const { pengguna, loginGoogle } = await import('./akun.js');
-  if (!(await pengguna())) {
-    const s = await setelanPublik() || {}, n = +(s.sesi?.kuotaPremium ?? 2);
-    const ok = await loginGoogle(location.href.split('#')[0], { tetap: true, pesan: `Premium khusus yang login. Login pakai Google, dapet Premium gratis ${n}x tiap bulan.` });
-    if (!ok) return false;
-  }
-  const r = await kuotaPakai('premium');
-  if (r?.ok) { toast(r.langganan ? `Langganan aktif sampai ${tgl(r.sampai)}` : `Premium gratis kepakai. Sisa ${r.sisa}x bulan ini`); return true; }
-  return tawarLangganan(r);
+  if (await pengguna()) return true;
+  return !!(await loginGoogle(location.href.split('#')[0], { tetap: true, pesan }));
 }
-export async function tawarLangganan(r = {}, judul = 'Jatah Premium gratis habis', isi = '') {
-  const s = await setelanPublik() || {}, harga = hargaProduk(s, 'langganan'), hari = +s.hariLangganan || 30;
-  if (!(harga >= 1)) return layarBayar('Buka Premium', 'premium');
+export async function beliPaket(id) {
+  const s = await setelanPublik() || {}, q = paketCfg(s)[id], harga = Math.round(+q?.harga || 0);
+  if (!q || !s.doku || !(harga >= 1)) { toast('Checkout lagi off. Chat admin dulu, ya'); return false; }
+  if (!(await wajibLogin(`Paket ${q.nama} nempel di akun Google-mu, jadi bisa dipakai di HP mana aja. Login dulu, ya.`))) return false;
+  const c = await checkout({ produk: 'langganan', ref: id, nominal: harga, judul: `Paket ${q.nama}` });
+  if (c?.status !== 'lunas') return false;
+  toast(`Paket ${q.nama} aktif. Gas foto!`, 5000); return true;
+}
+export async function beliAddon(id) {
+  const s = await setelanPublik() || {}, a = paketCfg(s).addon.find((x) => x.id === id), harga = Math.round(+a?.harga || 0);
+  if (!a || !s.doku || !(harga >= 1)) { toast('Addon lagi off. Chat admin dulu, ya'); return false; }
+  const c = await checkout({ produk: 'addon', ref: id, nominal: harga, judul: `Addon ${a.nama}` });
+  if (c?.status !== 'lunas') return false;
+  toast(`${a.nama} udah masuk ke akunmu`, 5000); return true;
+}
+// Modal pilih paket berbayar. Resolve true kalau paket berhasil dibeli.
+export async function tawarPaket({ judul = 'Upgrade paketmu', isi = '', fokus = 'premium' } = {}) {
+  const s = await setelanPublik() || {}, P = paketCfg(s);
+  if (!s.doku) return layarBayar(judul, 'kode');
+  let st = null; try { st = await statusAkun(); } catch {}
   return new Promise((res) => {
-    const d = modal(`<h3>${esc(judul)}</h3><p class="mute small" style="margin:4px 0 12px">${isi || `Premium gratis bulan ini udah kepakai ${r?.batas ?? ''}x. Langganan biar bebas pakai Premium.`}</p>
-<div class="card" style="padding:14px;display:grid;gap:4px;background:#fff6f9"><span class="eyebrow">Langganan Premium</span><b style="font:800 1.5rem 'Bricolage Grotesque',sans-serif">${rupiah(harga)} <small class="mute" style="font-size:.85rem">/ ${hari} hari</small></b><span class="small mute">Foto tanpa batas, plus Full HD, Live berframe, GIF, foto satuan, dan QR download.</span></div>
-<button class="btn pri blk" id="lgB" style="margin-top:12px">Langganan sekarang</button><button class="btn sm blk" id="lgK" style="margin-top:6px">Punya kode premium?</button><button class="btn sm blk" data-close style="margin-top:6px">Nanti dulu</button>`);
-    let ok = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected) { obs.disconnect(); res(ok); } }); obs.observe(document.body, { childList: true });
-    $('#lgB', d.box).onclick = async () => {
-      d.close(); const c = await checkout({ produk: 'langganan', nominal: harga, judul: 'Langganan Premium' });
-      if (c?.status !== 'lunas') return;
-      try { const x = await kuotaPakai('premium'); if (x?.ok) { ok = true; toast(`Langganan aktif sampai ${tgl(x.sampai)}`); } } catch { toast('Langganan masuk, tapi gagal dicek. Refresh halaman, ya'); }
-    };
-    $('#lgK', d.box).onclick = async () => { d.close(); ok = await layarBayar('Masukin kode premium', 'kode'); };
+    const kartu = (id) => { const q = P[id], aktif = st?.paket === id;
+      return `<div class="pkc${id === fokus ? ' on' : ''}"><div class="pkh"><b>${esc(q.nama)}</b>${id === 'eksklusif' ? '<span class="pkb">Paling puas</span>' : ''}</div><div class="pkp">${rupiah(q.harga)}<small>/${P.hari} hari</small></div><ul>${fiturPaket(q).slice(0, 5).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn ${id === fokus ? 'pri' : ''} blk" data-beli="${id}">${aktif ? 'Perpanjang' : st?.paket === 'premium' && id === 'eksklusif' ? 'Upgrade ke Eksklusif' : 'Ambil ' + esc(q.nama)}</button></div>`; };
+    const d = modal(`<h3>${esc(judul)}</h3>${isi ? `<p class="mute small" style="margin:4px 0 0">${esc(isi)}</p>` : ''}<div class="pkm">${kartu('premium')}${kartu('eksklusif')}</div>
+<div class="row jc" style="margin-top:12px;gap:6px"><a class="btn sm" href="paket">Bandingin semua paket</a><button class="btn sm" id="pkK">Punya kode?</button><button class="btn sm" data-close>Nanti dulu</button></div>`);
+    d.box.classList.add('box-lebar');
+    let sibuk = false; const obs = new MutationObserver(() => { if (!d.ov.isConnected && !sibuk) { obs.disconnect(); res(false); } }); obs.observe(document.body, { childList: true });
+    d.box.querySelectorAll('[data-beli]').forEach((b) => b.onclick = async () => { sibuk = true; obs.disconnect(); d.close(); res(await beliPaket(b.dataset.beli)); });
+    $('#pkK', d.box).onclick = async () => { sibuk = true; obs.disconnect(); d.close(); res(await layarBayar('Masukin kode premium', 'kode')); };
   });
 }
 

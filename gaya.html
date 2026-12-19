@@ -20,16 +20,17 @@ import('./js/sesi.js').then(({muatSesi,mulaiSesi,resetSesi,pasangTimer,SESI})=>{
 $('#cfx').onclick=async()=>{const {akses,layarBayar,pakaiKode}=await import('./js/frameku.js');const {muatSetelan}=await import('./js/setelan.js');const C=await muatSetelan();let a=null;try{a=await akses()}catch{}
  const wa=String(C.wa||'').replace(/\D/g,''),tx=encodeURIComponent('Halo admin '+C.brand+', aku mau pesan jasa custom frame.');
  const d=modal(`<h3>Custom frame</h3><p class="mute small" style="margin:4px 0 12px">Frame-nya kamu banget. Pilih caranya:</p>
-<div class="cfo"><button class="cfp" id="cA"><b>Upload frame sendiri</b><small>${a?'Akses aktif di perangkat ini.':'Khusus Premium. Upload desainmu, langsung dipakai foto.'}</small></button>
+<div class="cfo"><button class="cfp" id="cA"><b>Upload frame sendiri</b><small>${a?'Kode premium aktif di HP ini.':'Upload desainmu, langsung dipakai foto. Free 1x/bulan, paket berbayar unlimited.'}</small></button>
 <a class="cfp" id="cB" target="_blank" rel="noopener" href="${wa?'https://wa.me/'+wa+'?text='+tx:'hubungi'}"><b>Jasa custom frame</b><small>Nggak sempat desain? Chat admin, kita bikinin, nanti kamu dapat kode.</small></a>
 <div class="cfp"><b>Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti aja</button></div>`);
- $('#cA',d.box).onclick=async()=>{try{if(a||(await layarBayar('Buka Custom Frame')&&await akses()))location.href='frame'}catch{toast('Aksesnya gagal dicek, coba lagi')}};
+ $('#cA',d.box).onclick=()=>{location.href='frame'};
  $('#cOk',d.box).onclick=async()=>{try{if(await pakaiKode($('#cK',d.box).value)){toast('Kodenya aktif');location.href='frame'}else toast('Kodenya salah atau udah dipakai di HP lain')}catch{toast('Kodenya gagal dicek, coba lagi')}}};
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pick=(kind,style)=>{sess={...sess,kind,style};delete sess.frame;sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
 const pickF=f=>{sess={...sess,kind:'kustom',style:f.id,frame:{id:f.id,nama:f.nama,url:f.url,w:f.w,h:f.h,atas:f.atas,slots:f.slots,srv:true}};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
-let SRV={frame:[],kategori:[]},tab='strip',kat=null,fk=null;
+let SRV={frame:[],kategori:[]},tab='strip',kat=null,fk=null,HAK=null;
+const pickPro=async f=>{try{HAK=HAK||await fk.hakSaya()}catch{return toast('Paketmu gagal dicek, coba lagi')}if(HAK.framePremium)return pickF(f);if(await fk.tawarPaket({judul:'Frame ini khusus paket berbayar',isi:'Frame premium kebuka di paket Premium & Eksklusif, plus HD, Live, GIF, dan bebas iklan.'})){HAK=null;pickF(f)}};
 const JN={strip:'memanjang',instant:'kartu',kolase:'kolase'};
 function kartu(cv,tag,nama,ket,go){const d=document.createElement('div');d.className='it';d.tabIndex=0;d.setAttribute('role','button');d.append(cv);
  d.insertAdjacentHTML('beforeend',(tag?'<span class="tape">'+tag+'</span>':'')+'<b>'+nama+'</b><small>'+ket+'</small>');d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter')go()};return d}
@@ -37,7 +38,7 @@ function chips(){const el=$('#kat'),ada=SRV.kategori.filter(k=>SRV.frame.some(f=
  el.innerHTML='<button data-c="" class="'+(kat?'':'on')+'">Semua</button>'+ada.map(k=>'<button data-c="'+k.id+'" class="'+(kat===k.id?'on':'')+'">'+esc(k.nama)+'</button>').join('')}
 async function draw(k){tab=k;const g=$('#gal');g.innerHTML='';chips();
  const srv=SRV.frame.filter(f=>f.jenis.includes(JN[k])&&(!kat||f.kategori.includes(kat)));
- if(fk)for(const f of srv){const ph=document.createElement('canvas');ph.width=f.w;ph.height=f.h;const d=kartu(ph,f.event?'Event':'Oh Snap',esc(f.nama),fk.jumlahFoto(f)+' foto',()=>pickF(f));g.append(d);
+ if(fk)for(const f of srv){const ph=document.createElement('canvas');ph.width=f.w;ph.height=f.h;const d=kartu(ph,f.premium?'Premium':f.event?'Event':'Oh Snap',esc(f.nama),fk.jumlahFoto(f)+' foto',()=>f.premium?pickPro(f):pickF(f));g.append(d);
   fk.muat(f).then(img=>{d.replaceChild(fk.renderKustom(f,img),d.firstChild)}).catch(()=>{})}
  if(kat||k==='kolase')return;
  for(const s of (k==='strip'?STRIPS:INSTANTS))g.append(kartu(k==='strip'?renderStrip(s.id,[],{scale:.45}):renderInstant(s.id,[],{scale:.3}),s.tag,s.name,k==='strip'?s.n+' kotak foto':s.desc,()=>pick(k,s.id)));}

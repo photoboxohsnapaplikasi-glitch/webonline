@@ -30,11 +30,11 @@ const id=qs('g');
 const label=n=>n.startsWith('hasil')?'Hasil foto':n.startsWith('jepretan')?'Jepretan '+(n.match(/\d+/)||[''])[0]:n.startsWith('animasi')?'GIF':n.startsWith('live')?'Live':n;
 const kosong=(e,h,p)=>$('#isi').innerHTML=`<div class="kosong"><div class="e">${ic(e)}</div><h3>${h}</h3><p class="mute small">${p}</p></div>`;
 let g;try{g=id&&await ambilGaleri(id)}catch{}
-if(g?.habis)kosong('clock','Link-nya udah kedaluwarsa','Masa simpan fotomu sudah habis. Hubungi Oh Snap kalau masih butuh filenya.');
+if(g?.habis)kosong('clock','Link-nya udah mati','Masa download fotomu udah habis, jadi filenya udah kehapus dari server. Biar lebih lama, cek paket Premium & Eksklusif di ldp.ohsnap.id/paket.');
 else if(!g?.files?.length)kosong('alert','Fotonya nggak ketemu','Link ini salah atau sudah dihapus. Minta QR baru ke yang foto, ya.');
 else{
  const F=g.files,vid=f=>f.mime.startsWith('video');let i=0;
- $('#isi').innerHTML=`<p class="kd">#${esc(g.id.toUpperCase())}</p><div class="exp">${ic('clock')}Link kedaluwarsa dalam <b id="cd">-</b></div><hr>
+ $('#isi').innerHTML=`<p class="kd">#${esc(g.id.toUpperCase())}</p><div class="exp">${ic('clock')}File kehapus otomatis dalam <b id="cd">-</b></div><hr>
  <div class="vw" id="vw"><span class="lb" id="lb"></span><button class="fs" id="fs" aria-label="Layar penuh">${ic('max')}</button><button class="nv pv" id="pv" aria-label="Sebelumnya">${ic('back')}</button><button class="nv nx" id="nx" aria-label="Berikutnya"><span style="display:flex;transform:scaleX(-1)">${ic('back')}</span></button><div id="md"></div><span class="ct" id="ct"></span></div>
  <div class="tb" id="tb">${F.map((f,k)=>`<button data-k="${k}" aria-label="${esc(label(f.nama))}">${vid(f)?`<video src="${esc(f.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="pl">${ic('play')}</span>`:`<img src="${esc(f.url)}" alt="" loading="lazy">`}</button>`).join('')}</div>
  <div class="act"><a class="btn pri" id="semua" href="${esc(galeriZip(g.id))}">${ic('download')}Download Semua (${F.length} file)</a><a class="btn" id="satu"></a></div>`;

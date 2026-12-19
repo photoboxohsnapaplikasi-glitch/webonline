@@ -35,6 +35,13 @@ async function kirim(c: Cfg, key: string, body: ArrayBuffer | string, mime: stri
   if (!r.ok) throw new Error(`IDrive menolak (${r.status}): ${(await r.text()).slice(0, 160)}`);
 }
 const hapusObjek = (c: Cfg, files: Berkas[]) => Promise.all(files.map((f) => s3(c).fetch(alamat(c, f.key), { method: 'DELETE' }).catch(() => null)));
+// Hapus galeri yang masa unduhnya habis: baris di database + file di IDrive.
+async function bersihkan(c: Cfg) { let n = 0; for (const g of (await rpc('kb_galeri_bersihkan', {})) || []) { await hapusObjek(c, g.files); n++; } return n; }
+async function akunDari(req: Request): Promise<string | null> {
+  const t = req.headers.get('X-Akun') || ''; if (!t) return null;
+  const u = await (await fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${t}` } })).json().catch(() => null);
+  return u?.id || null;
+}
 
 async function emailSoftfile(id: string, kode: string, perangkat: string) {
   const b = (await (await db(`kb_bayar?kode=eq.${encodeURIComponent(kode.toUpperCase())}&status=eq.lunas&select=inv,nama,email,perangkat&limit=1`)).json().catch(() => []))?.[0];
@@ -51,6 +58,12 @@ Deno.serve(async (req) => {
   try {
     if (req.method === 'GET') {
       const q = new URL(req.url).searchParams, id = q.get('g') || '', zip = q.has('zip');
+      if (q.has('bersih')) { // dipanggil pg_cron tiap jam
+        const tk = (await (await db('kb_drive?id=eq.1&select=cron')).json().catch(() => []))?.[0]?.cron;
+        const c = await konfigurasi();
+        if (!tk || q.get('bersih') !== tk || !c) return json({ error: 'token' }, 403);
+        return json({ ok: true, dihapus: await bersihkan(c) });
+      }
       const g = /^[a-z0-9]{6,16}$/.test(id) ? await rpc('kb_galeri_ambil', { p_id: id, p_hitung: !zip }) : null;
       if (g?.habis) return json({ error: 'Link sudah kedaluwarsa', habis: true }, 410);
       const c = g && await konfigurasi();
@@ -80,8 +93,16 @@ Deno.serve(async (req) => {
       const f = { key, nama: (s('nama') || key.split('/').pop()!).replace(/[^\w.-]/g, '_').slice(0, 80), mime: '', ukuran: 0 };
       return json({ url: await tautan(c, f), unduh: await tautan(c, f, true) });
     }
+    if (aksi === 'saya') { // galeri cloud milik akun yang login
+      const t = req.headers.get('X-Akun') || '', c = await konfigurasi();
+      if (!t) return json({ error: 'Login dulu' }, 401);
+      const r = await fetch(`${SB}/rest/v1/rpc/kb_galeri_saya`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' }, body: '{}' });
+      const rows = r.ok ? await r.json() : [];
+      return json(await Promise.all((rows || []).map(async (g: { files: Berkas[] }) => {
+        const f = g.files.find((x) => x.mime.startsWith('image/')); return { ...g, files: g.files.map(({ nama, mime, ukuran }) => ({ nama, mime, ukuran })), sampul: f && c ? await tautan(c, f) : null };
+      })));
+    }
     if (aksi !== 'simpan' && !adm) return json({ error: 'Khusus admin' }, 403);
-    if (!adm && !(await rpc('kb_galeri_izin', { p_kode: s('kode'), p_perangkat: s('perangkat'), p_sandi: '' }))) return json({ error: 'Belum premium' }, 403);
     const c = await konfigurasi();
     if (!c) return json({ error: 'Penyimpanan IDrive belum diatur di admin' }, 503);
 
@@ -92,7 +113,7 @@ Deno.serve(async (req) => {
       return r.ok ? json({ ok: true }) : json({ error: `Upload jalan, tapi link unduhan gagal (${r.status})` }, 502);
     }
     if (aksi === 'daftar') {
-      for (const g of (await rpc('kb_galeri_bersihkan', {})) || []) await hapusObjek(c, g.files);
+      await bersihkan(c);
       const rows = (await rpc('kb_admin_galeri', { p_sandi: s('sandi') })) || [];
       return json(await Promise.all(rows.map(async (g: { files: Berkas[] }) => {
         const f = g.files.find((x) => x.mime.startsWith('image/')); return { ...g, files: g.files.map(({ nama, mime, ukuran }) => ({ nama, mime, ukuran })), sampul: f ? await tautan(c, f) : null };
@@ -104,19 +125,35 @@ Deno.serve(async (req) => {
       return json({ ok: !!(await rpc('kb_admin_galeri_hapus', { p_sandi: s('sandi'), p_id: s('id') })) });
     }
 
-    const files = fd.getAll('f').filter((x): x is File => x instanceof File);
+    const files = fd.getAll('f').filter((x): x is File => x instanceof File), prg = s('perangkat').slice(0, 40);
     if (!files.length || files.length > MAKS_FILE) return json({ error: 'Jumlah file tidak valid' }, 400);
     if (files.reduce((a, f) => a + f.size, 0) > MAKS_TOTAL) return json({ error: 'File terlalu besar' }, 413);
     if (files.some((f) => !MIME.test(f.type.split(';')[0]))) return json({ error: 'Jenis file tidak didukung' }, 415);
+    // Masa unduh & batas file ikut paket: admin, kode premium lama, paket akun, atau Free.
+    const akun = adm ? null : await akunDari(req);
+    const kodeOk = !adm && !!s('kode') && !!(await rpc('kb_galeri_izin', { p_kode: s('kode'), p_perangkat: prg, p_sandi: '' }));
+    let hak: { paket: string; unduh: number; maksMB: number; video: boolean };
+    if (adm) hak = { paket: 'admin', unduh: 30, maksMB: 0, video: true };
+    else if (akun) { const p = await rpc('kb_paket_akun', { p_akun: akun }); hak = { paket: p?.paket || 'free', unduh: +p?.unduh || 1, maksMB: +p?.maksMB || 0, video: (p?.paket || 'free') !== 'free' }; if (kodeOk && hak.paket === 'free') hak = { paket: 'kode', unduh: 7, maksMB: 0, video: true }; }
+    else if (kodeOk) hak = { paket: 'kode', unduh: 7, maksMB: 0, video: true };
+    else { const f = (await rpc('kb_paket_cfg', {}))?.free || {}; hak = { paket: 'free', unduh: +f.unduh || 1, maksMB: +f.maksMB || 6, video: false }; }
+    if (!adm) {
+      if (prg.length < 8) return json({ error: 'Perangkat tidak dikenal' }, 400);
+      const jam = await (await db(`kb_galeri?perangkat=eq.${encodeURIComponent(prg)}&dibuat=gt.${new Date(Date.now() - 3600_000).toISOString()}&select=id`)).json().catch(() => []);
+      if (Array.isArray(jam) && jam.length >= 20) return json({ error: 'Kebanyakan upload. Coba lagi sejam lagi, ya' }, 429);
+    }
+    if (!hak.video && files.some((f) => !/^image\/(jpeg|png)$/.test(f.type.split(';')[0]))) return json({ error: 'Live & GIF khusus paket Premium/Eksklusif' }, 403);
+    if (hak.maksMB > 0 && files.some((f) => f.size > hak.maksMB * 1024 * 1024)) return json({ error: `Maksimal ${hak.maksMB} MB per file di paket Free` }, 413);
     const id = acak(10), bln = new Date().toISOString().slice(0, 7), hasil: Berkas[] = [];
     for (const f of files) {
       const mime = f.type.split(';')[0], nama = f.name.replace(/[^\w.-]/g, '_').slice(0, 60), key = `ohsnap/${bln}/${id}/${nama}`;
       await kirim(c, key, await f.arrayBuffer(), mime); hasil.push({ key, nama, mime, ukuran: f.size });
     }
-    const ins = await db('kb_galeri', { method: 'POST', body: JSON.stringify({ id, perangkat: s('perangkat'), jenis: s('jenis'), files: hasil }) });
+    const kadaluarsa = new Date(Date.now() + hak.unduh * 86400_000).toISOString();
+    const ins = await db('kb_galeri', { method: 'POST', body: JSON.stringify({ id, perangkat: prg, jenis: s('jenis'), files: hasil, akun, paket: hak.paket, kadaluarsa }) });
     if (!ins.ok) { await hapusObjek(c, hasil); return json({ error: 'Gagal mencatat galeri' }, 500); }
-    if (!adm && s('kode')) await emailSoftfile(id, s('kode'), s('perangkat')).catch((e) => console.error('email', e));
-    return json({ id });
+    if (kodeOk) await emailSoftfile(id, s('kode'), prg).catch((e) => console.error('email', e));
+    return json({ id, kedaluwarsa: kadaluarsa, paket: hak.paket });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 502);
   }

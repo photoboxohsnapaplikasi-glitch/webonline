@@ -5,7 +5,7 @@ const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const PATH_NOTIF = '/functions/v1/bayar', NOTIF_URL = `${SB}${PATH_NOTIF}`;
 const ASAL = /^https:\/\/(ldp\.ohsnap\.id|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const NAMA_PRODUK: Record<string, string> = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Langganan Premium' };
+const NAMA_PRODUK: Record<string, string> = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan LDP', addon: 'Addon Live & GIF' };
 
 type Cfg = { aktif: boolean; mode: string; client_id: string; rahasia: string };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -86,16 +86,19 @@ async function emailLunas(inv: string, ulang = '') {
       tombol: [`${SITUS}/gaya?kode=${encodeURIComponent(b.kode)}`, 'Masukin kode sekarang'],
       catatan: 'Kodenya udah otomatis aktif di HP yang dipakai buat bayar. Kalau belum kebuka, tekan tombol di atas.', wa,
     });
-  } else if (b.produk === 'langganan') {
-    const l = await satu(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&select=akun`);
-    const s = l?.akun ? (await satu(`kb_langganan?akun=eq.${l.akun}&select=sampai`))?.sampai : null;
-    const sampai = s ? new Date(s).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }) : '-';
-    subjek = `Langganan Premium kamu aktif sampai ${sampai}`;
+  } else if (b.produk === 'langganan' || b.produk === 'addon') {
+    const l = await satu(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&select=akun,ref`);
+    const lg = l?.akun ? await satu(`kb_langganan?akun=eq.${l.akun}&select=sampai,paket`) : null;
+    const cfg = await rpc('kb_paket_cfg', {}), nm = cfg?.[lg?.paket || l?.ref]?.nama || 'Premium';
+    const sampai = lg?.sampai ? new Date(lg.sampai).toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }) : '-';
+    const addon = b.produk === 'addon' ? (cfg?.addon || []).find((x: { id: string }) => x.id === l?.ref) : null;
+    subjek = addon ? `Addon ${addon.nama} udah masuk` : `Paket ${nm} kamu aktif sampai ${sampai}`;
     html = tiket({
-      judul: 'Langganan Aktif!', sub: `Hai ${esc(b.nama)}, pembayaranmu udah masuk. Premium bebas dipakai selama langganan aktif, cukup login pakai akun Google yang sama.`,
+      judul: addon ? 'Addon Masuk!' : `Paket ${nm} Aktif!`,
+      sub: addon ? `Hai ${esc(b.nama)}, jatah ${esc(addon.nama)} udah ditambahin ke akunmu. Berlaku sampai paketmu habis.` : `Hai ${esc(b.nama)}, pembayaranmu udah masuk. Semua fitur ${esc(nm)} kebuka selama paket aktif, cukup login pakai akun Google yang sama.`,
       label: 'AKTIF SAMPAI', nilai: sampai, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Produk', produk], ['Status', 'Lunas']],
-      tombol: [`${SITUS}/bilik`, 'Mulai foto sekarang'], wa,
+      baris: [['Invoice', b.inv], ['Produk', addon ? `Addon ${addon.nama}` : `Paket ${nm}`], ['Status', 'Lunas']],
+      tombol: [`${SITUS}/profil`, 'Buka dashboard'], wa,
     });
   } else if (b.produk === 'cetak') {
     const o = await satu(`kb_pesanan?no=eq.${encodeURIComponent(b.ref || '')}&select=no,cabang,tgl,jml,total`);
@@ -154,13 +157,23 @@ Deno.serve(async (req) => {
       const jam = await (await db(`kb_bayar?perangkat=eq.${encodeURIComponent(perangkat)}&dibuat=gt.${new Date(Date.now() - 3600_000).toISOString()}&select=inv`)).json().catch(() => []);
       if (Array.isArray(jam) && jam.length >= 10) return json({ ok: false, error: 'Kebanyakan percobaan bayar. Coba lagi sejam lagi, ya' }, 429);
       let nominal = 0, ref: string | null = null, akun: string | null = null;
-      if (produk === 'langganan') {
+      if (produk === 'langganan' || produk === 'addon') {
         const t = req.headers.get('X-Akun') || '';
         const u = t ? await (await fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${t}` } })).json().catch(() => null) : null;
-        if (!u?.id) return json({ ok: false, error: 'Login dulu buat langganan' }, 401);
-        akun = u.id;
-      }
-      if (produk === 'cetak') {
+        if (!u?.id) return json({ ok: false, error: 'Login dulu buat beli paket' }, 401);
+        akun = u.id; ref = String(b.ref || '');
+        const P = await rpc('kb_paket_cfg', {});
+        if (produk === 'langganan') {
+          if (!['premium', 'eksklusif'].includes(ref)) return json({ ok: false, error: 'Paket tidak dikenal' }, 400);
+          nominal = Math.round(+P?.[ref]?.harga || 0);
+        } else {
+          const a = (P?.addon || []).find((x: { id: string }) => x.id === ref);
+          if (!a) return json({ ok: false, error: 'Addon tidak dikenal' }, 400);
+          const st = await rpc('kb_paket_akun', { p_akun: akun });
+          if (st?.paket !== 'premium') return json({ ok: false, error: 'Addon cuma buat paket Premium yang lagi aktif' }, 400);
+          nominal = Math.round(+a.harga || 0);
+        }
+      } else if (produk === 'cetak') {
         ref = String(b.ref || '').toUpperCase();
         const p = await satu(`kb_pesanan?no=eq.${encodeURIComponent(ref)}&select=total,status,perangkat`);
         if (!p || p.perangkat !== perangkat) return json({ ok: false, error: 'Pesanan cetak tidak ditemukan' }, 404);
@@ -168,7 +181,7 @@ Deno.serve(async (req) => {
         nominal = p.total;
       } else {
         const s = await satu('kb_setelan?id=eq.1&select=data');
-        nominal = Math.round(+(s?.data?.[({ premium: 'hargaPremium', custom: 'hargaCustom', langganan: 'hargaLangganan' } as Record<string, string>)[produk]]) || 0);
+        nominal = Math.round(+(s?.data?.[({ premium: 'hargaPremium', custom: 'hargaCustom' } as Record<string, string>)[produk]]) || 0);
       }
       if (!(nominal >= 1)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
       const inv = 'LDP' + Date.now().toString(36).toUpperCase() + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 4);

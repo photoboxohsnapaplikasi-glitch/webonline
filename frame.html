@@ -2,7 +2,7 @@
 <!--seo--><link rel="canonical" href="https://ldp.ohsnap.id/frame"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#f0528c"><meta property="og:type" content="website"><meta property="og:site_name" content="Long Distance Photobox by Oh Snap"><meta property="og:locale" content="id_ID"><meta property="og:title" content="Custom Frame | Long Distance Photobox"><meta property="og:description" content="Unggah frame buatanmu sendiri dan pakai di sesi foto."><meta property="og:url" content="https://ldp.ohsnap.id/frame"><meta property="og:image" content="https://ldp.ohsnap.id/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Custom Frame | Long Distance Photobox"><meta name="twitter:description" content="Unggah frame buatanmu sendiri dan pakai di sesi foto."><meta name="twitter:image" content="https://ldp.ohsnap.id/assets/og.png"><!--/seo-->
 <style>.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:22px}.it{border:1.5px solid var(--bd);border-radius:14px;background:var(--card);padding:10px;box-shadow:0 6px 18px rgba(232,68,127,.14);text-align:center}.it canvas{width:100%;display:block;border-radius:6px;cursor:pointer}.it b{display:block;font-size:.86rem;margin:6px 0}</style></head><body>
 <main class="wrap sec" style="max-width:860px"><div class="center"><h1 style="font-size:clamp(1.9rem,5vw,3rem)">Frame <span class="hand">buatanmu</span></h1><p class="lead center">Punya desain sendiri? Upload PNG-nya, langsung bisa dipakai foto.</p><p id="st" class="pill">Ngecek akses…</p></div>
-<div id="kunci" class="card center hide" style="margin-top:22px"><h2 class="h3">Fitur premium</h2><p class="mute">Frame buatanmu bisa dipakai setelah bayar ke admin dan masukin kode aktivasi.</p><button class="btn pri" id="beli">Lihat cara bayar</button></div>
+<div id="kunci" class="card center hide" style="margin-top:22px"><h2 class="h3">Login dulu, yuk</h2><p class="mute">Bikin frame sendiri gratis buat yang login. Paket Free dapet 1x per bulan, Premium & Eksklusif unlimited.</p><div class="row jc"><button class="btn pri" id="beli">Login pakai Google</button><button class="btn" id="kode">Punya kode?</button></div></div>
 <div id="isi" class="hide">
 <form class="card col" id="fm" style="margin-top:22px"><h2 class="h3">Tambah frame</h2>
 <label class="f">Nama frame</label><input class="inp" id="nm" maxlength="30" placeholder="Misal: Wisuda 2026">
@@ -12,7 +12,7 @@
 <button class="btn pri">Unggah frame</button></form>
 <h2 style="margin-top:30px">Frame-ku</h2><p class="mute small" id="ksg">Belum ada frame.</p><div class="gal" id="gal"></div></div></main>
 <div id="ftr"></div>
-<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto} from './js/frameku.js';
+<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto,hakSaya,pakaiJatah,tawarPaket,jatahTeks} from './js/frameku.js';
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
 const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.setItem('kb_sess',JSON.stringify(sess));location.href='kamera'};
 async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').classList.toggle('hide',!!l.length);
@@ -20,11 +20,17 @@ async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').cl
   try{const cv=renderKustom(f,await muat(f));cv.onclick=()=>pakai(f);d.append(cv)}catch{d.insertAdjacentHTML('beforeend','<p class="small mute">Gambar gagal dimuat</p>')}
   d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+jumlahFoto(f)+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
   d.querySelector('[data-a=p]').onclick=()=>pakai(f);d.querySelector('[data-a=h]').onclick=async()=>{if(await confirmBox('Hapus frame?',f.nama,'Hapus')){hapus(f.id);gambar()}};}}
-async function cek(){let a=null;try{a=await akses()}catch{$('#st').textContent='Gagal memeriksa akses. Muat ulang halaman.';return}
- $('#st').textContent=a==='admin'?'Mode developer · gratis':a?'Akses aktif di perangkat ini':'Belum punya akses';
- $('#kunci').classList.toggle('hide',!!a);$('#isi').classList.toggle('hide',!a);if(a)gambar()}
-$('#beli').onclick=async()=>{try{if(await layarBayar())cek()}catch{toast('Info pembayaran gagal dimuat')}};
+let HAK=null;
+async function cek(){let a=null;try{a=await akses()}catch{}
+ try{HAK=await hakSaya()}catch{$('#st').textContent='Gagal ngecek akun. Muat ulang halaman, ya.';return}
+ const boleh=!!a||!!HAK.login;
+ $('#st').textContent=a==='admin'?'Mode developer · gratis':a?'Kode premium aktif di HP ini':HAK.login?`Paket ${HAK.nama} · jatah bikin frame bulan ini: ${jatahTeks(HAK.frame)}`:'Belum login';
+ $('#kunci').classList.toggle('hide',boleh);$('#isi').classList.toggle('hide',!boleh);if(boleh)gambar()}
+$('#beli').onclick=async()=>{try{const {loginGoogle}=await import('./js/akun.js');await loginGoogle(location.href.split('#')[0])}catch{toast('Login Google lagi bermasalah, coba lagi')}};
+$('#kode').onclick=async()=>{try{if(await layarBayar('Masukin kode premium','kode'))cek()}catch{toast('Kodenya gagal dicek')}};
 $('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Mengunggah…';
- try{if(!await akses())throw new Error('Akses tidak aktif');const f=await tambah($('#fl').files[0],$('#nm').value,+$('#n').value);toast('Frame ditambahkan · '+f.slots.length+' tempat foto'+(f.atas?' (tanpa lubang)':''));e.target.reset();gambar()}catch(x){toast(x.message||'Gagal mengunggah')}
+ try{if(!HAK?.kode){const r=await pakaiJatah('frame');if(r?.login)throw new Error('Login dulu, ya');
+   if(!r?.ok){b.disabled=false;b.textContent='Unggah frame';if(await tawarPaket({judul:'Jatah bikin frame bulan ini habis',isi:`Paket Free dapet ${r?.batas??1}x per bulan. Ambil Premium atau Eksklusif biar unlimited.`}))cek();return}}
+  const f=await tambah($('#fl').files[0],$('#nm').value,+$('#n').value);toast('Frame ditambahkan · '+f.slots.length+' tempat foto'+(f.atas?' (tanpa lubang)':''));e.target.reset();cek()}catch(x){toast(x.message||'Gagal mengunggah')}
  b.disabled=false;b.textContent='Unggah frame'};
 cek();import('./js/sesi.js').then(({muatSesi,pasangTimer})=>muatSesi().then(()=>pasangTimer()));</script><script type="module" src="js/teks.js"></script></body></html>

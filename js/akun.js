@@ -2,7 +2,8 @@
 import { supa } from './rt.js';
 import { perangkat } from './frameku.js';
 import { CFG } from './config.js';
-import { modal } from './common.js';
+import { modal, esc } from './common.js';
+import { ic } from './ikon.js';
 
 export const pernahLogin = () => localStorage.getItem('kb_login') === '1';
 export async function pengguna() {
@@ -32,12 +33,17 @@ async function buatNonce() {
 
 // Tombol resmi Google di ldp.ohsnap.id, jadi Google menampilkan "lanjutkan ke ldp.ohsnap.id".
 // tetap: true = jangan reload (dipakai di halaman kamera biar foto nggak hilang). Resolve true kalau berhasil login.
-export async function loginGoogle(balik = location.href.split('#')[0], { tetap = false, pesan = '' } = {}) {
+export async function loginGoogle(balik = location.href.split('#')[0], { tetap = false, pesan = '', judul = '' } = {}) {
   if (!CFG.googleClientId) return loginAlih(balik);
   try { await muatGsi(); } catch { return loginAlih(balik); }
   let beres = false, lepas; const hasil = new Promise((r) => { lepas = r; });
   const [raw, hash] = await buatNonce();
-  const m = modal(`<h3>Login pakai Google</h3><p class="mute">${pesan || 'Login gratis: jatah foto bulanan plus Premium gratis tiap bulan.'}</p><div id="gBtn" style="display:flex;justify-content:center;min-height:44px;margin:18px 0 6px"></div><p class="small mute" id="gMsg" style="text-align:center;margin:0" aria-live="polite"></p><div class="row jc" style="margin-top:14px"><button class="btn sm" data-close>Nanti aja</button></div>`);
+  const m = modal(`<div class="lgn"><div class="lgn-art" aria-hidden="true"><div class="lgn-s"><img src="/assets/demo/kamu-1.jpg" alt=""><img src="/assets/demo/doi-1.jpg" alt=""><span>long distance photobox</span></div><div class="lgn-s b"><img src="/assets/demo/doi-2.jpg" alt=""><img src="/assets/demo/kamu-2.jpg" alt=""><span>by oh snap</span></div></div>
+<div class="lgn-bd"><h3 id="lgnH">${esc(judul || 'Masuk dulu, biar fotomu aman')}</h3><p class="mute small">${esc(pesan || 'Sekali klik pakai akun Google. Gratis, nggak perlu bikin password.')}</p>
+<ul class="lgn-ul"><li>${ic('check')}Foto sepuasnya, nggak dibatesin jatah per HP</li><li>${ic('check')}Galeri cloud + QR, bisa dibuka dari HP mana aja</li><li>${ic('check')}Paket Premium & Eksklusif nempel di akunmu</li></ul>
+<div id="gBtn" class="lgn-g"></div><p class="small lgn-msg" id="gMsg" aria-live="polite"></p>
+<div class="lgn-ft"><span>Kami cuma pakai nama & email. <a href="privasi">Privasi</a></span><button class="btn sm flat" data-close>Nanti aja</button></div></div></div>`);
+  m.box.classList.add('box-lgn'); m.box.setAttribute('aria-labelledby', 'lgnH');
   google.accounts.id.initialize({
     client_id: CFG.googleClientId, nonce: hash, use_fedcm_for_prompt: true, itp_support: true, context: 'signin',
     callback: async (r) => {
@@ -53,7 +59,7 @@ export async function loginGoogle(balik = location.href.split('#')[0], { tetap =
     },
   });
   const obs = new MutationObserver(() => { if (!m.ov.isConnected) { obs.disconnect(); if (!beres) lepas(false); } }); obs.observe(document.body, { childList: true });
-  google.accounts.id.renderButton(m.box.querySelector('#gBtn'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'id', width: 280 });
+  google.accounts.id.renderButton(m.box.querySelector('#gBtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'id', width: Math.min(300, m.box.querySelector('#gBtn').clientWidth || 300) });
   return hasil;
 }
 
@@ -70,18 +76,10 @@ export async function gerbangSesi() {
   await muatSesi();
   try { if (await fk.akses()) return true; } catch {}
   let u = null; try { u = await pengguna(); } catch {}
-  if (!u) {
-    if (!jatahHabis()) return true;
-    const d = modal(`<h3>Jatah tanpa login udah ${SESI.batas}x</h3><p class="mute">Lanjut foto? Login pakai Google dulu. Gratis, dapet jatah ${SESI.kuotaStandar ? SESI.kuotaStandar + 'x foto per bulan' : 'foto tanpa batas'} plus Premium gratis ${SESI.kuotaPremium}x.</p><div class="row jc"><a class="btn" href="./">Ke beranda</a><button class="btn pri" id="jLog">Login pakai Google</button></div>`, { closable: false });
-    d.box.querySelector('#jLog').onclick = () => loginGoogle().catch(() => {});
-    return false;
-  }
-  sinkron();
-  let st = null; try { st = await fk.kuotaStatus(); } catch { return true; }
-  if (!st || st.langganan || !st.standar?.batas || st.standar.pakai < st.standar.batas) return true;
-  const ok = await fk.tawarLangganan(st.premium, `Jatah foto bulan ini udah ${st.standar.batas}x`, 'Jatahmu reset tanggal 1 bulan depan. Mau lanjut sekarang? Langganan Premium, foto tanpa batas.');
-  if (ok) return true;
-  modal(`<h3>Sampai jumpa bulan depan</h3><p class="mute">Jatah foto ${st.standar.batas}x bulan ini udah kepakai semua. Reset tanggal 1, ya.</p><div class="row jc"><a class="btn pri" href="./">Ke beranda</a></div>`, { closable: false });
+  if (u) { sinkron(); return true; }
+  if (!jatahHabis()) return true;
+  const d = modal(`<h3>Jatah tanpa login udah ${SESI.batas}x</h3><p class="mute">Mau lanjut foto? Login pakai Google dulu. Gratis, dan habis itu foto sepuasnya.</p><div class="row jc"><a class="btn" href="./">Ke beranda</a><button class="btn pri" id="jLog">Login pakai Google</button></div>`, { closable: false });
+  d.box.querySelector('#jLog').onclick = () => loginGoogle(undefined, { judul: 'Lanjut foto? Masuk dulu', pesan: `Jatah tanpa login (${SESI.batas}x) udah kepakai. Login gratis, habis itu foto sepuasnya.` }).catch(() => {});
   return false;
 }
 export const namaPengguna = (u) => u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email || '';
