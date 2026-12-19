@@ -38,7 +38,7 @@ export async function loginGoogle(balik = location.href.split('#')[0], { tetap =
   try { await muatGsi(); } catch { return loginAlih(balik); }
   let beres = false, lepas; const hasil = new Promise((r) => { lepas = r; });
   const [raw, hash] = await buatNonce();
-  const m = modal(`<div class="lgn"><div class="lgn-art" aria-hidden="true"><div class="lgn-s"><img src="/assets/demo/kamu-1.jpg" alt=""><img src="/assets/demo/doi-1.jpg" alt=""><span>long distance photobox</span></div><div class="lgn-s b"><img src="/assets/demo/doi-2.jpg" alt=""><img src="/assets/demo/kamu-2.jpg" alt=""><span>by oh snap</span></div></div>
+  const m = modal(`<div class="lgn"><div class="lgn-art" aria-hidden="true"><div class="lgn-fr"><div class="lgn-av"><i class="p"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="40" r="15"/><path d="M19 100v-18c0-12 9-20 20-20h22c11 0 20 8 20 20v18z"/></svg></i><i class="b"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet"><circle cx="50" cy="40" r="15"/><path d="M19 100v-18c0-12 9-20 20-20h22c11 0 20 8 20 20v18z"/></svg></i></div><span>long distance photobox</span></div></div>
 <div class="lgn-bd"><h3 id="lgnH">${esc(judul || 'Masuk dulu, biar fotomu aman')}</h3><p class="mute small">${esc(pesan || 'Sekali klik pakai akun Google. Gratis, nggak perlu bikin password.')}</p>
 <ul class="lgn-ul"><li>${ic('check')}Foto sepuasnya, nggak dibatesin jatah per HP</li><li>${ic('check')}Galeri cloud + QR, bisa dibuka dari HP mana aja</li><li>${ic('check')}Paket Premium & Eksklusif nempel di akunmu</li></ul>
 <div id="gBtn" class="lgn-g"></div><p class="small lgn-msg" id="gMsg" aria-live="polite"></p>
