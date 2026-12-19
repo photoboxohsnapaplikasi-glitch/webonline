@@ -45,7 +45,7 @@
 <section class="card dsec" id="sesi"><h2>Sesi foto</h2><p class="lead2" id="sesiL">Mulai sesi baru atau lanjut pilih frame.</p>
 <div class="qa"><a href="bilik"><b data-ic="camera">Mulai sesi foto</b><small>Pilih mode solo, couple, atau squad, terus jepret.</small></a><a href="gaya"><b data-ic="frame">Langsung pilih frame</b><small>Lompat ke koleksi frame Oh Snap.</small></a></div></section>
 <section class="card dsec" id="buat"><h2>Buat frame</h2><p class="lead2" id="buatL">Upload desain PNG-mu sendiri, kotak fotonya dikenali otomatis.</p>
-<div class="qa"><a href="frame"><b data-ic="upload">Bikin frame sendiri</b><small id="buatJ">Free 1x/bulan, paket berbayar unlimited.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
+<div class="qa"><a href="frame-builder?saya=1"><b data-ic="frame">Bikin frame sendiri</b><small id="buatJ">Template, vector, kotak bulat, oval, atau hati.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
 <section class="card dsec" id="custom"><h2>Custom frame</h2><p class="lead2">Nggak sempat desain? Biar tim Oh Snap yang bikinin.</p>
 <div class="qa"><a id="cWa" target="_blank" rel="noopener" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Chat admin, kirim ide, nanti kamu dapet kode.</small></a>
 <div class="q"><b data-ic="key">Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;min-width:0;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div></section>
@@ -94,7 +94,7 @@ function status(){const box=$('#stIsi');
  '<div class="acts">'+(id==='free'?'<button class="btn pri" data-beli="premium">Ambil '+esc(P.premium.nama)+'</button><button class="btn" data-beli="eksklusif">Ambil '+esc(P.eksklusif.nama)+'</button>':
   '<button class="btn pri" data-beli="'+id+'">Perpanjang '+esc(s.nama)+'</button>'+(id==='premium'&&ad?'<button class="btn" data-addon="'+esc(ad.id)+'">Tambah addon</button><button class="btn" data-beli="eksklusif">Upgrade ke '+esc(P.eksklusif.nama)+'</button>':''))+'</div></div>'+
  '<dl class="kq"><div><dt>Live & GIF</dt><dd>'+jt(lg)+'</dd></div><div><dt>Bikin frame bulan ini</dt><dd>'+jt(fr)+'</dd></div><div><dt>Link download</dt><dd>'+fk.masaTeks(s.unduh)+'</dd></div><div><dt>Kualitas</dt><dd>'+(s.hd?'HD penuh':'Standar')+'</dd></div><div><dt>Iklan</dt><dd>'+(s.iklan?'Ada':'Bebas iklan')+'</dd></div><div><dt>Frame premium</dt><dd>'+(s.framePremium?'Kebuka':'Kekunci')+'</dd></div></dl></div>';
- $('#buatJ').textContent='Jatah bulan ini: '+jt(fr)+'.';
+ $('#buatJ').textContent='Jatah bikin frame: '+jt(fr)+'. Template, vector, kotak bulat, oval, atau hati.';
  $('#sesiL').textContent='Kamu udah foto '+(+s.profil?.sesi||0)+'x sejak gabung. Gas lagi?';ikat(box)}
 function ikat(root){$$('[data-beli]',root).forEach(b=>b.onclick=async()=>{if(await fk.beliPaket(b.dataset.beli))muatAkun()});$$('[data-addon]',root).forEach(b=>b.onclick=async()=>{if(await fk.beliAddon(b.dataset.addon))muatAkun()})}
 function kartuPaket(){$('#hr').textContent=P.hari;const cur=ST?.paket||'free';

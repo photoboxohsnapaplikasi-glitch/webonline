@@ -123,3 +123,4 @@ kbd{font-family:inherit}
 .sxi button{all:unset;cursor:pointer;position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}.sxi button .ic{width:12px;height:12px}
 .sxa{width:64px;height:64px;border:1.5px dashed var(--bd);border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--mute)}.sxa:hover{border-color:var(--acc);color:var(--acc)}
 @media(max-width:860px){.sxr{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}.sxt{width:64px;height:48px}.sxr .tag,.sxr .sxk{display:none}.sxr>.row{grid-column:1/-1;justify-content:flex-end}.sxe{grid-template-columns:1fr}.sxe #eP{position:static;max-width:320px}}
+.s-review{background:#fff3d6;color:#7a5200}

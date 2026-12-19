@@ -47,6 +47,7 @@ export const admin = {
   cust: () => rpc('kb_admin_cust', { p_sandi: sandiAdmin() }),
   paket: (akun, paket, hari) => rpc('kb_admin_paket', { p_sandi: sandiAdmin(), p_akun: akun, p_paket: paket, p_hari: hari }),
   framePremium: (id, on) => rpc('kb_admin_frame_premium', { p_sandi: sandiAdmin(), p_id: id, p_on: on }),
+  frameReview: (id, ok, catatan = '') => rpc('kb_admin_frame_review', { p_sandi: sandiAdmin(), p_id: id, p_ok: ok, p_catatan: catatan }),
   waTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/wa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Gagal kirim tes'); return j; },
 };
 // Gallery: hasil premium dikirim ke IDrive e2 lewat fungsi server, lalu diambil pengguna lewat QR.
@@ -253,6 +254,21 @@ ${wa ? `<a class="btn pri" style="width:100%;justify-content:center" target="_bl
 export const daftar = () => JSON.parse(localStorage.getItem('kb_frames') || '[]');
 const simpan = (l) => localStorage.setItem('kb_frames', JSON.stringify(l));
 export const hapus = (id) => simpan(daftar().filter((f) => f.id !== id));
+export const simpanSaya = (f) => { simpan([f, ...daftar().filter((x) => x.id !== f.id)]); return f; };
+export const ajukanFrame = (p) => rpc('kb_frame_ajukan', { p });
+export const frameSaya = () => rpc('kb_frame_saya');
+// Bentuk slot: rect | round | circle | oval | heart. r0 = sudut bawaan untuk slot lama tanpa bentuk.
+export function bentukPath(g, s, r0 = 0) {
+  const { x, y, w, h } = s, m = Math.min(w, h); g.beginPath();
+  if (s.bentuk === 'circle') g.arc(x + w / 2, y + h / 2, m / 2, 0, Math.PI * 2);
+  else if (s.bentuk === 'oval') g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+  else if (s.bentuk === 'heart') {
+    const X = (v) => x + w * v, Y = (v) => y + h * v;
+    g.moveTo(X(.5), Y(1)); g.bezierCurveTo(X(.15), Y(.75), X(0), Y(.5), X(0), Y(.3)); g.bezierCurveTo(X(0), Y(.1), X(.15), Y(0), X(.28), Y(0));
+    g.bezierCurveTo(X(.4), Y(0), X(.48), Y(.08), X(.5), Y(.18)); g.bezierCurveTo(X(.52), Y(.08), X(.6), Y(0), X(.72), Y(0));
+    g.bezierCurveTo(X(.85), Y(0), X(1), Y(.1), X(1), Y(.3)); g.bezierCurveTo(X(1), Y(.5), X(.85), Y(.75), X(.5), Y(1)); g.closePath();
+  } else { const r = s.bentuk === 'round' ? m * .12 : r0; if (r && g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+}
 // Slot foto = area transparan pada gambar (PNG). Urut atas ke bawah, kiri ke kanan.
 export function cariSlot(img, { max = 6, min = .02, res = 320 } = {}) {
   const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = Math.min(1, res / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
@@ -340,7 +356,12 @@ export const muat = (f) => { if (!cache.has(f.url)) cache.set(f.url, loadImg(f.u
 // img: hasil muat(f). Slot kosong diberi warna netral.
 export function renderKustom(f, img, shots = [], { filter = 'none', scale = 1 } = {}) {
   const c = document.createElement('canvas'); c.width = Math.round(f.w * scale); c.height = Math.round(f.h * scale); const g = c.getContext('2d'); g.scale(scale, scale);
-  const foto = () => f.slots.forEach((s, i) => { const n = (s.foto || i + 1) - 1, r = s.bentuk === 'circle' ? Math.min(s.w, s.h) / 2 : s.bentuk === 'round' ? Math.min(s.w, s.h) * .12 : (f.atas && !s.bentuk ? Math.min(s.w, s.h) * .04 : 0); if (shots[n]) drawPhoto(g, shots[n], s.x, s.y, s.w, s.h, filter, r); else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.beginPath(); g.roundRect ? g.roundRect(s.x, s.y, s.w, s.h, r) : g.rect(s.x, s.y, s.w, s.h); g.fill(); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1, s.x + s.w / 2, s.y + s.h / 2); } });
+  const foto = () => f.slots.forEach((s, i) => {
+    const n = (s.foto || i + 1) - 1; g.save(); bentukPath(g, s, f.atas && !s.bentuk ? Math.min(s.w, s.h) * .04 : 0); g.clip();
+    if (shots[n]) drawPhoto(g, shots[n], s.x, s.y, s.w, s.h, filter, 0);
+    else { g.fillStyle = f.atas ? 'rgba(255,255,255,.75)' : '#d9d4c8'; g.fillRect(s.x, s.y, s.w, s.h); g.fillStyle = '#8a8478'; g.font = `700 ${Math.round(Math.min(s.w, s.h) * .3)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1, s.x + s.w / 2, s.y + s.h / 2); }
+    g.restore();
+  });
   if (f.atas) { g.drawImage(img, 0, 0, f.w, f.h); foto(); } else { foto(); g.drawImage(img, 0, 0, f.w, f.h); }
   return c;
 }
