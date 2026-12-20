@@ -77,7 +77,7 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>{x.cl
 const dd=n=>String(n).padStart(2,'0');
 function sisa(t){const s=Math.max(0,(new Date(t)-Date.now())/1e3|0);if(!s)return 'kehapus';const h=s/86400|0;return (h?h+' hari ':'')+dd(s%86400/3600|0)+':'+dd(s%3600/60|0)+':'+dd(s%60)}
 setInterval(()=>$$('.cd[data-t]').forEach(e=>{e.textContent='Kehapus dalam '+sisa(e.dataset.t);e.classList.toggle('hamp',new Date(e.dataset.t)-Date.now()<36e5*3)}),1000);
-async function galCloud(){const g=$('#gCloud');if(!U){g.innerHTML='<div class="kos">Login dulu biar fotomu otomatis kesimpen di cloud dan bisa diambil lewat QR.</div>';return}
+async function galCloud(){const g=$('#gCloud');if(!U){g.innerHTML='<div class="kos">Foto yang kamu download tanpa login tetap kesimpen 24 jam. Login pakai Google di HP yang sama biar muncul di sini dan bisa diambil lewat QR.</div>';return}
  g.innerHTML='<div class="kos">Memuat…</div>';let l=[];try{l=await fk.galeriSaya()}catch{g.innerHTML='<div class="kos">Gallery cloud gagal dimuat. Coba refresh.</div>';return}
  if(!l.length){g.innerHTML='<div class="kos">Belum ada foto di cloud. Tiap kamu save hasil foto, salinannya otomatis masuk ke sini.</div>';return}
  g.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='it';const url='ambil?g='+it.id;

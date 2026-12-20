@@ -33,7 +33,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 #filters,#latars{margin-top:10px;justify-content:center}
 @media(max-width:860px){.booth{grid-template-columns:1fr}.fpan{order:2;position:static;grid-template-columns:minmax(0,110px) minmax(0,1fr);grid-template-areas:"pv h" "pv t" "pv x";align-items:start}.fph{grid-area:h}.fprev{grid-area:pv;padding:6px}.fprev canvas{max-height:200px}.fthumbs{grid-area:t;justify-content:flex-start}.fhint{grid-area:x;text-align:left}
  .ctl{grid-template-columns:1fr auto;grid-template-areas:"a s" "b s"}.ctl .tl{grid-area:a}.ctl .tl.r{grid-area:b;justify-content:flex-start}.shutb{grid-area:s}.sbtn{min-width:0;padding-inline:14px}}
-.svc h3{margin:2px 0 12px}.svg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.svg2{grid-template-columns:1fr}}
+.svc h3{margin:2px 0 4px}.svg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.svg2{grid-template-columns:1fr}}
 .svo{display:grid;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}.svo:hover{border-color:var(--acc);transform:translateY(-1px)}.svo small{color:var(--mute);line-height:1.45}
 .svt{display:flex;justify-content:space-between;align-items:center;gap:8px}.svt b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem}.svt em{font-style:normal;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#f9dde8;color:var(--acc)}
 .svo.pro{background:linear-gradient(160deg,#fff 0%,#ffe6ef 100%);border-color:#f3a9c4}.svo.pro .svt em{background:var(--acc);color:#fff}
@@ -69,11 +69,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
  <div class="res"><div class="pv"><img id="pv2" alt="Hasil foto" style="max-width:100%;max-height:70vh;border-radius:6px"><div class="row jc" style="margin-top:12px"><button class="btn sm" id="backEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Edit lagi</button></div></div>
  <div class="col">
   <label class="card pjg" for="pjg"><input type="checkbox" id="pjg" checked><span><b>Pajang di Dinding Oh Snap</b><small class="mute">Fotomu tampil di beranda bareng yang lain setelah kamu save. Nggak mau? Hapus centangnya.</small></span></label>
-  <div class="card svc"><span class="eyebrow">Save ke HP</span><h3>Pilih kualitasnya</h3>
-   <div class="svg2">
-    <button class="svo" id="save"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>Hasil frame, JPEG kompres 80%. Paket Free ada iklan bentar.</small></button>
-    <button class="svo pro" id="savePro"><span class="svt"><b>HD</b><em id="proTag">Premium</em></span><small>HD tanpa kompres, Live berframe, GIF, foto satuan. Khusus paket Premium & Eksklusif.</small></button>
-   </div><button class="btn sm blk" id="saveQr" data-ic="qr" style="margin-top:10px">Ambil lewat QR</button></div>
+  <div class="card act svc"><div><span class="eyebrow">Save ke HP</span><h3>Download hasil foto</h3><p class="mute small">Pilih Standar (gratis, JPEG 80%) atau HD. Kalau login, kamu bisa ambil lewat QR dan buka lagi di Gallery dashboard.</p></div><button class="btn pri" id="saveMenu" data-ic="download">Download</button></div>
   <div class="card act"><div><span class="eyebrow">Cetak fisik</span><h3>Cetak di booth Oh Snap</h3><p class="mute small">Isi data singkat, bayar QRIS, ambil di cabang pilihanmu.</p></div><button class="btn yel" id="bBooth" data-ic="printer">Pesan cetak</button></div>
   </div></div>
 </main>
