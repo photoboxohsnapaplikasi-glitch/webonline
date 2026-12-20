@@ -3,6 +3,8 @@ import { $, $$, toast, confirmBox, esc, loadImg, canvasBlob, uid } from './commo
 import { akses, daftar, hapus, muat, renderKustom, jumlahFoto, hakSaya, pakaiJatah, tawarPaket, jatahTeks, frameSaya, sinkronJasa, deteksiSlot, slotBawaan, nomorFoto, simpanSaya, ajukanFrame } from './frameku.js';
 import { upload } from './awan.js';
 import { UKURAN, tebakJenis } from './layout.js';
+import { ic, pasangIkon } from './ikon.js';
+pasangIkon();
 
 const HASIL = { '4R': 'Cetak 4×6 inch', '2R': 'Strip 2×6 inch, dicetak 2 strip di 4R', '5R': 'Cetak 5×7 inch', kotak: 'Cetak 4×4 inch', instax: 'Ukuran Instax mini' };
 const RASIO = { '4R': '2:3', '2R': '1:3', '5R': '5:7', kotak: '1:1', instax: '5:8' };
@@ -68,51 +70,95 @@ function deteksi() {
   else { W.slots = nomorFoto(slotBawaan(c.width, c.height, 3), c.height); W.atas = true; W.deteksi = false; }
   W.src = W.cv.toDataURL('image/png'); W.aktif = -1;
 }
+const PCT = (v, t) => Math.round((v / t) * 1000) / 10;
+function jepit(s) {
+  const CW = W.cv.width, CH = W.cv.height, m = Math.round(Math.min(CW, CH) * 0.02);
+  s.w = Math.max(m, Math.min(CW, Math.round(s.w))); s.h = Math.max(m, Math.min(CH, Math.round(s.h)));
+  s.x = Math.max(0, Math.min(CW - s.w, Math.round(s.x))); s.y = Math.max(0, Math.min(CH - s.h, Math.round(s.y)));
+}
+function letak(i) {
+  const s = W.slots[i], CW = W.cv.width, CH = W.cv.height, d = $(`#stg .sl[data-i="${i}"]`), li = $(`#sll .sli[data-i="${i}"] small`);
+  if (d) Object.assign(d.style, { left: (s.x / CW) * 100 + '%', top: (s.y / CH) * 100 + '%', width: (s.w / CW) * 100 + '%', height: (s.h / CH) * 100 + '%' });
+  if (li) li.textContent = `${PCT(s.x, CW)}%, ${PCT(s.y, CH)}%`;
+  if (i === W.aktif && !geser?.ketik) $$('#sel [data-k]').forEach((x) => { if (document.activeElement !== x) x.value = PCT(s[x.dataset.k], x.dataset.k === 'x' || x.dataset.k === 'w' ? CW : CH); });
+}
+function isiSel() {
+  const el = $('#sel'), s = W.slots[W.aktif];
+  if (!s) { el.innerHTML = '<p class="small mute">Klik kotak di preview atau di daftar untuk mengatur posisinya.</p>'; return; }
+  const CW = W.cv.width, CH = W.cv.height, ls = s.w >= s.h;
+  el.innerHTML = `<div class="selh"><label for="sF"><b>Foto #</b></label><input type="number" id="sF" min="1" max="30" value="${s.foto || W.aktif + 1}"><span class="small mute">· kotak ${W.aktif + 1} terpilih</span><button type="button" class="hps" id="sD">${ic('trash')}Hapus</button></div>
+<div class="g4">${[['x', 'X', CW], ['y', 'Y', CH], ['w', 'Lebar', CW], ['h', 'Tinggi', CH]].map(([k, n, t]) => `<label class="pf"><span>${n}</span><span class="pi"><input type="number" step="0.1" min="0" max="100" inputmode="decimal" data-k="${k}" value="${PCT(s[k], t)}"><i>%</i></span></label>`).join('')}</div>
+<div class="self"><div class="seg" id="ori"><button type="button" data-v="l"${ls ? ' class="on"' : ''}>Lanskap</button><button type="button" data-v="p"${ls ? '' : ' class="on"'}>Potret</button></div><button type="button" class="btn sm" id="sDup">${ic('copy')} Duplikat (foto sama)</button></div>`;
+}
 function gambarSlot() {
   const st = $('#stg'), im = $('#sgI'); if (im.getAttribute('src') !== W.src) im.src = W.src;
+  st.classList.toggle('atas', W.atas); $$('#lyr button').forEach((b) => b.classList.toggle('on', (b.dataset.v === '1') === W.atas));
+  $('#rb').textContent = RASIO[W.ukuran] || ''; $('#nod').classList.toggle('hide', !!W.deteksi); $('#slP').disabled = W.aktif < 0;
   st.querySelectorAll('.sl').forEach((x) => x.remove());
-  const n = Math.max(1, W.slots.length);
   W.slots.forEach((s, i) => {
     const d = document.createElement('div'); d.className = 'sl' + (i === W.aktif ? ' on' : ''); d.dataset.i = i;
-    Object.assign(d.style, { left: (s.x / W.cv.width) * 100 + '%', top: (s.y / W.cv.height) * 100 + '%', width: (s.w / W.cv.width) * 100 + '%', height: (s.h / W.cv.height) * 100 + '%', borderRadius: s.bentuk === 'bulat' || s.bentuk === 'oval' ? '50%' : '' });
+    d.style.borderRadius = s.bentuk === 'bulat' || s.bentuk === 'oval' ? '50%' : '';
     d.innerHTML = `<b>${s.foto || i + 1}</b><i data-r></i>`; st.append(d);
   });
-  $('#slN').textContent = W.slots.length;
-  $('#dtI').textContent = W.atas ? 'Area transparan nggak ketemu, jadi foto ditaruh di atas desain. Geser dan ubah ukuran kotak sampai pas.' : `${W.slots.length} kotak foto terdeteksi otomatis. Geser kotak untuk memindahkan, tarik sudut kanan bawah untuk mengubah ukuran.`;
-  const opt = (v) => Array.from({ length: Math.max(n, 6) }, (_, k) => `<option${k + 1 === v ? ' selected' : ''}>${k + 1}</option>`).join('');
-  $('#sll').innerHTML = W.slots.map((s, i) => `<div class="sli${i === W.aktif ? ' on' : ''}" data-i="${i}"><b>Kotak ${i + 1}</b><label class="small mute">Foto <select data-f aria-label="Urutan foto kotak ${i + 1}">${opt(s.foto || i + 1)}</select></label><button type="button" data-x aria-label="Hapus kotak ${i + 1}">Hapus</button></div>`).join('') || '<p class="small mute" style="margin:0">Belum ada kotak foto.</p>';
+  $('#sll').innerHTML = W.slots.map((s, i) => `<button type="button" class="sli${i === W.aktif ? ' on' : ''}" data-i="${i}"><i>${s.foto || i + 1}</i><b>Kotak ${i + 1}</b><small></small></button>`).join('') || '<p class="small mute" style="margin:0">Belum ada kotak foto.</p>';
+  W.slots.forEach((_, i) => letak(i));
+  isiSel();
   $('#n4').disabled = !W.slots.length;
 }
+const pilihSlot = (i) => { W.aktif = i; gambarSlot(); };
 let geser = null;
 $('#stg').addEventListener('pointerdown', (e) => {
-  const d = e.target.closest('.sl'); if (!d) { W.aktif = -1; gambarSlot(); return; }
+  const d = e.target.closest('.sl'); if (!d) { if (W.aktif >= 0) pilihSlot(-1); return; }
   const i = +d.dataset.i, r = $('#stg').getBoundingClientRect(), k = W.cv.width / r.width;
-  W.aktif = i; geser = { i, r: !!e.target.closest('[data-r]'), x: e.clientX, y: e.clientY, s: { ...W.slots[i] }, k, el: d };
-  $$('#stg .sl').forEach((x) => x.classList.toggle('on', x === d)); $$('#sll .sli').forEach((x) => x.classList.toggle('on', +x.dataset.i === i));
-  d.setPointerCapture(e.pointerId); e.preventDefault();
+  if (W.aktif !== i) pilihSlot(i);
+  const el = $(`#stg .sl[data-i="${i}"]`);
+  geser = { i, r: !!e.target.closest('[data-r]'), x: e.clientX, y: e.clientY, s: { ...W.slots[i] }, k };
+  el.setPointerCapture(e.pointerId); e.preventDefault();
 });
 $('#stg').addEventListener('pointermove', (e) => {
   if (!geser) return; const g = geser, s = W.slots[g.i], dx = (e.clientX - g.x) * g.k, dy = (e.clientY - g.y) * g.k, CW = W.cv.width, CH = W.cv.height;
   if (g.r) { s.w = Math.max(40, Math.min(CW - s.x, g.s.w + dx)); s.h = Math.max(40, Math.min(CH - s.y, g.s.h + dy)); }
   else { s.x = Math.max(0, Math.min(CW - s.w, g.s.x + dx)); s.y = Math.max(0, Math.min(CH - s.h, g.s.y + dy)); }
-  Object.assign(g.el.style, { left: (s.x / CW) * 100 + '%', top: (s.y / CH) * 100 + '%', width: (s.w / CW) * 100 + '%', height: (s.h / CH) * 100 + '%' });
+  letak(g.i);
 });
-const lepas = () => { if (!geser) return; const s = W.slots[geser.i]; ['x', 'y', 'w', 'h'].forEach((k) => (s[k] = Math.round(s[k]))); geser = null; };
+const lepas = () => { if (!geser) return; jepit(W.slots[geser.i]); const i = geser.i; geser = null; letak(i); isiSel(); };
 $('#stg').addEventListener('pointerup', lepas); $('#stg').addEventListener('pointercancel', lepas);
-$('#sll').addEventListener('change', (e) => { const r = e.target.closest('[data-f]'); if (!r) return; W.slots[+r.closest('.sli').dataset.i].foto = +r.value; gambarSlot(); });
-$('#sll').addEventListener('click', (e) => {
-  const it = e.target.closest('.sli'); if (!it || e.target.closest('select')) return; const i = +it.dataset.i;
-  const x = !!e.target.closest('[data-x]');
-  if (x) { W.slots.splice(i, 1); W.aktif = -1; } else W.aktif = i;
-  gambarSlot();
-  if (x) $('#slA').focus({ preventScroll: true });
+$('#sll').addEventListener('click', (e) => { const b = e.target.closest('.sli'); if (b) pilihSlot(+b.dataset.i); });
+$('#sel').addEventListener('input', (e) => {
+  const s = W.slots[W.aktif]; if (!s) return; const t = e.target;
+  if (t.id === 'sF') { const v = Math.max(1, Math.min(30, Math.round(+t.value || 1))); s.foto = v; $(`#stg .sl[data-i="${W.aktif}"] b`).textContent = v; $(`#sll .sli[data-i="${W.aktif}"] i`).textContent = v; return; }
+  const k = t.dataset.k; if (!k || t.value === '') return;
+  const tot = k === 'x' || k === 'w' ? W.cv.width : W.cv.height; s[k] = (Math.max(0, Math.min(100, +t.value)) / 100) * tot; jepit(s); letak(W.aktif);
 });
-$('#slA').onclick = () => {
-  const CW = W.cv.width, CH = W.cv.height, w = Math.round(CW * 0.6), h = Math.round(Math.min(CH * 0.25, w * 0.75));
+$('#sel').addEventListener('change', (e) => {
+  const s = W.slots[W.aktif], t = e.target; if (!s) return;
+  if (t.id === 'sF') t.value = s.foto || W.aktif + 1;
+  else if (t.dataset.k) t.value = PCT(s[t.dataset.k], t.dataset.k === 'x' || t.dataset.k === 'w' ? W.cv.width : W.cv.height);
+});
+const putar = (s) => { const cx = s.x + s.w / 2, cy = s.y + s.h / 2; [s.w, s.h] = [s.h, s.w]; s.x = cx - s.w / 2; s.y = cy - s.h / 2; jepit(s); };
+$('#sel').addEventListener('click', (e) => {
+  const s = W.slots[W.aktif]; if (!s) return;
+  if (e.target.closest('#sD')) { W.slots.splice(W.aktif, 1); W.aktif = -1; gambarSlot(); $('#slA').focus({ preventScroll: true }); return; }
+  const o = e.target.closest('#ori [data-v]'); if (o) { if ((o.dataset.v === 'l') !== (s.w >= s.h)) putar(s); gambarSlot(); return; }
+  if (e.target.closest('#sDup')) {
+    const CW = W.cv.width, n = { ...s, foto: s.foto || W.aktif + 1 }, mx = CW - s.x - s.w;
+    if (s.x + s.w <= CW / 2 + 2 && !W.slots.some((x) => Math.abs(x.x - mx) < 4 && Math.abs(x.y - s.y) < 4)) n.x = mx; else { n.x += CW * 0.03; n.y += W.cv.height * 0.03; }
+    jepit(n); W.slots.splice(W.aktif + 1, 0, n); W.aktif += 1; gambarSlot();
+  }
+});
+$('#slP').onclick = () => { const s = W.slots[W.aktif]; if (s) { putar(s); gambarSlot(); } };
+$('#lyr').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { W.atas = b.dataset.v === '1'; gambarSlot(); } };
+const tambahKotak = () => {
+  const CW = W.cv.width, CH = W.cv.height, w = Math.round(CW * 0.5), h = Math.round(Math.min(CH * 0.25, w * 0.75));
   const foto = Math.max(0, ...W.slots.map((s) => s.foto || 0)) + 1;
-  W.slots.push({ x: Math.round((CW - w) / 2), y: Math.round((CH - h) / 2), w, h, bentuk: 'rect', foto }); W.aktif = W.slots.length - 1; gambarSlot();
+  W.slots.push({ x: Math.round((CW - w) / 2), y: Math.round((CH - h) / 2), w, h, bentuk: 'rect', foto }); pilihSlot(W.slots.length - 1);
 };
+$('#slA').onclick = tambahKotak; $('#slA2').onclick = tambahKotak;
 $('#slR').onclick = () => { deteksi(); gambarSlot(); cekRasio(); toast(W.deteksi ? `${W.slots.length} kotak foto terdeteksi` : 'Area transparan nggak ketemu'); };
+document.addEventListener('keydown', (e) => {
+  if (W.langkah !== 3 || W.aktif < 0 || !['Delete', 'Backspace'].includes(e.key) || e.target.closest('input,textarea,select')) return;
+  e.preventDefault(); W.slots.splice(W.aktif, 1); W.aktif = -1; gambarSlot();
+});
 
 // 4. Detail & kirim
 const tags = () => [...new Set($('#tg').value.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
