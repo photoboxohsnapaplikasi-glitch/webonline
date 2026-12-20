@@ -152,7 +152,6 @@ $('#bFilter').onclick = () => { $('#filters').classList.toggle('hide'); $('#lata
 $('#bLatar').onclick = () => { $('#latars').classList.toggle('hide'); $('#filters').classList.add('hide'); };
 $$('#zoom button').forEach((b) => b.onclick = () => { S.zoom = +b.dataset.z; $$('#zoom button').forEach((x) => x.classList.toggle('on', x === b)); });
 $('#bFlash').onclick = () => { S.flash = !S.flash; $('#bFlash').style.background = S.flash ? 'var(--acc2)' : ''; toast(S.flash ? 'Kilat layar nyala' : 'Kilat layar mati'); }; $('#bFlash').style.background = 'var(--acc2)';
-$('#upload').onclick = () => $('#file').click();
 $('#file').onchange = async (e) => {
   const fs = [...e.target.files].slice(0, need()); if (!fs.length) return; if (multi) return toast('Galeri cuma bisa dipakai di mode Sendirian');
   S.shots = []; for (const f of fs) S.shots.push(await loadImg(await fileToDataURL(f))); while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % fs.length]);
@@ -495,7 +494,7 @@ function menuPremium() {
 <button class="btn pri" id="pFoto">${ic('download')} Foto Full HD (PNG)</button>
 <button class="btn" id="pLive" ${klip.some(Boolean) ? '' : 'disabled title="Live cuma ada kalau fotonya dari kamera"'}>${ic('film')} Live berframe (video)</button>
 <button class="btn" id="pGif" ${S.shots.length > 1 ? '' : 'disabled'}>${ic('layers')} GIF tanpa frame</button>
-${sudahLogin() ? `<button class="btn" id="pQr">${ic('qr')} Semua file lewat QR</button>` : ''}</div><div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>`);
+${sudahLogin() ? `<button class="btn" id="pQr">${ic('qr')} Download Semua File</button>` : ''}</div><div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>`);
   const sibuk = async (b, teks, fn) => { const t = b.innerHTML; b.disabled = true; b.textContent = teks; try { await fn(); } finally { b.disabled = false; b.innerHTML = t; } };
   $('#pFoto', m.box).onclick = async () => { download(await canvasBlob(hasilAkhir()), fname('png')); catat('unduh_pro'); toast('Udah ke-save'); pajang(); simpanCloud(); };
   $('#pLive', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin Live…', async () => { if (!(await bukaLiveGif())) return; const b = await buatLive(); if (!b) return toast('Live-nya gagal dibuat'); download(b, fname(extVideo(b))); catat('live'); });

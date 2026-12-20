@@ -28,11 +28,15 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 .stage .tmr{position:absolute;left:12px;top:12px;right:auto;bottom:auto;transform:none;z-index:5;padding:6px 12px;font-size:.78rem}
 .badge{top:12px;right:12px}
 .sbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;gap:10px;z-index:5;pointer-events:none}.sbtn{pointer-events:auto;min-width:118px;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}.sbtn:not(.pri){background:rgba(255,255,255,.94)}.sbtn:disabled{opacity:.5;cursor:not-allowed}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-top:14px}.ctl .tl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ctl .tl.r{justify-content:flex-end}.ctl .zoom{display:flex;flex-direction:row;flex-wrap:nowrap;position:static;transform:none}.zoom{gap:4px}
-.shutb{width:74px;height:74px;border-radius:50%;border:4px solid var(--acc);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s}.shutb span{width:56px;height:56px;border-radius:50%;background:var(--acc);transition:transform .15s}.shutb:active span{transform:scale(.88)}.shutb:disabled{opacity:.45;cursor:not-allowed}.shutb.hide{display:none}
+#camView{max-width:1260px}.bmain{display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:14px;align-items:stretch}.bmain>.stage{align-self:start}.bmain>.chips{grid-column:1/-1}
+.ctl{display:flex;flex-direction:column;gap:16px;padding:16px 14px;background:var(--card);border:1.5px solid var(--bd);border-radius:18px;box-shadow:var(--sh)}
+.cg{display:grid;gap:8px}.cgb{display:grid;gap:6px}.ctl .btn.sm{width:100%;justify-content:flex-start}
+.ctl .zoom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.ctl .zoom button{padding:.45em 0;font-size:.85rem}
+.mulai{margin-top:auto;width:100%;min-height:56px;font-size:1.05rem;font-weight:800;letter-spacing:.16em;justify-content:center}.mulai:disabled{opacity:.45;cursor:not-allowed}.mulai.hide{display:none}
 #filters,#latars{margin-top:10px;justify-content:center}
 @media(max-width:860px){.booth{grid-template-columns:1fr}.fpan{order:2;position:static;grid-template-columns:minmax(0,110px) minmax(0,1fr);grid-template-areas:"pv h" "pv t" "pv x";align-items:start}.fph{grid-area:h}.fprev{grid-area:pv;padding:6px}.fprev canvas{max-height:200px}.fthumbs{grid-area:t;justify-content:flex-start}.fhint{grid-area:x;text-align:left}
- .ctl{grid-template-columns:1fr auto;grid-template-areas:"a s" "b s"}.ctl .tl{grid-area:a}.ctl .tl.r{grid-area:b;justify-content:flex-start}.shutb{grid-area:s}.sbtn{min-width:0;padding-inline:14px}}
+ .sbtn{min-width:0;padding-inline:14px}}
+@media(max-width:1100px){.bmain{grid-template-columns:1fr}.ctl{padding:14px;gap:12px}.mulai{order:-1;margin-top:0}.cgb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .svc h3{margin:2px 0 4px}.svg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.svg2{grid-template-columns:1fr}}
 .svo{display:grid;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}.svo:hover{border-color:var(--acc);transform:translateY(-1px)}.svo small{color:var(--mute);line-height:1.45}
 .svt{display:flex;justify-content:space-between;align-items:center;gap:8px}.svt b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem}.svt em{font-style:normal;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#f9dde8;color:var(--acc)}
@@ -53,10 +57,10 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
   <div class="stage"><div class="tiles" id="tiles"></div><div class="fx" id="fx"></div><div id="tmr" class="tmr hide" role="timer" aria-live="off"></div><div class="badge" id="badge">Foto 1 dari 4</div><div class="count" id="count"></div><div class="flash" id="flash"></div>
    <div class="sbar"><button class="btn sbtn" id="retakeOne" disabled data-ic="refresh">Retake</button><button class="btn pri sbtn" id="done" disabled>Selesai</button></div>
    <div class="msg" id="msg"><div><h2>Izinin kamera dulu, ya</h2><p>Kameranya cuma dipakai buat sesi ini. Tenang, nggak ada yang dikirim ke server.</p><button class="btn yel" id="enable">Nyalain kamera</button><p class="small"><a href="cerita?a=kamera-bermasalah" style="color:#ffd166">Kameranya nggak mau nyala?</a></p></div></div></div>
-  <div class="ctl">
-   <div class="tl"><div class="zoom row" id="zoom"><button data-z="1" class="on">1x</button><button data-z="1.5">1.5x</button><button data-z="2">2x</button></div><button class="btn sm yel" id="bMirror" data-ic="mirror">Mirror</button></div>
-   <button class="shutb" id="shoot" disabled aria-label="Cekrek"><span></span></button>
-   <div class="tl r"><button class="btn sm" id="bFilter" data-ic="wand">Warna</button><button class="btn sm" id="bLatar" data-ic="image">Background</button><button class="btn sm" id="bFlash" data-ic="zap" aria-label="Kilat layar">Kilat</button><button class="btn sm" id="upload" data-ic="upload">Galeri</button></div>
+  <div class="ctl" aria-label="Kontrol kamera">
+   <div class="cg"><span class="lb">Zoom</span><div class="zoom" id="zoom"><button data-z="1" class="on">1x</button><button data-z="1.5">1.5x</button><button data-z="2">2x</button></div></div>
+   <div class="cg"><span class="lb">Atur kamera</span><div class="cgb"><button class="btn sm" id="bMirror" data-ic="mirror">Mirror</button><button class="btn sm" id="bFlash" data-ic="zap" aria-label="Kilat layar">Kilat</button><button class="btn sm" id="bFilter" data-ic="wand">Warna</button><button class="btn sm" id="bLatar" data-ic="image">Background</button></div></div>
+   <button class="btn pri mulai" id="shoot" disabled>MULAI</button>
   </div>
   <div class="chips hide" id="filters"></div><div class="chips hide" id="latars"></div>
   <input type="file" id="file" accept="image/*" multiple hidden>
