@@ -168,7 +168,16 @@ $('.flow a.sq').onclick = async (e) => {
 /* ---------- sesi foto ---------- */
 // Bunyi shutter dibikin langsung pakai Web Audio, jadi nggak perlu file suara.
 let ac = null;
-const audioSiap = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } };
+const audioSiap = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } suaraSiap(); };
+// Hitung mundur diucapkan dalam bahasa Inggris pakai suara bawaan browser.
+const tts = window.speechSynthesis; let suara = null, ttsSiap = false;
+const pilihSuara = () => { const v = tts?.getVoices() || [], en = v.filter((x) => /^en[-_]/i.test(x.lang)); suara = en.find((x) => /en[-_]US/i.test(x.lang) && /google|samantha|aria|jenny|natural/i.test(x.name)) || en.find((x) => /en[-_]US/i.test(x.lang)) || en[0] || null; };
+if (tts) { pilihSuara(); tts.addEventListener?.('voiceschanged', pilihSuara); }
+function suaraSiap() { if (!tts || ttsSiap) return; ttsSiap = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); } catch { } }
+function sebut(k) {
+  if (tts) { try { tts.cancel(); const u = new SpeechSynthesisUtterance(String(k)); u.lang = suara?.lang || 'en-US'; if (suara) u.voice = suara; u.rate = 1.05; u.pitch = 1; u.volume = 1; tts.speak(u); return; } catch { } }
+  if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = k > 1 ? 880 : 1320; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .15); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .16);
+}
 function cekrek() {
   if (!ac) return; const t0 = ac.currentTime;
   const klik = (at, dur, gain, freq) => {
@@ -208,7 +217,7 @@ const klipStop = () => new Promise((res) => {
   r.onstop = () => res(kc.length ? new Blob(kc, { type: r.mimeType || 'video/webm' }) : null); try { r.stop(); } catch { res(null); }
 });
 async function jepret(i, timer) {
-  for (let k = timer; k > 0; k--) { $('#count').textContent = k; if (k === Math.min(timer, 2)) klipMulai(); await sleep(1000); }
+  for (let k = timer; k > 0; k--) { $('#count').textContent = k; sebut(k); if (k === Math.min(timer, 2)) klipMulai(); await sleep(1000); }
   klipMulai(); $('#count').textContent = '';
   if (S.flash) { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   cekrek(); await sleep(60);
