@@ -102,8 +102,10 @@ $('#stg').addEventListener('pointerup', lepas); $('#stg').addEventListener('poin
 $('#sll').addEventListener('change', (e) => { const r = e.target.closest('[data-f]'); if (!r) return; W.slots[+r.closest('.sli').dataset.i].foto = +r.value; gambarSlot(); });
 $('#sll').addEventListener('click', (e) => {
   const it = e.target.closest('.sli'); if (!it || e.target.closest('select')) return; const i = +it.dataset.i;
-  if (e.target.closest('[data-x]')) { W.slots.splice(i, 1); W.aktif = -1; } else W.aktif = i;
+  const x = !!e.target.closest('[data-x]');
+  if (x) { W.slots.splice(i, 1); W.aktif = -1; } else W.aktif = i;
   gambarSlot();
+  if (x) $('#slA').focus({ preventScroll: true });
 });
 $('#slA').onclick = () => {
   const CW = W.cv.width, CH = W.cv.height, w = Math.round(CW * 0.6), h = Math.round(Math.min(CH * 0.25, w * 0.75));
