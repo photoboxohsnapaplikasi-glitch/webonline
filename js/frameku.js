@@ -44,6 +44,10 @@ export const admin = {
   emailTes: async (ke) => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'email_tes', sandi: sandiAdmin(), ke }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
   dokuTes: async () => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'tes', sandi: sandiAdmin() }) }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Tes gagal'); return j; },
   bayarDaftar: () => rpc('kb_admin_bayar', { p_sandi: sandiAdmin() }),
+  jasa: () => rpc('kb_admin_jasa', { p_sandi: sandiAdmin() }),
+  jasaUbah: (id, status, catatan = null) => rpc('kb_admin_jasa_ubah', { p_sandi: sandiAdmin(), p_id: id, p_status: status, p_catatan: catatan }),
+  jasaKirim: (id, hasil) => rpc('kb_admin_jasa_kirim', { p_sandi: sandiAdmin(), p_id: id, p_hasil: hasil }),
+  jasaEmail: async (id) => { const r = await fetch(CFG.supabaseUrl + '/functions/v1/bayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aksi: 'jasa_email', sandi: sandiAdmin(), id }) }); return r.json().catch(() => ({ ok: false })); },
   cust: () => rpc('kb_admin_cust', { p_sandi: sandiAdmin() }),
   paket: (akun, paket, hari) => rpc('kb_admin_paket', { p_sandi: sandiAdmin(), p_akun: akun, p_paket: paket, p_hari: hari }),
   framePremium: (id, on) => rpc('kb_admin_frame_premium', { p_sandi: sandiAdmin(), p_id: id, p_on: on }),
@@ -93,7 +97,7 @@ export async function pakaiKode(k) {
 const FNB = () => CFG.supabaseUrl + '/functions/v1/bayar';
 async function panggilBayar(body) {
   const h = { 'Content-Type': 'application/json' };
-  if (body.produk === 'langganan' || body.produk === 'addon') { const sb = await supa(); const t = (await sb.auth.getSession()).data.session?.access_token; if (!t) throw new Error('Login dulu buat langganan'); h['X-Akun'] = t; }
+  if (['langganan', 'addon', 'jasa'].includes(body.produk)) { const sb = await supa(); const t = (await sb.auth.getSession()).data.session?.access_token; if (!t) throw new Error('Login dulu, ya'); h['X-Akun'] = t; }
   const r = await fetch(FNB(), { method: 'POST', headers: h, body: JSON.stringify({ ...body, perangkat: perangkat() }) });
   const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || 'Pembayaran gagal diproses'); return j;
 }
@@ -101,18 +105,69 @@ export const cekBayar = (inv) => panggilBayar({ aksi: 'cek', inv });
 export const rupiah = (n) => 'Rp' + (+n || 0).toLocaleString('id-ID');
 const NAMA_PRODUK = { premium: 'Premium hasil foto', custom: 'Custom frame', cetak: 'Cetak foto', langganan: 'Paket langganan', addon: 'Addon', jasa: 'Jasa custom frame' };
 export const hargaProduk = (s, produk) => Math.round(+(s?.[{ custom: 'hargaCustom', jasa: 'hargaJasa' }[produk] || 'hargaPremium']) || 0);
-// Jasa custom frame: bayar QRIS dulu, lalu chat admin lewat WhatsApp. Kalau harga/DOKU belum siap, langsung ke WhatsApp.
+// Jasa custom frame: pilih paket, isi brief, bayar QRIS. Hasilnya dikirim admin ke akun pembeli.
+export const JASA_BAWAAN = [
+  { id: 'basic', nama: 'Basic', harga: 25000, revisi: 1, hari: 3, ket: '1 desain frame sesuai brief' },
+  { id: 'plus', nama: 'Plus', harga: 45000, revisi: 3, hari: 1, ket: 'Prioritas, jadi lebih cepat' },
+];
+export const jasaPaket = (s) => (Array.isArray(s?.jasa) && s.jasa.length ? s.jasa : JASA_BAWAAN).filter((p) => p?.id);
+export const jasaSaya = () => rpc('kb_jasa_saya');
+export const jasaRevisi = (id, catatan) => rpc('kb_jasa_revisi', { p_id: id, p_catatan: catatan });
+// Frame hasil jasa disalin ke Frame-ku (daftar lokal) supaya langsung bisa dipakai foto.
+export async function sinkronJasa(list) {
+  let n = 0;
+  for (const j of list || (await jasaSaya()) || []) {
+    const h = j.hasil; if (!h?.url) continue;
+    const id = 'jasa-' + j.id, ada = daftar().find((x) => x.id === id);
+    if (!ada || ada.url !== h.url) { simpanSaya({ id, nama: h.nama, url: h.url, w: h.w, h: h.h, slots: h.slots, atas: !!h.atas, ukuran: h.ukuran, jasa: true }); n++; }
+  }
+  return n;
+}
+const SALAH_JASA = { login: 'Login dulu, ya', tema: 'Isi tema atau acaranya dulu', paket: 'Paket jasa lagi nggak tersedia', antre: 'Kebanyakan pesanan belum dibayar. Coba lagi besok, ya' };
 export async function pesanJasa() {
   const { muatSetelan } = await import('./setelan.js'), C = await muatSetelan(), s = await setelanPublik().catch(() => ({})) || {};
-  const wa = String(C.wa || '').replace(/\D/g, ''), harga = hargaProduk(s, 'jasa');
-  const link = (t) => (wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(t) : 'hubungi'), tanya = link(`Halo admin ${C.brand}, aku mau pesan jasa custom frame.`);
-  if (!s.doku || !(harga >= 1)) { location.href = tanya; return; }
-  const d = modal(`<h3>Jasa custom frame</h3><p class="mute small" style="margin:4px 0 12px">Nggak sempat desain? Admin yang bikinin. Bayar pakai QRIS, terus kirim ide dan foto referensimu lewat WhatsApp. Kodenya dikirim begitu frame jadi.</p>
-<p style="margin:0 0 14px"><b style="font:800 1.6rem 'Bricolage Grotesque',sans-serif;color:var(--acc)">${rupiah(harga)}</b> <span class="small mute">· 1 desain frame</span></p>
-<button class="btn pri blk" id="jsB">Bayar pakai QRIS</button><a class="btn blk" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(tanya)}">Tanya admin dulu di WhatsApp</a><div class="row jc" style="margin-top:8px"><button class="btn sm flat" data-close>Nanti aja</button></div>`);
-  $('#jsB', d.box).onclick = async () => {
-    d.close(); const c = await checkout({ produk: 'jasa', nominal: harga, judul: 'Jasa custom frame' }); if (c?.status !== 'lunas') return;
-    modal(`<h3>Pembayaran masuk</h3><p class="mute small">Invoice ${esc(c.inv)} udah lunas. Sekarang kirim ide dan foto referensimu ke admin, ya.</p><a class="btn pri blk" style="margin-top:12px" target="_blank" rel="noopener" href="${esc(link(`Halo admin ${C.brand}, aku udah bayar jasa custom frame. Invoice ${c.inv}. Ini ide frame-ku:`))}">Chat admin di WhatsApp</a><div class="row jc" style="margin-top:8px"><button class="btn sm flat" data-close>Nanti</button></div>`);
+  const wa = String(C.wa || '').replace(/\D/g, ''), tanya = wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(`Halo admin ${C.brand}, aku mau tanya soal jasa custom frame.`) : 'hubungi';
+  const P = jasaPaket(s).filter((p) => +p.harga >= 1);
+  if (!s.doku || !P.length) { location.href = tanya; return; }
+  if (!(await wajibLogin('Frame hasil jasa langsung dikirim ke akun Google-mu. Login dulu, ya.'))) return;
+  let pk = P[0], jenis = 'memanjang', files = [];
+  const d = modal(`<h3>Jasa custom frame</h3><p class="mute small" style="margin:4px 0 0">Pilih paket, ceritain frame impianmu, bayar QRIS. Frame jadi langsung nongol di Frame-ku.</p>
+<div class="pkm" id="jsP">${P.map((p, i) => `<button type="button" class="pkc opt2${i ? '' : ' on'}" data-v="${i}"><span class="pkh"><b>${esc(p.nama)}</b><span class="pkb">${+p.hari || 3} hari kerja</span></span><span class="pkp">${rupiah(p.harga)}</span><ul><li>${esc(p.ket || '1 desain frame')}</li><li>${+p.revisi || 0}x revisi lewat dashboard</li><li>Hasil masuk ke akunmu</li></ul></button>`).join('')}</div>
+<form id="jsF" class="col" style="gap:2px;margin-top:14px" novalidate>
+<label class="f" for="jsT">Tema atau acara</label><input class="inp" id="jsT" maxlength="120" required placeholder="mis. Ultah ke-17 Sasa, nuansa pastel">
+<label class="f" for="jsX">Teks di frame <span class="mute">(opsional)</span></label><input class="inp" id="jsX" maxlength="120" placeholder="mis. Sasa Sweet Seventeen · 20.12.26">
+<label class="f" for="jsW">Warna favorit <span class="mute">(opsional)</span></label><input class="inp" id="jsW" maxlength="80" placeholder="mis. pink pastel + putih">
+<label class="f">Bentuk frame</label><div class="seg" id="jsJ" style="align-self:flex-start"><button type="button" data-v="memanjang" class="on">Strip memanjang</button><button type="button" data-v="kartu">Kartu / 4R</button></div>
+<label class="f" for="jsC">Catatan lain <span class="mute">(opsional)</span></label><textarea class="inp" id="jsC" rows="3" maxlength="800" placeholder="Jumlah foto, gaya font, vibe yang kamu mau"></textarea>
+<label class="f" for="jsR">Foto referensi atau logo <span class="mute">(maks 3 gambar, 5 MB per file)</span></label><input class="inp" id="jsR" type="file" accept="image/png,image/jpeg,image/webp" multiple><p class="small mute" id="jsRn" style="margin:4px 0 0"></p>
+<button class="btn pri blk" style="margin-top:14px" id="jsB">Lanjut bayar ${rupiah(pk.harga)}</button>
+<div class="row jc" style="margin-top:6px;gap:6px"><button type="button" class="btn sm flat" data-close>Nanti aja</button><a class="btn sm flat" target="_blank" rel="noopener" href="${esc(tanya)}">Tanya admin dulu</a></div></form>`);
+  d.box.classList.add('box-lebar');
+  const B = $('#jsB', d.box);
+  $('#jsP', d.box).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; pk = P[+b.dataset.v]; $('#jsP', d.box).querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); B.textContent = 'Lanjut bayar ' + rupiah(pk.harga); };
+  $('#jsJ', d.box).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; jenis = b.dataset.v; $('#jsJ', d.box).querySelectorAll('[data-v]').forEach((x) => x.classList.toggle('on', x === b)); };
+  $('#jsR', d.box).onchange = (e) => {
+    files = [...e.target.files].filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type));
+    if (files.some((f) => f.size > 5 * 1024 * 1024)) { toast('Ada file di atas 5 MB, pilih yang lebih kecil'); files = files.filter((f) => f.size <= 5 * 1024 * 1024); }
+    if (files.length > 3) { toast('Maksimal 3 gambar'); files = files.slice(0, 3); }
+    $('#jsRn', d.box).textContent = files.length ? files.map((f) => f.name).join(', ') : '';
+  };
+  $('#jsF', d.box).onsubmit = async (e) => {
+    e.preventDefault();
+    const v = (k) => $(k, d.box).value.trim(), tema = v('#jsT');
+    if (tema.length < 2) { $('#jsT', d.box).focus(); return toast('Isi tema atau acaranya dulu'); }
+    B.disabled = true; B.textContent = files.length ? 'Upload referensi…' : 'Nyimpen brief…';
+    let id;
+    try {
+      const ref = []; for (const f of files) ref.push(await upload(f, 'jasa-ref'));
+      const pb = JSON.parse(localStorage.getItem('kb_pembeli') || '{}');
+      id = await rpc('kb_jasa_buat', { p: { paket: pk.id, tema, teks: v('#jsX'), warna: v('#jsW'), jenis, catatan: v('#jsC'), ref, nama: pb.nama, hp: pb.hp } });
+    } catch (er) { B.disabled = false; B.textContent = 'Lanjut bayar ' + rupiah(pk.harga); const m = String(er?.message || ''); return toast(SALAH_JASA[Object.keys(SALAH_JASA).find((k) => m.includes(k))] || 'Brief gagal disimpan, coba lagi'); }
+    d.close();
+    let email = ''; try { email = (await (await import('./akun.js')).pengguna())?.email || ''; } catch {}
+    const c = await checkout({ produk: 'jasa', ref: id, nominal: Math.round(+pk.harga), judul: `Jasa custom frame ${pk.nama}`, isi: email ? { email } : {} });
+    if (c?.status !== 'lunas') return;
+    modal(`<h3>Pesanan masuk</h3><p class="mute small" style="margin:4px 0 12px">Pesanan <b>${esc(id)}</b> udah lunas dan brief-mu udah sampai ke tim Oh Snap. Estimasi ${+pk.hari || 3} hari kerja. Frame jadi langsung masuk ke Frame-ku, plus ada email pemberitahuan.</p><a class="btn pri blk" href="profil#custom">Pantau pesanan</a><div class="row jc" style="margin-top:8px"><button class="btn sm flat" data-close>Tutup</button></div>`);
   };
 }
 export const dokuSiap = (s, produk) => !!s?.doku && (produk === 'cetak' || hargaProduk(s, produk) >= 1);
@@ -122,7 +177,7 @@ export function checkout({ produk, nominal, ref = null, judul, isi = {} }) {
   return new Promise((res) => {
     const d = modal(`<h3>${esc(judul || NAMA_PRODUK[produk])}</h3><p class="mute small" style="margin:4px 0 12px">${esc(NAMA_PRODUK[produk])}${ref && produk === 'cetak' ? ' · ' + esc(ref) : ''} · <b style="color:var(--acc)">${rupiah(nominal)}</b></p>
 <form id="ckF" class="col" style="gap:2px"><label class="f" for="ckN">Nama</label><input class="inp" id="ckN" maxlength="60" required autocomplete="name" value="${esc(v.nama || '')}">
-<label class="f" for="ckE">Email (buat kirim invoice${produk === 'cetak' ? '' : ' dan kode'})</label><input class="inp" id="ckE" type="email" maxlength="80" required autocomplete="email" value="${esc(v.email || '')}">
+<label class="f" for="ckE">Email (buat kirim invoice${['premium', 'custom'].includes(produk) ? ' dan kode' : ''})</label><input class="inp" id="ckE" type="email" maxlength="80" required autocomplete="email" value="${esc(v.email || '')}">
 <label class="f" for="ckH">Nomor HP / WhatsApp</label><input class="inp" id="ckH" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="08xxxxxxxxxx" value="${esc(v.hp || '')}">
 <button class="btn pri blk" style="margin-top:14px">Bayar pakai QRIS</button><button type="button" class="btn sm" data-close style="margin-top:6px">Nanti dulu</button></form>`, { closable: false });
     let selesai = null, t = null;

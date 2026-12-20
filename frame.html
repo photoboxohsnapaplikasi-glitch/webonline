@@ -17,7 +17,7 @@
 <button class="btn pri">Unggah frame</button></form>
 <h2 style="margin-top:30px">Frame-ku</h2><p class="mute small" id="ksg">Belum ada frame.</p><div class="gal" id="gal"></div></div></main>
 <div id="ftr"></div>
-<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto,hakSaya,pakaiJatah,tawarPaket,jatahTeks,frameSaya} from './js/frameku.js';
+<script type="module">import {$,toast,confirmBox,esc} from './js/common.js';import {akses,layarBayar,daftar,tambah,hapus,muat,renderKustom,jumlahFoto,hakSaya,pakaiJatah,tawarPaket,jatahTeks,frameSaya,sinkronJasa} from './js/frameku.js';
 const STP={review:'Lagi direview',terbit:'Tayang publik',tolak:'Ditolak'};
 async function publik(){let l=[];try{l=await frameSaya()||[]}catch{}$('#pub').classList.toggle('hide',!l.length);$('#pubL').innerHTML=l.map(f=>`<div class="pbi"><b>${esc(f.nama)}${f.status==='tolak'&&f.catatan?`<small>Catatan admin: ${esc(f.catatan)}</small>`:''}</b><span class="pbs ${f.status}">${STP[f.status]||f.status}</span></div>`).join('')}
 let sess=JSON.parse(sessionStorage.getItem('kb_sess')||'null')||{mode:'solo'};
@@ -25,14 +25,14 @@ const pakai=f=>{sess={...sess,kind:'kustom',style:f.id,frame:f};sessionStorage.s
 async function gambar(){const g=$('#gal'),l=daftar();g.innerHTML='';$('#ksg').classList.toggle('hide',!!l.length);
  for(const f of l){const d=document.createElement('div');d.className='it';g.append(d);
   try{const cv=renderKustom(f,await muat(f));cv.onclick=()=>pakai(f);d.append(cv)}catch{d.insertAdjacentHTML('beforeend','<p class="small mute">Gambar gagal dimuat</p>')}
-  d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+jumlahFoto(f)+' foto</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
+  d.insertAdjacentHTML('beforeend','<b>'+esc(f.nama)+'</b><small class="mute">'+jumlahFoto(f)+' foto'+(f.jasa?' · dari jasa Oh Snap':'')+'</small><div class="row jc" style="margin-top:6px"><button class="btn sm pri" data-a="p">Pakai</button><button class="btn sm" data-a="h">Hapus</button></div>');
   d.querySelector('[data-a=p]').onclick=()=>pakai(f);d.querySelector('[data-a=h]').onclick=async()=>{if(await confirmBox('Hapus frame?',f.nama,'Hapus')){hapus(f.id);gambar()}};}}
 let HAK=null;
 let a0=null;async function cek(){let a=null;try{a=await akses()}catch{}a0=a;
  try{HAK=await hakSaya()}catch{$('#st').textContent='Gagal ngecek akun. Muat ulang halaman, ya.';return}
  const boleh=a==='admin'||!!HAK.login;
  $('#st').textContent=a==='admin'?'Mode developer · gratis':HAK.login?`Paket ${HAK.nama} · jatah bikin frame: ${jatahTeks(HAK.frame)}`:'Belum login';
- $('#kunci').classList.toggle('hide',boleh);$('#isi').classList.toggle('hide',!boleh);if(boleh){gambar();if(HAK.login)publik()}}
+ $('#kunci').classList.toggle('hide',boleh);$('#isi').classList.toggle('hide',!boleh);if(boleh){if(HAK.login)try{await sinkronJasa()}catch{}gambar();if(HAK.login)publik()}}
 $('#beli').onclick=async()=>{try{const {loginGoogle}=await import('./js/akun.js');await loginGoogle()}catch{toast('Login Google lagi bermasalah, coba lagi')}};
 $('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Mengunggah…';
  try{if(a0!=='admin'){const r=await pakaiJatah('frame');if(r?.login)throw new Error('Login dulu, ya');

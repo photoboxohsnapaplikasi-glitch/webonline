@@ -21,7 +21,7 @@ $('#cfx').onclick=async()=>{const {akses,layarBayar,pakaiKode}=await import('./j
  const wa=String(C.wa||'').replace(/\D/g,''),tx=encodeURIComponent('Halo admin '+C.brand+', aku mau pesan jasa custom frame.');
  const d=modal(`<h3>Custom frame</h3><p class="mute small" style="margin:4px 0 12px">Frame-nya kamu banget. Pilih caranya:</p>
 <div class="cfo"><button class="cfp" id="cA"><b>Upload frame sendiri</b><small>Wajib login Google. Rakit di editor atau upload desainmu. Free 1x, paket berbayar unlimited.</small></button>
-<button class="cfp" id="cB"><b>Jasa custom frame</b><small>Nggak sempat desain? Bayar pakai QRIS, terus chat admin. Kami bikinin, kamu dapat kode.</small></button>
+<button class="cfp" id="cB"><b>Jasa custom frame</b><small>Nggak sempat desain? Isi brief, bayar QRIS, frame jadi langsung masuk ke akunmu.</small></button>
 <div class="cfp"><b>Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div>
 <div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Nanti aja</button></div>`);
  $('#cA',d.box).onclick=()=>{location.href='frame'};$('#cB',d.box).onclick=async()=>{d.close();try{await (await import('./js/frameku.js')).pesanJasa()}catch{toast('Gagal membuka jasa custom frame')}};

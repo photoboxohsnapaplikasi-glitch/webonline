@@ -8,6 +8,7 @@ pasangIkon();
 
 const WARNA = ['#ff4f8b', '#3aa0ff', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6', '#ef4444', '#6366f1'];
 const SAYA = new URLSearchParams(location.search).has('saya') || !sandiAdmin();
+const JASA = SAYA ? '' : (new URLSearchParams(location.search).get('jasa') || '').toUpperCase();
 const S = { id: null, nama: '', jenis: [], kategori: [], ukuran: '4R', orientasi: 'potret', w: 1200, h: 1800, bg: null, atas: false, slots: [], event: false, tpl: null, vek: [], vis: 'pribadi' };
 let KAT = [], src = null, dirty = false, sel = -1, selV = -1, z = 1, pickMode = false, BK = 'round', HAK = null, awalSlot = '';
 const NAMA_BK = { rect: 'Kotak', round: 'Rounded', circle: 'Bulat', oval: 'Oval', heart: 'Hati' };
@@ -213,10 +214,10 @@ async function susun() {
 }
 function cekValid() {
   const e = [];
-  if (!src && !S.tpl) e.push('background'); if (!S.slots.length) e.push('minimal 1 kotak foto'); if (!SAYA && !S.jenis.length) e.push('jenis layout'); if (!S.nama.trim()) e.push('nama di tab Detail');
+  if (!src && !S.tpl) e.push('background'); if (!S.slots.length) e.push('minimal 1 kotak foto'); if (!SAYA && !JASA && !S.jenis.length) e.push('jenis layout'); if (!S.nama.trim()) e.push('nama di tab Detail');
   $('#er').textContent = e.length ? 'Belum lengkap: ' + e.join(', ') : ''; $('#er').classList.toggle('hide', !e.length); $('#sv').disabled = !!e.length; return !e.length;
 }
-const labelSv = () => (SAYA ? (S.vis === 'publik' ? 'Simpan & ajukan publik' : 'Simpan & pakai') : S.id ? 'Perbarui layout' : 'Simpan layout');
+const labelSv = () => (JASA ? 'Kirim ke pembeli' : SAYA ? (S.vis === 'publik' ? 'Simpan & ajukan publik' : 'Simpan & pakai') : S.id ? 'Perbarui layout' : 'Simpan layout');
 async function simpanPelanggan(b) {
   if (!HAK?.kode) { const r = await pakaiJatah('frame');
     if (r?.login) throw new Error('Login dulu, ya');
@@ -230,6 +231,15 @@ async function simpanPelanggan(b) {
 }
 $('#sv').onclick = async () => {
   if (!cekValid()) return; const b = $('#sv'); b.disabled = true; b.textContent = 'Menyimpan…';
+  if (JASA) {
+    try {
+      const url = await upload(await canvasBlob(await susun(), 'image/png'), 'frame-jasa');
+      if (!(await admin.jasaKirim(JASA, { nama: S.nama.trim().slice(0, 30), url, w: S.w, h: S.h, slots: S.slots.map(bulat), atas: S.atas, ukuran: S.ukuran }))) throw 0;
+      const r = await admin.jasaEmail(JASA);
+      toast(r.ok ? 'Frame masuk ke akun pembeli dan email terkirim' : 'Frame masuk ke akun pembeli. Email gagal: ' + (r.error || ''), 4000); setTimeout(() => (location.href = 'admin#jasa'), 1200);
+    } catch { toast('Gagal mengirim frame'); b.disabled = false; b.textContent = labelSv(); }
+    return;
+  }
   if (SAYA) { try { await simpanPelanggan(b); } catch (e) { toast(e?.message || 'Gagal menyimpan'); b.disabled = false; b.textContent = labelSv(); } return; }
   try {
     if (dirty || !S.bg || S.vek.length || S.tpl || JSON.stringify(S.slots.map(bulat)) !== awalSlot) S.bg = await upload(await canvasBlob(await susun(), 'image/png'), 'frame-admin');
@@ -318,6 +328,7 @@ async function mulaiPelanggan() {
   if (SAYA) return mulaiPelanggan();
   let r = null; if (sandiAdmin()) try { r = await admin.frameSemua(); } catch {}
   if (!r) return $('#gate').classList.remove('hide');
+  r = { ...r, frame: r.frame || [], kategori: r.kategori || [] };
   $('#app').classList.remove('hide'); KAT = r.kategori;
   $('#kt').innerHTML = KAT.map((k) => `<button data-v="${k.id}">${esc(k.nama)}</button>`).join('');
   $('#ktI').textContent = KAT.length ? 'Boleh pilih lebih dari satu.' : 'Belum ada kategori. Buat lewat tombol Kategori di daftar frame.';
@@ -328,7 +339,13 @@ async function mulaiPelanggan() {
     $('#ttl').textContent = 'Edit · ' + f.nama; $('#sv').textContent = 'Perbarui layout'; document.title = 'Edit ' + f.nama + ' | Layout Builder';
     try { src = await loadImg(f.bg); $('#bgN').textContent = 'tersimpan'; } catch { toast('Background gagal dimuat'); }
   }
+  if (JASA) {
+    const J = JSON.parse(sessionStorage.getItem('kb_jasa_edit') || 'null'), h = J?.id === JASA ? J.hasil : null;
+    $('#ttl').textContent = 'Jasa · ' + JASA; document.title = 'Jasa ' + JASA + ' | Layout Builder'; $('#bt0').href = 'admin#jasa'; $('#bk0').href = 'admin#jasa'; $$('.adm').forEach((x) => x.classList.add('hide'));
+    if (h) { Object.assign(S, { nama: h.nama, w: h.w, h: h.h, ukuran: h.ukuran || '4R', orientasi: h.w > h.h ? 'lanskap' : 'potret', atas: !!h.atas, slots: h.slots.map((s, i) => ({ bentuk: 'rect', foto: i + 1, ...s })) }); try { src = await loadImg(h.url); $('#bgN').textContent = 'hasil sebelumnya'; } catch { toast('Frame lama gagal dimuat'); } }
+    else { S.nama = String(J?.tema || '').slice(0, 30); if (J?.jenis === 'memanjang') { S.ukuran = '2R'; S.orientasi = 'potret'; [S.w, S.h] = dimensi('2R', 'potret'); } }
+  }
   $('#nm').value = S.nama; $('#ev').checked = S.event; $('#uk').value = S.ukuran; chip($('#or'), S.orientasi); chip($('#ps'), +S.atas); chip($('#jn'), S.jenis, 1); chip($('#kt'), S.kategori.map(String), 1);
   if (!f) S.tpl = null; awalSlot = JSON.stringify(S.slots.map(bulat));
-  gambarBg(); gambarTpl(); ukI(); pas();
+  gambarBg(); gambarTpl(); ukI(); pas(); if (JASA) $('#sv').textContent = labelSv();
 })();

@@ -112,12 +112,13 @@ async function emailLunas(inv: string, ulang = '') {
       wa,
     });
   } else if (b.produk === 'jasa') {
-    subjek = `Orderan jasa custom frame kamu berhasil (${b.inv})`;
+    const j = await satu(`kb_jasa?id=eq.${encodeURIComponent(b.ref || '')}&select=id,paket_nama,hari,revisi_max,brief`);
+    subjek = `Pesanan jasa custom frame kamu masuk (${b.inv})`;
     html = tiket({
-      judul: 'Orderan Berhasil!', sub: `Hai ${esc(b.nama)}, pembayaran jasa custom frame udah masuk. Kirim ide dan foto referensimu ke admin lewat WhatsApp, nanti kami bikinin frame-nya dan kirim kodenya.`,
-      label: 'NO. INVOICE', nilai: b.inv, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Produk', produk], ['Status', 'Lunas']],
-      tombol: [`https://wa.me/${wa}?text=${encodeURIComponent(`Halo admin, aku udah bayar jasa custom frame. Invoice ${b.inv} atas nama ${b.nama}. Ini ide frame-ku:`)}`, 'Chat admin di WhatsApp'], wa,
+      judul: 'Orderan Berhasil!', sub: `Hai ${esc(b.nama)}, pembayaran dan brief kamu udah kami terima. Tim Oh Snap mulai ngerjain frame-nya. Begitu jadi, frame langsung masuk ke akunmu dan kamu dapet email lagi.`,
+      label: 'NO. PESANAN', nilai: j?.id || b.inv, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
+      baris: [['Invoice', b.inv], ['Paket', `Jasa ${j?.paket_nama || 'custom frame'}`], ['Tema', String(j?.brief?.tema || '-').slice(0, 60)], ['Estimasi', `${j?.hari || 3} hari kerja`], ['Jatah revisi', `${j?.revisi_max ?? 1}x`]],
+      tombol: [`${SITUS}/profil#custom`, 'Pantau pesanan di dashboard'], wa,
     });
   } else return;
   await kirimEmail(db, { kunci: 'bayar:' + b.inv + ulang, ke: b.email, jenis: b.produk, subjek, html });
@@ -181,6 +182,16 @@ Deno.serve(async (req) => {
           if (st?.paket !== 'premium') return json({ ok: false, error: 'Addon cuma buat paket Premium yang lagi aktif' }, 400);
           nominal = Math.round(+a.harga || 0);
         }
+      } else if (produk === 'jasa') {
+        const t = req.headers.get('X-Akun') || '';
+        const u = t ? await (await fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${t}` } })).json().catch(() => null) : null;
+        if (!u?.id) return json({ ok: false, error: 'Login dulu buat pesan jasa' }, 401);
+        ref = String(b.ref || '').toUpperCase();
+        if (!/^J[0-9A-F]{7}$/.test(ref)) return json({ ok: false, error: 'Pesanan jasa tidak valid' }, 400);
+        const j = await satu(`kb_jasa?id=eq.${ref}&select=akun,nominal,status`);
+        if (!j || j.akun !== u.id) return json({ ok: false, error: 'Pesanan jasa tidak ditemukan' }, 404);
+        if (j.status !== 'menunggu_bayar') return json({ ok: false, error: 'Pesanan ini sudah dibayar' }, 409);
+        akun = u.id; nominal = j.nominal;
       } else if (produk === 'cetak') {
         ref = String(b.ref || '').toUpperCase();
         const p = await satu(`kb_pesanan?no=eq.${encodeURIComponent(ref)}&select=total,status,perangkat`);
@@ -222,6 +233,25 @@ Deno.serve(async (req) => {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ke)) return json({ ok: false, error: 'Email tujuan tidak valid' }, 400);
       const html = bingkai('Tes email berhasil', `<p style="margin:0;font-size:15px;line-height:1.6">Kalau email ini masuk, email otomatis LDP udah siap kirim kode premium, invoice, dan softfile.</p>${rincian([['Dikirim', new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB']])}`);
       const r = await kirimEmail(db, { kunci: 'tes:' + Date.now(), ke, jenis: 'tes', subjek: 'Tes email Oh Snap Photobox', html, paksa: true });
+      return json(r.ok ? { ok: true } : { ok: false, error: r.info || 'Gagal kirim' }, r.ok ? 200 : 400);
+    }
+    if (b.aksi === 'jasa_email') {
+      if (!(await rpc('kb_admin_ok', { p_sandi: String(b.sandi || '') }))) return json({ ok: false, error: 'Sandi admin salah' }, 401);
+      const id = String(b.id || '').toUpperCase();
+      const j = /^J[0-9A-F]{7}$/.test(id) ? await satu(`kb_jasa?id=eq.${id}&select=id,nama,email,hp,inv,paket_nama,status,revisi,revisi_max,hasil`) : null;
+      if (!j || j.status !== 'selesai' || !j.hasil) return json({ ok: false, error: 'Pesanan belum selesai' }, 400);
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(j.email || '')) return json({ ok: false, error: 'Email pembeli kosong' }, 400);
+      const st = (await satu('kb_setelan?id=eq.1&select=data'))?.data || {};
+      const wa = String(st.wa || '6285117548242').replace(/\D/g, '');
+      const n = (j.revisi || []).length, sisa = Math.max(0, (j.revisi_max ?? 1) - n);
+      const html = tiket({
+        judul: n ? 'Revisi Frame Udah Jadi!' : 'Frame Kamu Udah Jadi!', sub: `Hai ${esc(j.nama)}, frame "${esc(j.hasil.nama || 'Frame custom')}" udah masuk ke Frame-ku di akunmu. Login pakai akun Google yang sama, terus langsung pakai buat foto.`,
+        label: 'NO. PESANAN', nilai: j.id, kanan: ['SELESAI', `Jasa ${j.paket_nama || ''}`.trim()], waktu: new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB',
+        nama: j.nama, kontak: [j.email, j.hp].filter(Boolean).join(' \u00b7 '),
+        baris: [['Invoice', j.inv || '-'], ['Frame', String(j.hasil.nama || 'Frame custom')], ['Sisa revisi', `${sisa}x`]],
+        tombol: [`${SITUS}/frame`, 'Buka Frame-ku'], wa,
+      });
+      const r = await kirimEmail(db, { kunci: `jasa:${j.id}:${n}:${Date.now()}`, ke: j.email, jenis: 'jasa', subjek: n ? `Revisi frame kamu udah jadi (${j.id})` : `Frame custom kamu udah jadi (${j.id})`, html });
       return json(r.ok ? { ok: true } : { ok: false, error: r.info || 'Gagal kirim' }, r.ok ? 200 : 400);
     }
     if (b.aksi === 'email_ulang') {
