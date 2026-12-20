@@ -13,4 +13,8 @@ export const JENIS = [
 ];
 export const ukuranById = (id) => UKURAN.find((u) => u.id === id) || UKURAN[0];
 export const dimensi = (id, orientasi = 'potret') => { const [w, h] = ukuranById(id).px; return orientasi === 'lanskap' ? [Math.max(w, h), Math.min(w, h)] : [Math.min(w, h), Math.max(w, h)]; };
-export const tebakJenis = (w, h) => (Math.max(w, h) / Math.min(w, h) >= 2.4 ? 'memanjang' : 'kartu');
+export const tebakJenis = (w, h, slots = []) => {
+  if (Math.max(w, h) / Math.min(w, h) >= 2.4) return 'memanjang';
+  const kiri = slots.filter((s) => s.x + s.w <= w / 2 + 2), kanan = slots.filter((s) => s.x >= w / 2 - 2);
+  return h > w && kiri.length >= 2 && kiri.length === kanan.length && kiri.length + kanan.length === slots.length ? 'memanjang' : 'kartu';
+};

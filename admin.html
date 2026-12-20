@@ -283,7 +283,7 @@ $('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
   const img=await muatGbr(file),k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   const dt=deteksiSlot(c),atas=!dt,slots=dt?dt.slots:nomorFoto(slotBawaan(c.width,c.height,3),c.height);
   const bg=await upload(await new Promise(r=>c.toBlob(r,'image/png')),'frame-admin');
-  p={nama:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Frame',jenis:[tebakJenis(c.width,c.height)],kategori:[],ukuran:'4R',orientasi:c.width>c.height?'lanskap':'potret',w:c.width,h:c.height,bg,atas,slots,event:false};
+  p={nama:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Frame',jenis:[tebakJenis(c.width,c.height,slots)],kategori:[],ukuran:'4R',orientasi:c.width>c.height?'lanskap':'potret',w:c.width,h:c.height,bg,atas,slots,event:false};
   if(await admin.frameSimpan(p))n++}catch(err){console.warn(err)}}
  toast(n?n+' frame diimport. Cek slot-nya lewat Edit ya':'Import gagal');frames()};
 const DEMO=[['kamu-1','Kamu','kiri atas'],['doi-1','Doi','kanan atas'],['kamu-2','Kamu','kiri bawah'],['doi-2','Doi','kanan bawah']];

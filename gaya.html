@@ -13,7 +13,7 @@
 <div style="min-width:0"><div class="kat hide" id="kat"></div><div class="gal" id="gal"></div></div></div></main>
 <div id="ftr"></div>
 <script type="module">
-import {$,$$,esc,flowHeader,shell,modal,toast} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant} from './js/frames.js';
+import {$,$$,esc,flowHeader,shell,modal,toast} from './js/common.js';import {STRIPS,INSTANTS,renderStrip,renderInstant,lembar4R} from './js/frames.js';
 {const kq=(new URLSearchParams(location.search).get('kode')||'').trim().toUpperCase();if(/^KB-[A-Z0-9]{4,12}$/.test(kq))import('./js/frameku.js').then(async({pakaiKode})=>{try{if(await pakaiKode(kq)){toast('Kodenya aktif. Pilih frame, terus foto sepuasnya',5000);history.replaceState(null,'',location.pathname)}else toast('Kodenya salah atau udah dipakai di HP lain',6000)}catch{toast('Kodenya gagal dicek, coba lagi')}})}
 $('#flow').outerHTML=flowHeader(3,'ritme');shell();
 import('./js/sesi.js').then(({muatSesi,mulaiSesi,resetSesi,pasangTimer,SESI})=>{muatSesi().then(async()=>{if(!(await (await import('./js/akun.js')).gerbangSesi().catch(()=>true)))return;mulaiSesi();const t=pasangTimer(()=>{const d=modal(`<h3>Waktunya habis</h3><p class="mute">Sesi dibatasi ${SESI.menit} menit dari pilih frame sampai foto. Mulai lagi, yuk.</p><div class="row jc"><button class="btn pri" data-close>Mulai lagi</button></div>`,{closable:false});d.box.querySelector('[data-close]').addEventListener('click',()=>{resetSesi();mulaiSesi();t.ulang()})})})});
@@ -38,10 +38,10 @@ function chips(){const el=$('#kat'),ada=SRV.kategori.filter(k=>SRV.frame.some(f=
  el.innerHTML='<button data-c="" class="'+(kat?'':'on')+'">Semua</button>'+ada.map(k=>'<button data-c="'+k.id+'" class="'+(kat===k.id?'on':'')+'">'+esc(k.nama)+'</button>').join('')}
 async function draw(k){tab=k;const g=$('#gal');g.innerHTML='';chips();
  const srv=SRV.frame.filter(f=>f.jenis.includes(JN[k])&&(!kat||f.kategori.includes(kat)));
- if(fk)for(const f of srv){const ph=document.createElement('canvas');ph.width=f.w;ph.height=f.h;const d=kartu(ph,f.premium?'Premium':f.event?'Event':'Oh Snap',esc(f.nama),fk.jumlahFoto(f)+' kotak foto',()=>f.premium?pickPro(f):pickF(f));g.append(d);
-  fk.muat(f).then(img=>{d.firstChild.replaceChildren(fk.renderKustom(f,img))}).catch(()=>{})}
+ if(fk)for(const f of srv){const ph=document.createElement('canvas');ph.width=k==='strip'?2:f.w;ph.height=k==='strip'?3:f.h;const d=kartu(ph,f.premium?'Premium':f.event?'Event':'Oh Snap',esc(f.nama),fk.jumlahFoto(f)+' kotak foto',()=>f.premium?pickPro(f):pickF(f));g.append(d);
+  fk.muat(f).then(img=>{const c=fk.renderKustom(f,img);d.firstChild.replaceChildren(k==='strip'&&c.height/c.width>=2.4?lembar4R(c,c.width*2):c)}).catch(()=>{})}
  if(!(kat||k==='kolase'))
- for(const s of (k==='strip'?STRIPS:INSTANTS))g.append(kartu(k==='strip'?renderStrip(s.id,[],{scale:.45}):renderInstant(s.id,[],{scale:.3}),s.tag,s.name,k==='strip'?s.n+' kotak foto':s.desc,()=>pick(k,s.id)));
+ for(const s of (k==='strip'?STRIPS:INSTANTS))g.append(kartu(k==='strip'?(c=>lembar4R(c,c.width*2))(renderStrip(s.id,[],{scale:.45})):renderInstant(s.id,[],{scale:.3}),s.tag,s.name,k==='strip'?s.n+' kotak foto':s.desc,()=>pick(k,s.id)));
  let ar=0;$$('canvas',g).forEach(c=>{if(c.width&&c.height/c.width>ar){ar=c.height/c.width;g.style.setProperty('--ar',c.width+'/'+c.height)}});}
 $('#kat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;kat=b.dataset.c?+b.dataset.c:null;draw(tab)};
 $$('#seg button[data-k]').forEach(b=>b.onclick=()=>{$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));kat=null;draw(b.dataset.k)});

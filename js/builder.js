@@ -214,7 +214,7 @@ async function susun() {
 }
 function cekValid() {
   const e = [];
-  if (!src && !S.tpl) e.push('background'); if (!S.slots.length) e.push('minimal 1 kotak foto'); if (!SAYA && !JASA && !S.jenis.length) e.push('jenis layout'); if (!S.nama.trim()) e.push('nama di tab Detail');
+  if (!src && !S.tpl) e.push('background'); if (!S.slots.length) e.push('minimal 1 kotak foto'); if (!S.nama.trim()) e.push('nama di tab Detail');
   $('#er').textContent = e.length ? 'Belum lengkap: ' + e.join(', ') : ''; $('#er').classList.toggle('hide', !e.length); $('#sv').disabled = !!e.length; return !e.length;
 }
 const labelSv = () => (JASA ? 'Kirim ke pembeli' : SAYA ? (S.vis === 'publik' ? 'Simpan & ajukan publik' : 'Simpan & pakai') : S.id ? 'Perbarui layout' : 'Simpan layout');
@@ -225,7 +225,7 @@ async function simpanPelanggan(b) {
   const url = await upload(await canvasBlob(await susun(), 'image/png'), 'frame'), slots = S.slots.map(bulat);
   simpanSaya({ id: uid(8), nama: S.nama.trim().slice(0, 30), url, w: S.w, h: S.h, slots, atas: S.atas, ukuran: S.ukuran });
   let pesan = 'Frame tersimpan. Langsung bisa kamu pakai';
-  if (S.vis === 'publik') try { await ajukanFrame({ nama: S.nama.trim(), jenis: [tebakJenis(S.w, S.h)], ukuran: S.ukuran, orientasi: S.orientasi, w: S.w, h: S.h, bg: url, atas: S.atas, slots }); pesan = 'Frame tersimpan dan masuk antrean review publik'; }
+  if (S.vis === 'publik') try { await ajukanFrame({ nama: S.nama.trim(), jenis: [tebakJenis(S.w, S.h, slots)], ukuran: S.ukuran, orientasi: S.orientasi, w: S.w, h: S.h, bg: url, atas: S.atas, slots }); pesan = 'Frame tersimpan dan masuk antrean review publik'; }
     catch (e) { pesan = /antre/.test(e?.message) ? 'Frame tersimpan pribadi. Antrean review-mu penuh (maks 5)' : 'Frame tersimpan pribadi. Pengajuan publik gagal, coba lagi nanti'; }
   toast(pesan, 4000); setTimeout(() => (location.href = 'frame'), 900);
 }
@@ -244,7 +244,7 @@ $('#sv').onclick = async () => {
   try {
     if (dirty || !S.bg || S.vek.length || S.tpl || JSON.stringify(S.slots.map(bulat)) !== awalSlot) S.bg = await upload(await canvasBlob(await susun(), 'image/png'), 'frame-admin');
     dirty = false;
-    const id = await admin.frameSimpan({ id: S.id, nama: S.nama.trim(), jenis: S.jenis, kategori: S.kategori, ukuran: S.ukuran, orientasi: S.orientasi, w: S.w, h: S.h, bg: S.bg, atas: S.atas, slots: S.slots.map(bulat), event: S.event });
+    const id = await admin.frameSimpan({ id: S.id, nama: S.nama.trim(), jenis: S.jenis.length ? S.jenis : [tebakJenis(S.w, S.h, S.slots)], kategori: S.kategori, ukuran: S.ukuran, orientasi: S.orientasi, w: S.w, h: S.h, bg: S.bg, atas: S.atas, slots: S.slots.map(bulat), event: S.event });
     if (!id) throw 0;
     toast(S.id ? 'Layout diperbarui' : 'Layout disimpan'); setTimeout(() => (location.href = 'admin#frame'), 600);
   } catch { toast('Gagal menyimpan'); b.disabled = false; b.textContent = labelSv(); }
