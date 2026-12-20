@@ -8,6 +8,7 @@ pasangIkon();
 
 const WARNA = ['#ff4f8b', '#3aa0ff', '#22c55e', '#f59e0b', '#a855f7', '#14b8a6', '#ef4444', '#6366f1'];
 const SAYA = new URLSearchParams(location.search).has('saya') || !sandiAdmin();
+let garis = localStorage.getItem('kb_garis') !== '0';
 const JASA = SAYA ? '' : (new URLSearchParams(location.search).get('jasa') || '').toUpperCase();
 const S = { id: null, nama: '', jenis: [], kategori: [], ukuran: '4R', orientasi: 'potret', w: 1200, h: 1800, bg: null, atas: false, slots: [], event: false, tpl: null, vek: [], vis: 'pribadi' };
 let KAT = [], src = null, dirty = false, sel = -1, selV = -1, z = 1, pickMode = false, BK = 'round', HAK = null, awalSlot = '';
@@ -35,7 +36,7 @@ function pas() { const r = $('#wrap').getBoundingClientRect(); z = Math.max(.05,
 function skala() { stg.style.width = S.w * z + 'px'; stg.style.height = S.h * z + 'px'; $('#zv').textContent = Math.round(z * 100) + '%'; gambarSlot(); gambarV(); }
 
 function gambarSlot() {
-  $$('.sl', stg).forEach((e) => e.remove());
+  $$('.sl', stg).forEach((e) => e.remove()); gambarGaris();
   S.slots.forEach((s, i) => {
     const d = document.createElement('div'); d.className = 'sl ' + (s.bentuk || 'rect') + (i === sel ? ' on' : ''); d.dataset.i = i;
     d.style.cssText = `--c:${WARNA[i % WARNA.length]};left:${s.x * z}px;top:${s.y * z}px;width:${s.w * z}px;height:${s.h * z}px`;
@@ -65,6 +66,25 @@ function tambahSlot(bentuk) {
 }
 const renomor = () => S.slots.forEach((s, i) => { s.foto = Math.min(s.foto || i + 1, S.slots.length); });
 
+function gambarGaris(ax = [], ay = []) {
+  $$('.gd', stg).forEach((e) => e.remove()); if (!garis) return;
+  const f = (k, p) => { const d = document.createElement('div'); d.className = `gd ${k}${(k === 'v' ? ax : ay).includes(p) ? ' on' : ''}`; d.style[k === 'v' ? 'left' : 'top'] = p * z + 'px'; stg.append(d); };
+  new Set([S.w / 2, ...ax]).forEach((p) => f('v', p)); new Set([S.h / 2, ...ay]).forEach((p) => f('h', p));
+}
+// Snap ke tengah/tepi frame dan tepi/tengah objek lain.
+function tempel(x, y, w, h, iS, iV, lepasSnap) {
+  if (!garis || lepasSnap) return { x, y, gx: [], gy: [] };
+  const tx = [0, S.w / 2, S.w], ty = [0, S.h / 2, S.h];
+  S.slots.forEach((s, i) => { if (i !== iS) { tx.push(s.x, s.x + s.w / 2, s.x + s.w); ty.push(s.y, s.y + s.h / 2, s.y + s.h); } });
+  S.vek.forEach((v, i) => { if (i !== iV) { tx.push(v.x, v.x + v.w / 2, v.x + v.w); ty.push(v.y, v.y + v.h / 2, v.y + v.h); } });
+  const t = 8 / z, cari = (p, l, ts) => { let b = null; for (const k of [0, l / 2, l]) for (const g of ts) { const d = g - (p + k); if (Math.abs(d) <= t && (!b || Math.abs(d) < Math.abs(b.d))) b = { d, g }; } return b; };
+  const bx = cari(x, w, tx), by = cari(y, h, ty);
+  return { x: x + (bx?.d || 0), y: y + (by?.d || 0), gx: bx ? [bx.g] : [], gy: by ? [by.g] : [] };
+}
+const setGaris = (v) => { garis = v; localStorage.setItem('kb_garis', v ? '1' : '0'); $('#gr').setAttribute('aria-pressed', v); gambarGaris(); };
+$('#gr').setAttribute('aria-pressed', garis); $('#gr').onclick = () => setGaris(!garis);
+addEventListener('keydown', (e) => { if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) setGaris(!garis); });
+
 // Seret & ubah ukuran slot
 let drag = null, dragV = null;
 stg.addEventListener('pointerdown', (e) => {
@@ -78,10 +98,10 @@ stg.addEventListener('pointerdown', (e) => {
 });
 stg.addEventListener('pointermove', (e) => {
   if (dragV) { const v = S.vek[dragV.i], o = dragV.o, dx = (e.clientX - dragV.x) / z, dy = (e.clientY - dragV.y) / z;
-    if (!dragV.h) { v.x = o.x + dx; v.y = o.y + dy; } else { const k = Math.max(20 / o.h, (o.w + dx) / o.w, (o.h + dy) / o.h); v.w = o.w * k; v.h = o.h * k; }
+    if (!dragV.h) { const r = tempel(o.x + dx, o.y + dy, v.w, v.h, -1, dragV.i, e.altKey); v.x = r.x; v.y = r.y; gambarGaris(r.gx, r.gy); } else { const k = Math.max(20 / o.h, (o.w + dx) / o.w, (o.h + dy) / o.h); v.w = o.w * k; v.h = o.h * k; }
     const el = stg.querySelector(`.vk[data-v="${dragV.i}"]`); posV(el, v); return; }
   if (!drag) return; const s = S.slots[drag.i], o = drag.o, dx = (e.clientX - drag.x) / z, dy = (e.clientY - drag.y) / z;
-  if (!drag.h) { s.x = o.x + dx; s.y = o.y + dy; }
+  if (!drag.h) { const r = tempel(o.x + dx, o.y + dy, s.w, s.h, drag.i, -1, e.altKey); s.x = r.x; s.y = r.y; gambarGaris(r.gx, r.gy); }
   else {
     if (drag.h.includes('e')) s.w = o.w + dx; if (drag.h.includes('s')) s.h = o.h + dy;
     if (drag.h.includes('w')) { s.w = o.w - dx; s.x = o.x + dx; } if (drag.h.includes('n')) { s.h = o.h - dy; s.y = o.y + dy; }

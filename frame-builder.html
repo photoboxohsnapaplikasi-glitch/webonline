@@ -49,12 +49,15 @@ body{background:#fff;overflow:hidden}
 .add{width:100%;justify-content:center;margin-top:12px;box-sizing:border-box}.nx{width:100%;justify-content:center;margin-top:18px;box-sizing:border-box;background:var(--ink);color:#fff;border-color:var(--ink)}.nx:hover,.nx:focus-visible{background:#000;color:#fff;border-color:#000}
 .si b{white-space:nowrap}.si small{white-space:nowrap}.si button{width:26px;height:26px;justify-content:center;align-items:center;padding:0!important}
 .err button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:700}
+.gd{position:absolute;pointer-events:none;z-index:6}.gd.v{top:0;bottom:0;width:0;border-left:1px dashed #e8447f8c}.gd.h{left:0;right:0;height:0;border-top:1px dashed #e8447f8c}.gd.on{border-style:solid;border-color:#e8447f;border-width:1.5px}.gd.v.on{border-width:0 0 0 1.5px}.gd.h.on{border-width:1.5px 0 0}
+.cv .bar #gr[aria-pressed=true]{background:#e8447f;color:#fff}
+@media(max-width:560px){.cv .bar #gr,.cv .bar #pv{font-size:0;gap:0;padding:7px 9px}}
 </style></head><body>
 <div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2 id="gH">Login admin dulu</h2><p class="mute" id="gP">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin" id="gA">Ke halaman admin</a></div>
 <div class="lb hide" id="app">
-<div class="cv"><div class="bar"><a href="admin#frame" id="bk0" data-ic="back">Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil" aria-label="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar" aria-label="Perbesar">+</button><button id="zf">Pas</button><button id="pv" data-ic="eye">Pratinjau</button></div>
+<div class="cv"><div class="bar"><a href="admin#frame" id="bk0" data-ic="back">Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil" aria-label="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar" aria-label="Perbesar">+</button><button id="zf">Pas</button><button id="gr" aria-label="Garis bantu" data-ic="garis" aria-pressed="true" title="Garis bantu: tampil/sembunyi (G)">Garis</button><button id="pv" aria-label="Pratinjau" data-ic="eye">Pratinjau</button></div>
 <div class="wrap" id="wrap"><div class="stage" id="stg"><canvas class="bg" id="bgc"></canvas></div></div>
-<div class="kb"><kbd>1</kbd>–<kbd>5</kbd> tambah kotak · <kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>Panah</kbd> geser</div></div>
+<div class="kb"><kbd>1</kbd>–<kbd>5</kbd> tambah kotak · <kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>Panah</kbd> geser · <kbd>G</kbd> garis bantu · tahan <kbd>Alt</kbd> buat lepas snap</div></div>
 <aside class="side">
 <div class="nmw"><label class="f" for="nm">Nama frame</label><input class="inp" id="nm" maxlength="60" placeholder="mis. Pink Ribbon 3 Pose"></div>
 <div class="tb" id="tb" role="tablist"><button data-t="slot" class="on" role="tab"><i>1</i><span>Kotak foto</span></button><button data-t="bg" role="tab"><i>2</i><span>Background</span></button><button data-t="vek" role="tab"><i>3</i><span>Hiasan</span></button><button data-t="det" role="tab"><i>4</i><span>Detail</span></button></div>
