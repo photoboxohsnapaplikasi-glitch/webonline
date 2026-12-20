@@ -4,17 +4,23 @@ import { CFG } from './config.js';
 const q = new URLSearchParams(location.search);
 const KUNCI = 'kb_teks', UMUR = 300000;
 const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
-const hal = (location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '') || 'index').split('/').pop();
+const hal = (location.pathname.replace(/^\/en(?=\/|$)/, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/, '') || 'index').split('/').pop();
 const LEWATI = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TEXTAREA']);
 const asli = new WeakMap(), diset = new WeakMap(), asliAttr = new WeakMap();
+const EN = window.LDP?.lang === 'en';
 let peta = new Map(), pita = [], judul = null, disembunyikan = new Set();
 
 function siapkan(d) {
   d = d || {};
   const r = Array.isArray(d.teks) ? d.teks : [];
   peta = new Map();
-  for (const x of r) if (x && (x.h === '*' || x.h === hal) && norm(x.a)) { const k = norm(x.a); if (x.h === hal || !peta.has(k)) peta.set(k, norm(x.b)); }
-  pita = (Array.isArray(d.teksBaru) ? d.teksBaru : []).filter((x) => x && (x.h === '*' || x.h === hal) && norm(x.t));
+  const set = (k, v, x) => { if (k && (x.h === hal || !peta.has(k))) peta.set(k, v); };
+  for (const x of r) if (x && (x.h === '*' || x.h === hal) && norm(x.a)) {
+    const k = norm(x.a), b = norm(x.b), e = norm(x.e);
+    if (!EN) set(k, b, x);
+    else if (e || b === '') { const v = b === '' ? '' : e; set(k, v, x); const t = norm(window.LDP.t(k)); if (t !== k) set(t, v, x); }
+  }
+  pita = (Array.isArray(d.teksBaru) ? d.teksBaru : []).filter((x) => x && (x.h === '*' || x.h === hal) && norm(x.t)).map((x) => ({ ...x, t: EN ? norm(x.te) || x.t : x.t, en: EN && !!norm(x.te) }));
 }
 function teks(n) {
   const p = n.parentNode;
@@ -51,7 +57,7 @@ function pasangPita() {
   if (!pita.length) return;
   if (!document.getElementById('kbInfoCss')) document.head.insertAdjacentHTML('beforeend', '<style id="kbInfoCss">.kb-info{box-sizing:border-box;width:calc(100% - 28px);max-width:960px;margin:12px auto;padding:10px 16px;border-radius:14px;background:#ffe3ec;border:1px solid #f9a8d4;color:#9d174d;font-weight:700;font-size:.92rem;line-height:1.5;text-align:center;white-space:pre-line}</style>');
   const host = document.querySelector('main') || document.body;
-  [...pita].reverse().forEach((x) => { const d = document.createElement('div'); d.className = 'kb-info'; d.dataset.kbSkip = '1'; d.setAttribute('role', 'note'); d.textContent = norm(x.t); host.prepend(d); });
+  [...pita].reverse().forEach((x) => { const d = document.createElement('div'); d.className = 'kb-info' + (x.en ? ' notranslate' : ''); d.dataset.kbSkip = '1'; d.setAttribute('role', 'note'); d.textContent = norm(x.t); host.prepend(d); });
 }
 function terapkan(d) {
   siapkan(d);

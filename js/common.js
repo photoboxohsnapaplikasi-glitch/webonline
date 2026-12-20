@@ -73,11 +73,16 @@ export const gallery = {
 /* ---------- kerangka halaman ---------- */
 const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['paket', 'Paket'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
+function langHTML() {
+  const L = window.LDP, en = L?.lang === 'en';
+  if (!L) return '';
+  return `<div class="lang notranslate" translate="no" role="group" aria-label="Language / Bahasa"><a data-lang="id" lang="id" hreflang="id" href="${L.alt('id')}" class="${en ? '' : 'on'}"${en ? '' : ' aria-current="true"'} title="Bahasa Indonesia">ID</a><a data-lang="en" lang="en" hreflang="en" href="${L.alt('en')}" class="${en ? 'on' : ''}"${en ? ' aria-current="true"' : ''} title="English">EN</a></div>`;
+}
 function hdrHTML(flow = false) {
   const here = location.pathname.split('/').pop() || './';
   return `<header class="hdr"><div class="wrap">${LOGO}
 <nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here || (flow && u === 'bilik') ? 'on' : ''}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<div class="row">${flow ? '' : '<a class="btn pri sm cta" href="bilik">Gas foto</a>'}<a class="sq akun" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
+<div class="row">${flow ? '' : '<a class="btn pri sm cta" href="bilik">Gas foto</a>'}${langHTML()}<a class="sq akun" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
 }
 let navSiap = false;
 function pasangNav() {

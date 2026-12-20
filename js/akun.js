@@ -33,7 +33,7 @@ async function buatNonce() {
 
 // Tombol resmi Google di ldp.ohsnap.id, jadi Google menampilkan "lanjutkan ke ldp.ohsnap.id".
 // Default habis login langsung ke dashboard (/profil). tetap: true = jangan pindah halaman (dipakai di halaman kamera biar foto nggak hilang). Resolve true kalau berhasil login.
-export async function loginGoogle(balik = location.origin + '/profil', { tetap = false, pesan = '', judul = '' } = {}) {
+export async function loginGoogle(balik = location.origin + (window.LDP?.lang === 'en' ? '/en' : '') + '/profil', { tetap = false, pesan = '', judul = '' } = {}) {
   if (!CFG.googleClientId) return loginAlih(balik);
   try { await muatGsi(); } catch { return loginAlih(balik); }
   let beres = false, lepas; const hasil = new Promise((r) => { lepas = r; });
