@@ -25,7 +25,7 @@ function buatSeksi() {
     $('[data-sx=simpan]', sec).onclick = () => simpanG(g);
     $('[data-sx=reset]', sec).onclick = async () => { if (!(await confirmBox('Pakai pengaturan bawaan?', 'Isi ' + j + ' balik ke bawaan web. Belum tersimpan sampai kamu klik Simpan.', 'Pakai bawaan'))) return; for (const x of KUNCI[g]) D[x] = salin(BAWAAN[x]); tandai(g); gambar(g); };
   }
-  const un = $('[data-p="unduh"]');
+  const un = $('[data-p="premium"]');
   un.insertAdjacentHTML('afterend', `<section data-p="iklan" class="hide"><div class="top"><div><h2>Iklan download</h2><p class="mute small" style="margin:0">Tampil sebelum pengunjung download versi standar (gratis). Premium tidak melihat iklan.</p></div></div>
 <form class="pnl col" id="ikF"><label class="chk"><input type="checkbox" id="ikA"> Tampilkan iklan ini</label>
 <p class="small mute" style="margin:0">Kalau mati atau gambarnya kosong, pengunjung tetap menunggu beberapa detik dengan promo cetak Oh Snap.</p>
@@ -33,7 +33,6 @@ function buatSeksi() {
 <div><label class="f">Lama tunggu sebelum tombol download aktif (detik)</label><input class="inp" id="ikD" type="number" min="3" max="30" value="5"></div></div>
 <label class="f">Gambar iklan (JPG/PNG/WebP, disarankan 1200×800)</label><img id="ikV" alt="Pratinjau iklan" class="hide" style="max-width:360px;width:100%;border:1px solid var(--bd);border-radius:12px"><input class="inp" type="file" id="ikG" accept="image/png,image/jpeg,image/webp">
 <div class="row"><button class="btn pri">Simpan iklan</button><button type="button" class="btn sm" id="ikH">Hapus gambar</button></div></form></section>`);
-  un.remove();
 }
 async function simpanG(g) {
   const s = { ...(ctx.cur().sesi || {}) };
