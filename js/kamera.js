@@ -434,12 +434,12 @@ async function buatLive() {
   if (liveCache?.kunci === kunci) return liveCache.blob;
   const vids = await Promise.all(S.shots.map((_, i) => muatVideo(klip[i])));
   const sc = sess.kind === 'kustom' ? Math.min(1, 1600 / Math.max(sess.frame.w, sess.frame.h)) : sess.kind === 'strip' ? 1 : .8;
-  const f0 = gambarFrame(S.shots, sc), cv = document.createElement('canvas'); cv.width = f0.width & ~1; cv.height = f0.height & ~1;
-  const g = cv.getContext('2d'), k = cv.width / outCanvas.width, st = cv.captureStream(30), ch = [];
+  const dbl = sess.kind === 'strip', f0 = gambarFrame(S.shots, sc), cv = document.createElement('canvas'); cv.width = (f0.width * (dbl ? 2 : 1)) & ~1; cv.height = f0.height & ~1;
+  const dw = dbl ? cv.width / 2 : cv.width, g = cv.getContext('2d'), k = dw / outCanvas.width, st = cv.captureStream(30), ch = [];
   const rec = new MediaRecorder(st, { ...(LMIME ? { mimeType: LMIME } : {}), videoBitsPerSecond: 8e6 });
   rec.ondataavailable = (e) => e.data.size && ch.push(e.data);
   await Promise.all(vids.map((v) => v?.play().catch(() => { })));
-  const gambar = () => { const f = gambarFrame(S.shots.map((s, i) => (vids[i]?.readyState >= 2 ? vids[i] : s)), sc); g.drawImage(f, 0, 0, cv.width, cv.height); lapisan(g, k); };
+  const gambar = () => { const f = gambarFrame(S.shots.map((s, i) => (vids[i]?.readyState >= 2 ? vids[i] : s)), sc); for (const x of dbl ? [0, dw] : [0]) { g.save(); g.translate(x, 0); g.drawImage(f, 0, 0, dw, cv.height); lapisan(g, k); g.restore(); } };
   gambar(); rec.start(); const t0 = performance.now();
   await new Promise((res) => { const step = () => { gambar(); if (performance.now() - t0 < 5000) setTimeout(step, 33); else res(); }; step(); });
   const blob = await new Promise((res) => { rec.onstop = () => res(new Blob(ch, { type: rec.mimeType || 'video/webm' })); rec.stop(); });
