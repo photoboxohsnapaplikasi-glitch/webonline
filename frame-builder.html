@@ -46,7 +46,7 @@ body{background:#fff;overflow:hidden}
 
 .tb button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px}.tb i{font:800 .7rem/1 var(--ft);font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--bd)}.tb button.on i{background:var(--acc);color:#fff;box-shadow:none}.tb span{font-size:.78rem}
 .lc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}.lc button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:7px 0;border-radius:12px;border:1.5px solid var(--bd);font-size:.7rem;font-weight:700;color:var(--mute)}.lc button b{font:800 1.05rem/1.1 var(--fd);color:var(--ink)}.lc button:hover,.lc button:focus-visible{border-color:var(--acc);background:var(--soft)}
-.add{width:100%;justify-content:center;margin-top:12px;box-sizing:border-box}.nx{width:100%;justify-content:center;margin-top:18px;box-sizing:border-box;background:var(--ink);color:#fff;border-color:var(--ink)}.nx:hover,.nx:focus-visible{background:#000;color:#fff;border-color:#000}
+.ad2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.add{width:100%;justify-content:center;box-sizing:border-box}.nx{width:100%;justify-content:center;margin-top:18px;box-sizing:border-box;background:var(--ink);color:#fff;border-color:var(--ink)}.nx:hover,.nx:focus-visible{background:#000;color:#fff;border-color:#000}
 .si b{white-space:nowrap}.si small{white-space:nowrap}.si button{width:26px;height:26px;justify-content:center;align-items:center;padding:0!important}
 .err button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:700}
 .gd{position:absolute;pointer-events:none;z-index:6}.gd.v{top:0;bottom:0;width:0;border-left:1px dashed #e8447f8c}.gd.h{left:0;right:0;height:0;border-top:1px dashed #e8447f8c}.gd.on{border-style:solid;border-color:#e8447f;border-width:1.5px}.gd.v.on{border-width:0 0 0 1.5px}.gd.h.on{border-width:1.5px 0 0}
@@ -67,7 +67,8 @@ body{background:#fff;overflow:hidden}
 <p class="hint">Kotak yang lagi dipilih langsung ikut berubah bentuk.</p>
 <h4>Mulai cepat</h4><div class="lc" id="lc"><button data-n="1"><b>1</b>foto</button><button data-n="2"><b>2</b>foto</button><button data-n="3"><b>3</b>foto</button><button data-n="4"><b>4</b>foto</button><button data-n="6"><b>6</b>foto</button></div>
 <p class="hint">Ganti semua kotak sekaligus, terus geser atau tarik pojoknya di kanvas.</p>
-<button class="btn sm add" id="slA" data-ic="plus">Tambah 1 kotak</button>
+<div class="ad2"><button class="btn sm add" id="slA" data-ic="plus">Tambah 1 kotak</button><button class="btn sm add" id="rp" data-ic="wand">Rapikan otomatis</button></div>
+<p class="hint">Rapikan otomatis: semua kotak jadi sama besar, rata tengah, jaraknya sama. Ganti ukuran foto juga langsung dirapiin.</p>
 <h4>Semua kotak <span id="slN">0</span></h4>
 <div class="sll" id="sll"></div>
 <div id="slE" class="hide pe"><div class="row between"><b id="slT">Kotak 1</b><div class="row" style="gap:6px"><button class="btn sm" id="slD" data-ic="copy">Duplikat</button><button class="btn sm" id="slX" data-ic="trash">Hapus</button></div></div>

@@ -28,7 +28,7 @@ function ubahUkuran(uk, or) {
   const [w, h] = dimensi(uk, or), kx = w / S.w, ky = h / S.h;
   S.slots = S.slots.map((s) => ({ ...s, x: s.x * kx, y: s.y * ky, w: s.w * kx, h: s.h * ky }));
   const kv = Math.min(kx, ky); S.vek = S.vek.map((v) => ({ ...v, x: (v.x + v.w / 2) * kx - v.w * kv / 2, y: (v.y + v.h / 2) * ky - v.h * kv / 2, w: v.w * kv, h: v.h * kv }));
-  Object.assign(S, { ukuran: uk, orientasi: or, w, h }); if (src) { gambarBg(); dirty = true; } else gambarBg();
+  Object.assign(S, { ukuran: uk, orientasi: or, w, h }); if (src) { gambarBg(); dirty = true; } else { gambarBg(); rapikanSemua(); }
   $('#uk').value = uk; chip($('#or'), or); ukI(); pas();
 }
 
@@ -125,18 +125,31 @@ $('#slF').onchange = () => { S.slots[sel].foto = +$('#slF').value; gambarSlot();
 $('#bk').onclick = (e) => { const b = e.target.closest('[data-b]'); if (!b) return; pilihBK(b.dataset.b); const s = S.slots[sel]; if (s) { s.bentuk = BK; rapikan(s); gambarSlot(); } };
 $('#slA').onclick = () => tambahSlot(BK);
 $('#slD').onclick = duplikat; $('#slX').onclick = hapusSlot;
+$('#rp').onclick = () => { rapikanSemua(); toast('Kotak foto udah dirapiin'); };
 $('#lc').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) layoutCepat(+b.dataset.n); };
-function layoutCepat(n) {
-  const strip = S.h / S.w >= 2.4, lan = S.w > S.h, mx = S.w * (strip ? .08 : .07), top = S.h * (strip ? .05 : .07), bot = S.h * (strip ? .15 : .17), gap = Math.min(S.w, S.h) * .035;
+// Susun kotak jadi grid rapi: ukuran sama, rata tengah, jarak sama. W = lebar area (setengah lembar untuk strip kembar).
+function susunGrid(list, X0 = 0, W = S.w) {
+  const n = list.length, strip = S.h / W >= 2.4, lan = W > S.h, mx = W * (strip ? .08 : .07), top = S.h * (strip ? .05 : .07), bot = S.h * (strip ? .15 : .17), gap = Math.min(W, S.h) * .035;
   const cols = strip ? 1 : n === 1 ? 1 : lan ? (n <= 4 ? 2 : 3) : (n <= 3 ? 1 : 2), rows = Math.ceil(n / cols);
-  const cw = (S.w - mx * 2 - gap * (cols - 1)) / cols, ch = (S.h - top - bot - gap * (rows - 1)) / rows;
-  S.slots = Array.from({ length: n }, (_, i) => {
+  const cw = (W - mx * 2 - gap * (cols - 1)) / cols, ch = (S.h - top - bot - gap * (rows - 1)) / rows;
+  return list.map((o, i) => {
     const c = i % cols, r = Math.floor(i / cols), sisa = n - r * cols < cols;
-    let x = sisa ? (S.w - (cw * (n - r * cols) + gap * (n - r * cols - 1))) / 2 + c * (cw + gap) : mx + c * (cw + gap), y = top + r * (ch + gap), w = cw, h = ch;
-    if (BK === 'circle') { const m = Math.min(w, h); x += (w - m) / 2; y += (h - m) / 2; w = h = m; }
-    return { x, y, w, h, bentuk: BK, foto: i + 1 };
+    let x = X0 + (sisa ? (W - (cw * (n - r * cols) + gap * (n - r * cols - 1))) / 2 + c * (cw + gap) : mx + c * (cw + gap)), y = top + r * (ch + gap), w = cw, h = ch;
+    if (o.bentuk === 'circle') { const m = Math.min(w, h); x += (w - m) / 2; y += (h - m) / 2; w = h = m; }
+    return { ...o, x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
   });
+}
+function layoutCepat(n) {
+  S.slots = susunGrid(Array.from({ length: n }, (_, i) => ({ bentuk: BK, foto: i + 1 })));
   S.atas = false; chip($('#ps'), 0); pilih(-1);
+}
+function rapikanSemua() {
+  if (!S.slots.length) return;
+  const urut = [...S.slots].sort((a, b) => (Math.abs(a.y - b.y) > Math.min(a.h, b.h) / 2 ? a.y - b.y : a.x - b.x)).map(({ bentuk, foto }) => ({ bentuk: bentuk || 'rect', foto }));
+  const hit = {}; urut.forEach((o) => { hit[o.foto] = (hit[o.foto] || 0) + 1; });
+  const kembar = S.h > S.w && Object.values(hit).every((v) => v === 2), unik = urut.filter((o, i) => urut.findIndex((p) => p.foto === o.foto) === i);
+  S.slots = kembar ? [...susunGrid(unik, 0, S.w / 2), ...susunGrid(unik, S.w / 2, S.w / 2)] : susunGrid(urut);
+  pilih(-1);
 }
 
 document.addEventListener('keydown', (e) => {
