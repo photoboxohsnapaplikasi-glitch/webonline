@@ -73,23 +73,28 @@ export const gallery = {
 /* ---------- kerangka halaman ---------- */
 const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['paket', 'Paket'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
+function hdrHTML(flow = false) {
+  const here = location.pathname.split('/').pop() || './';
+  return `<header class="hdr"><div class="wrap">${LOGO}
+<nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here || (flow && u === 'bilik') ? 'on' : ''}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<div class="row">${flow ? '' : '<a class="btn pri sm cta" href="bilik">Gas foto</a>'}<a class="sq akun" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
+}
+let navSiap = false;
+function pasangNav() {
+  if (navSiap) return; navSiap = true;
+  const setNav = (o) => { const nav = $('#nav'), bg = $('#bg'); if (!nav || !bg) return; nav.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); };
+  document.addEventListener('click', (e) => { if (e.target.closest?.('#bg')) setNav(!$('#nav')?.classList.contains('open')); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#nav')?.classList.contains('open')) { setNav(false); $('#bg')?.focus(); } });
+}
 export function shell() {
   document.documentElement.classList.add('js');
   setTimeout(pasangAkun);
   const main = $('main');
   if (main && !main.id) main.id = 'main';
   if (main && !$('.skip')) document.body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#main">Langsung ke isi</a>');
-  const here = location.pathname.split('/').pop() || './';
   const h = $('#hdr');
-  if (h) {
-    h.outerHTML = `<header class="hdr"><div class="wrap">${LOGO}
-<nav class="nav" id="nav">${NAV.map(([u, t]) => `<a href="${u}" class="${u === here ? 'on' : ''}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-<div class="row"><a class="btn pri sm cta" href="bilik">Gas foto</a><a class="sq akun" href="profil" title="Akun" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a><button class="sq burger" id="bg" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>`;
-    const nav = $('#nav'), bg = $('#bg');
-    const setNav = (o) => { nav.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); };
-    bg.onclick = () => setNav(!nav.classList.contains('open'));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); bg.focus(); } });
-  }
+  if (h) h.outerHTML = hdrHTML();
+  pasangNav();
   const f = $('#ftr');
   if (f) f.outerHTML = `<footer class="ftr"><div class="wrap">
 <div class="topf"><div>${LOGO}<p>${CFG.tagline}</p><div class="soc"><a href="https://instagram.com/${CFG.instagram}" target="_blank" rel="noopener" aria-label="Instagram @${CFG.instagram}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg></a><a href="https://www.tiktok.com/@${CFG.tiktok}" target="_blank" rel="noopener" aria-label="TikTok @${CFG.tiktok}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.3 4.3 5 4.5"/></svg></a><a href="https://wa.me/${CFG.wa}" target="_blank" rel="noopener" aria-label="WhatsApp Oh Snap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.8c0 2.8 3 6 6 6l1-1.6-2-1-1 .8c-.9-.4-1.8-1.3-2.2-2.2l.8-1-1-2z"/></svg></a></div></div><a class="btn pri" href="bilik">Gas foto</a></div>
@@ -146,7 +151,7 @@ async function pasangAkun() {
 export const LANGKAH = ['Mode', 'Ritme', 'Frame', 'Foto', 'Edit', 'Simpan'];
 export function flowHeader(step, back = './', label = LANGKAH[step - 1]) {
   const n = LANGKAH.length;
-  return `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari ${n}"><div class="pl"><b>${label}</b><span>Langkah ${step} dari ${n}</span></div><div class="pb">${LANGKAH.map((t, i) => `<i class="${i < step ? 'on' : ''}" title="${t}"></i>`).join('')}</div></div><a class="sq akun" href="profil" aria-label="Akun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></a></header>`;
+  return hdrHTML(true) + `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari ${n}"><div class="pl"><b>${label}</b><span>Langkah ${step} dari ${n}</span></div><div class="pb">${LANGKAH.map((t, i) => `<i class="${i < step ? 'on' : ''}" title="${t}"></i>`).join('')}</div></div><span class="sq fsp" aria-hidden="true"></span></header>`;
 }
 shell();
 
