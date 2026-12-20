@@ -18,6 +18,7 @@ function ke(n) {
   if (n === 3) gambarSlot();
   if (n === 4) ringkas();
   $('#wz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const h = $(`.ws[data-s="${n}"] h2`); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-n]'); if (b && !b.disabled) ke(+b.dataset.n); });
 
