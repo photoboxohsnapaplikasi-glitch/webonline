@@ -244,7 +244,7 @@ $('#gs').onsubmit=async e=>{e.preventDefault();toast(await admin.gantiSandi($('#
 let FR={frame:[],kategori:[]};
 $('#fFJ').innerHTML='<option value="">Semua jenis</option>'+JENIS.map(j=>`<option value="${j.id}">${j.nama}</option>`).join('');
 const isiKat=()=>{const v=$('#fFK').value;$('#fFK').innerHTML='<option value="">Semua kategori</option>'+FR.kategori.map(k=>`<option value="${k.id}">${esc(k.nama)} (${k.jumlah})</option>`).join('');$('#fFK').value=v};
-async function frames(){const r=await admin.frameSemua();if(!r)return toast('Gagal memuat frame');FR=r;isiKat();gridF()}
+async function frames(){const r=await admin.frameSemua();if(!r)return toast('Gagal memuat frame');FR={...r,frame:r.frame||[],kategori:r.kategori||[]};isiKat();gridF()}
 function gridF(){const q=$('#fQ').value.trim().toLowerCase(),k=+$('#fFK').value||0,j=$('#fFJ').value,st=$('#fFS').value,u=$('#fFU').value;
  let l=FR.frame.filter(f=>(!q||f.nama.toLowerCase().includes(q))&&(!k||f.kategori.includes(k))&&(!j||f.jenis.includes(j))&&(!st||(st==='r'?f.status==='review':st==='t'?f.status==='tolak':String(+f.aktif)===st)));
  const so={baru:(a,b)=>b.dibuat.localeCompare(a.dibuat),lama:(a,b)=>a.dibuat.localeCompare(b.dibuat),nama:(a,b)=>a.nama.localeCompare(b.nama),pakai:(a,b)=>b.dipakai-a.dipakai}[u];if(so)l=[...l].sort(so);
