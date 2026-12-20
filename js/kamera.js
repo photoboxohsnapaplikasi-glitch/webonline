@@ -110,10 +110,14 @@ function gambarFrame(shots, scale, filter = S.filter) {
   if (sess.kind === 'strip') return renderStrip(sess.style, shots, { filter, date: S.date, scale });
   return renderInstant(sess.style, shots, { ...S.opt, stickers: [], strokes: [], filter, date: S.date, scale });
 }
+function dobel(c) { // strip 2R -> pratinjau lembar 4R (2 strip berdampingan)
+  const d = document.createElement('canvas'); d.width = c.width * 2; d.height = c.height; const g = d.getContext('2d');
+  g.drawImage(c, 0, 0); g.drawImage(c, c.width, 0); return d;
+}
 function panel() {
   const n = need(), box = $('#fprev'); if (!box) return;
   $('#fcnt').textContent = `${Math.min(S.shots.length, n)} dari ${n}`;
-  try { const sc = sess.kind === 'strip' ? .5 : sess.kind === 'kustom' ? Math.min(1, 900 / Math.max(sess.frame.w, sess.frame.h)) : .45, c = gambarFrame(S.shots, sc); if (c) box.replaceChildren(c); } catch { }
+  try { const sc = sess.kind === 'strip' ? .5 : sess.kind === 'kustom' ? Math.min(1, 900 / Math.max(sess.frame.w, sess.frame.h)) : .45, c = gambarFrame(S.shots, sc); if (c) box.replaceChildren(sess.kind === 'strip' ? dobel(c) : c); } catch { }
   const th = $('#fthumbs'), sel = pilihan(); th.innerHTML = '';
   for (let i = 0; i < n; i++) {
     const b = el(`<button type="button" class="${S.shots[i] && i === sel ? 'on' : ''}" aria-label="Foto ${i + 1}" aria-pressed="${i === sel}"><span>${i + 1}</span></button>`);
@@ -222,7 +226,7 @@ $('#retakeOne').onclick = () => {
 $('#done').onclick = () => { if (lengkap() && !S.busy) showResult(); };
 
 /* ---------- hasil ---------- */
-let outCanvas, base, raf = 0;
+let outCanvas, base, kembar = null, raf = 0;
 const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const TFONT = [{ id: 'Bricolage Grotesque', name: 'Tegas', w: '800' }, { id: 'Kalam', name: 'Tulisan tangan', w: '700' }, { id: 'Gochi Hand', name: 'Santai', w: '400' }, { id: 'Newsreader', name: 'Klasik', w: 'italic 400' }, { id: 'Shadows Into Light', name: 'Tipis', w: '400' }, { id: 'Indie Flower', name: 'Imut', w: '400' }];
 const TF = (id) => TFONT.find((f) => f.id === id) || TFONT[0];
@@ -233,13 +237,15 @@ function render() {
   base = gambarFrame(S.shots, sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
   if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
     outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
-    const pv = $('#pv'); pv.innerHTML = ''; pv.append(outCanvas); bindCanvas(outCanvas);
+    const pv = $('#pv'); pv.innerHTML = ''; bindCanvas(outCanvas);
+    if (sess.kind === 'strip') { kembar = document.createElement('canvas'); kembar.width = Math.round(base.width / 2); kembar.height = Math.round(base.height / 2); kembar.setAttribute('aria-hidden', 'true'); const w = el('<div class="l4"></div>'); w.append(outCanvas, kembar); pv.append(w); } else { kembar = null; pv.append(outCanvas); }
   }
   compose(); $('#pv2').src = '';
 }
 function compose() { // foto dasar + coretan + stiker
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   lapisan(c);
+  if (kembar) kembar.getContext('2d').drawImage(outCanvas, 0, 0, kembar.width, kembar.height);
   outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
 }
 function lapisan(c, k = 1) {
@@ -356,7 +362,7 @@ function buildTools() {
 }
 
 /* ---------- cetak ---------- */
-const toCetak = (on) => { if (on) { qrLink = null; qrHd = false; } $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = outCanvas.toDataURL('image/jpeg', .9); langkah(on ? 6 : 5); window.scrollTo(0, 0); };
+const toCetak = (on) => { if (on) { qrLink = null; qrHd = false; } $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = hasilAkhir().toDataURL('image/jpeg', .9); langkah(on ? 6 : 5); window.scrollTo(0, 0); };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
 let lewatIklan = false;
 // Download standar (gratis): nonton iklan singkat dulu. Premium & developer langsung.
