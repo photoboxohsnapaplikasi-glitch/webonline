@@ -178,7 +178,23 @@ function cekrek() {
     src.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8; g.gain.value = gain;
     src.connect(f).connect(g).connect(ac.destination); src.start(t0 + at);
   };
-  klik(0, .05, 1.1, 3200); klik(.075, .09, .8, 1800);
+  // Cekrek DSLR: klik tirai buka, hentakan cermin, klik tirai tutup, sisa getar bodi.
+  const out = ac.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.connect(ac.destination);
+  const bising = (at, dur, gain, freq, q, tipe = 'bandpass', kurva = 4) => {
+    const n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, kurva);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = b; f.type = tipe; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain;
+    src.connect(f).connect(g).connect(out); src.start(t0 + at);
+  };
+  const dentum = (at, f0, f1, dur, gain) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur);
+    g.gain.setValueAtTime(gain, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + dur);
+    o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .02);
+  };
+  bising(0, .03, 1.5, 4500, 1.3); dentum(0, 190, 60, .1, 1); bising(.008, .08, .8, 1300, .7, 'lowpass', 3);
+  bising(.1, .035, 1.3, 3800, 1.2); dentum(.1, 160, 55, .09, .8); bising(.11, .16, .35, 900, .6, 'lowpass', 2);
 }
 // Live: klip pendek ~2,5 detik di tiap jepretan, nanti diputar di dalam frame.
 let klip = [], kr = null, kc = [];
@@ -243,6 +259,7 @@ function render() {
   compose(); $('#pv2').src = '';
 }
 function compose() { // foto dasar + coretan + stiker
+  daftarTx();
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   lapisan(c);
   if (kembar) kembar.getContext('2d').drawImage(outCanvas, 0, 0, kembar.width, kembar.height);
@@ -255,7 +272,17 @@ function lapisan(c, k = 1) {
   c.restore();
 }
 const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compose(); }); };
-const pilihStiker = (k) => { S.sel = k; const tx = k?.t != null, r = $(tx ? '#txs' : '#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $(tx ? '#txsv' : '#szv').textContent = r.value + '%'; } txEdit = tx ? k : null; if ($('#tx')) { $('#tx').value = tx ? k.t : ''; $('#txA').textContent = tx ? 'Ganti' : 'Tambah'; } };
+const pilihStiker = (k) => { S.sel = k; const tx = k?.t != null, r = $(tx ? '#txs' : '#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $(tx ? '#txsv' : '#szv').textContent = r.value + '%'; } txEdit = tx ? k : null; daftarTx(); };
+// Daftar teks di panel Teks: tap buat edit langsung, tombol silang buat hapus.
+let txSig = '';
+const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+function daftarTx() {
+  const box = $('#txL'); if (!box) return;
+  const L = S.opt.stickers.map((k, i) => [k, i]).filter(([k]) => k.t != null), on = txEdit;
+  const sig = L.map(([k, i]) => i + (k === on ? '*' : ':' + k.t)).join('|'); if (sig === txSig) return; txSig = sig;
+  $('#txLh').classList.toggle('hide', !L.length);
+  box.innerHTML = L.map(([k, i]) => `<div class="txi${k === on ? ' on' : ''}">${k === on ? `<input class="inp" data-e="${i}" maxlength="40" value="${esc(k.t)}" aria-label="Edit teks">` : `<button type="button" class="txb" data-s="${i}">${esc(k.t)}</button>`}<button type="button" class="txx" data-x="${i}" aria-label="Hapus teks ${esc(k.t)}" title="Hapus">${XI}</button></div>`).join('');
+}
 let savedOnce = false;
 async function showResult() {
   $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; langkah(5);
@@ -317,7 +344,7 @@ function buildTools() {
 <div data-p="Efek"><div class="efg" id="rF"></div></div>
 <div data-p="Stiker" class="hide"><p class="small mute">Tap stiker buat nambah. Seret di foto buat geser, tap 2x buat hapus. Tap stikernya dulu, terus atur ukurannya di bawah.</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
 <div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
-<div data-p="Teks" class="hide"><label class="f" for="tx">Tulis kata-katamu</label><div class="row" style="gap:8px"><input class="inp" id="tx" maxlength="40" placeholder="mis. kangen kamu" style="flex:1;min-width:0"><button class="btn sm pri" id="txA">Tambah</button></div><p class="small mute" style="margin:6px 0 0">Seret tulisan di foto buat geser, tap 2x buat hapus. Tap sekali buat ganti isi, font, warna, atau ukurannya.</p><label class="f">Font</label><div class="chips" id="txF"></div><label class="f">Warna</label><div class="row" id="txC"></div><label class="f">Ukuran <b id="txsv">9%</b></label><input type="range" class="rng" id="txs" min="3" max="25" value="9"><label class="row" style="margin-top:8px"><input type="checkbox" id="txO"> Garis tepi biar kebaca</label></div>
+<div data-p="Teks" class="hide"><label class="f" for="tx">Tulis kata-katamu</label><div class="row" style="gap:8px"><input class="inp" id="tx" maxlength="40" placeholder="mis. kangen kamu" style="flex:1;min-width:0"><button class="btn sm pri" id="txA">Tambah</button></div><label class="f hide" id="txLh">Teks kamu</label><div class="txl" id="txL"></div><p class="small mute" style="margin:6px 0 0">Tap teks di daftar atau di foto buat ganti isi, font, warna, atau ukurannya. Seret di foto buat geser.</p><label class="f">Font</label><div class="chips" id="txF"></div><label class="f">Warna</label><div class="row" id="txC"></div><label class="f">Ukuran <b id="txsv">9%</b></label><input type="range" class="rng" id="txs" min="3" max="25" value="9"><label class="row" style="margin-top:8px"><input type="checkbox" id="txO"> Garis tepi biar kebaca</label></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
 <div data-p="Caption" class="hide"><label class="f">Tulisan (maks. 80)</label><input class="inp" id="cap" maxlength="80" placeholder="Tulis sesuatu yang manis…"></div>
 <div data-p="Tanggal" class="hide"><label class="row"><input type="checkbox" id="sd" checked> Tampilkan tanggal</label><label class="f">Lokasi</label><input class="inp" id="loc" maxlength="40" placeholder="mis. Yogyakarta"></div></div></div>`;
@@ -346,11 +373,18 @@ function buildTools() {
   $('#txs').oninput = (e) => { $('#txsv').textContent = e.target.value + '%'; ubahTx((k) => { k.s = Math.round(outCanvas.width * (+e.target.value) / 100); }); };
   $('#txA').onclick = async () => {
     const t = $('#tx').value.trim(); if (!t) return toast('Tulis dulu kata-katanya');
-    if (txEdit && S.opt.stickers.includes(txEdit)) { txEdit.t = t; await siapFont(txEdit); pilihStiker(null); S.sel = null; return compose(); }
     const W = outCanvas.width, H = outCanvas.height, n = S.opt.stickers.filter((x) => x.t != null).length;
     const k = { t, f: S.txF, c: S.txC, o: S.txO, x: W / 2, y: H * (.5 + ((n % 5) - 2) * .08), s: Math.round(W * (+$('#txs').value) / 100) };
-    await siapFont(k); S.opt.stickers.push(k); S.sel = k; $('#tx').value = ''; compose();
+    await siapFont(k); S.opt.stickers.push(k); pilihStiker(k); $('#tx').value = ''; compose();
   };
+  $('#txL').onclick = (e) => {
+    const x = e.target.closest('[data-x]'), s = e.target.closest('[data-s]');
+    if (x) { const k = S.opt.stickers[+x.dataset.x]; S.opt.stickers.splice(+x.dataset.x, 1); if (S.sel === k) pilihStiker(null); compose(); daftarTx(); return toast('Teks dihapus'); }
+    if (s) { pilihStiker(S.opt.stickers[+s.dataset.s]); compose(); const i = $('#txL [data-e]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  };
+  $('#txL').oninput = (e) => { const i = e.target.dataset.e; if (i == null) return; const k = S.opt.stickers[+i]; if (k) { k.t = e.target.value; siapFont(k).then(recompose); } };
+  $('#txL').onchange = (e) => { const i = e.target.dataset.e; if (i == null || e.target.value.trim()) return; S.opt.stickers.splice(+i, 1); pilihStiker(null); compose(); };
+  txSig = ''; daftarTx();
   $('#tx').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#txA').click(); } };
   if (k === 'instant') {
     sw($('#cols'), S.opt.bg, (c) => { S.opt.bg = c; render(); });

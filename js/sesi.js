@@ -7,7 +7,7 @@ import { BACKDROPS } from './latar.js';
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const BD = new Map(BACKDROPS.map((b) => [b.id, b.f]));
 export const BAWAAN = {
-  timerAktif: false, menit: 7, hitung: [3, 5, 10], hitungAwal: 3, batas: 0, kuotaStandar: 10, kuotaPremium: 2,
+  timerAktif: false, menit: 7, hitung: [3, 5, 7, 10], hitungAwal: 7, batas: 0, kuotaStandar: 10, kuotaPremium: 2,
   efek: salin(FILTERS),
   latar: BACKDROPS.map(({ id, name }) => ({ id, name })),
   warna: [...COLORS],
@@ -27,7 +27,7 @@ export function terapkanSesi(s = {}) {
   if (+s.menit >= 0 && s.menit !== '' && s.menit != null) SESI.menit = +s.menit;
   if (s.batas != null && s.batas !== '' && +s.batas >= 0) SESI.batas = Math.round(+s.batas);
   if (Array.isArray(s.hitung) && s.hitung.length) { SESI.hitung = s.hitung.map(Number).filter((n) => n > 0 && n <= 30).sort((a, b) => a - b); }
-  SESI.hitungAwal = SESI.hitung.includes(+s.hitungAwal) ? +s.hitungAwal : (SESI.hitung.includes(3) ? 3 : SESI.hitung[0]);
+  SESI.hitungAwal = SESI.hitung.includes(+s.hitungAwal) ? +s.hitungAwal : (SESI.hitung.includes(7) ? 7 : SESI.hitung[0]);
   if (Array.isArray(s.efek)) {
     const l = s.efek.filter((f) => f && !f.off && f.id).map(({ id, name, css, tint, vig, grain }) => ({ id, name, css: css || 'none', ...(tint ? { tint } : {}), ...(vig ? { vig } : {}), ...(grain ? { grain } : {}) }));
     if (!l.some((f) => f.id === 'none')) l.unshift({ id: 'none', name: 'Asli', css: 'none' });
