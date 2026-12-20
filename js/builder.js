@@ -36,7 +36,7 @@ function pas() { const r = $('#wrap').getBoundingClientRect(); z = Math.max(.05,
 function skala() { stg.style.width = S.w * z + 'px'; stg.style.height = S.h * z + 'px'; $('#zv').textContent = Math.round(z * 100) + '%'; gambarSlot(); gambarV(); }
 
 function gambarSlot() {
-  $$('.sl', stg).forEach((e) => e.remove()); gambarGaris();
+  $$('.sl', stg).forEach((e) => e.remove()); gambarGaris(); $('#ks').classList.toggle('hide', !!S.slots.length);
   S.slots.forEach((s, i) => {
     const d = document.createElement('div'); d.className = 'sl ' + (s.bentuk || 'rect') + (i === sel ? ' on' : ''); d.dataset.i = i;
     d.style.cssText = `--c:${WARNA[i % WARNA.length]};left:${s.x * z}px;top:${s.y * z}px;width:${s.w * z}px;height:${s.h * z}px`;
@@ -354,7 +354,7 @@ async function mulaiPelanggan() {
   Object.assign(S, { ukuran: '2R', orientasi: 'potret', tpl: { id: 'gradasi', c: PALET[0] } }); [S.w, S.h] = dimensi('2R', 'potret');
   $('#app').classList.remove('hide'); $('#uk').value = S.ukuran; chip($('#or'), S.orientasi); chip($('#ps'), 0);
   try { await document.fonts.load(FONT[0].css.replace('S', '40px')); } catch {}
-  gambarBg(); ukI(); layoutCepat(3); S.vek.push({ ...teksBaru('long distance', FONT[0].id), r: 0 }); { const v = S.vek[0]; v.x = (S.w - v.w) / 2; v.y = S.h * .92 - v.h / 2; }
+  gambarBg(); ukI(); pilih(-1); S.vek.push({ ...teksBaru('long distance', FONT[0].id), r: 0 }); { const v = S.vek[0]; v.x = (S.w - v.w) / 2; v.y = S.h * .92 - v.h / 2; }
   gambarTpl(); pas(); $('#sv').textContent = labelSv();
 }
 
