@@ -17,7 +17,9 @@ body{background:#fff;overflow:hidden}
 .kb{position:absolute;left:14px;bottom:14px;z-index:4;background:#00000080;color:#fff;font-size:.72rem;border-radius:10px;padding:8px 10px;line-height:1.6}.kb kbd{background:#ffffff26;border-radius:4px;padding:0 5px;font-family:inherit}
 .side{overflow:auto;border-left:1px solid var(--bd);padding:16px 16px 100px;background:#fff}
 .side h4{margin:18px 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
-.side h4:first-child{margin-top:0}.side .inp{padding:8px 11px;font-size:.88rem}
+.side h4:first-child{margin-top:0}.side h4{text-transform:none;letter-spacing:0;font-size:.9rem;font-weight:800;color:var(--ink)}
+.nmw{margin:0 0 12px}.nmw .f{margin-top:0}
+.side .inp{padding:8px 11px;font-size:.88rem}
 .chip{display:flex;gap:6px;flex-wrap:wrap}.chip button{all:unset;cursor:pointer;padding:6px 12px;border-radius:99px;border:1.5px solid var(--bd);font-weight:700;font-size:.8rem}.chip button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .hint{font-size:.76rem;color:var(--mute);margin:6px 0 0}
 .sll{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
@@ -28,7 +30,7 @@ body{background:#fff;overflow:hidden}
 .ft{position:fixed;right:0;bottom:0;width:360px;box-sizing:border-box;padding:12px 16px;background:#fff;border-top:1px solid var(--bd);border-left:1px solid var(--bd);display:flex;gap:8px}.ft .btn{flex:1}
 .err{font-size:.76rem;color:#b02a2a;margin:0 0 6px}
 @media(max-width:860px){.cv .bar{gap:6px;padding:8px 10px}.cv .bar a,.cv .bar button{padding:6px 9px;white-space:nowrap}#ttl,#zv{display:none}body{overflow:auto}.lb{grid-template-columns:1fr;height:auto}.cv{height:62vh}.side{border-left:0;padding-bottom:120px}.ft{width:100%}.kb{display:none}}
-.cv .bar a,.cv .bar button{display:inline-flex;align-items:center;gap:6px}.cv .bar .ic{width:16px;height:16px}.side h4{font-family:'Plus Jakarta Sans',sans-serif}
+.cv .bar a,.cv .bar button{display:inline-flex;align-items:center;gap:6px}.cv .bar .ic{width:16px;height:16px}.side h4{font-family:var(--fd)}
 
 .tb{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--soft);border-radius:14px;position:sticky;top:-16px;z-index:3;margin:-4px 0 4px}.tb button{all:unset;cursor:pointer;text-align:center;padding:8px 4px;border-radius:10px;font-weight:700;font-size:.8rem;color:var(--mute)}.tb button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(232,68,127,.16)}
 .bt5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.bt5 button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1.5px solid var(--bd);border-radius:12px;font-size:.72rem;font-weight:700}.bt5 svg{width:22px;height:22px;fill:#f9d3e0;stroke:var(--acc);stroke-width:1.6}.bt5 button.on{border-color:var(--acc);background:var(--soft)}.bt5 button.on svg{fill:var(--acc)}
@@ -41,6 +43,12 @@ body{background:#fff;overflow:hidden}
 .vk{position:absolute;cursor:move;z-index:4;display:grid;place-items:center;box-sizing:border-box}.vk img{width:100%;height:100%;pointer-events:none}.vk span.t{white-space:nowrap;pointer-events:none;line-height:1}.vk.on{outline:2px dashed #fff;outline-offset:2px;box-shadow:0 0 0 1px #0006}.vk .h{position:absolute;right:-8px;bottom:-8px;width:14px;height:14px;background:#fff;border:2px solid var(--acc);border-radius:50%;display:none;cursor:nwse-resize}.vk.on .h{display:block}
 .sl.oval{border-radius:50%}.sl.heart{border:0;background:none}.sl.heart::before{content:'';position:absolute;inset:0;background:color-mix(in srgb,var(--c) 45%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 100C15 75 0 50 0 30C0 10 15 0 28 0C40 0 48 8 50 18C52 8 60 0 72 0C85 0 100 10 100 30C100 50 85 75 50 100Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 100C15 75 0 50 0 30C0 10 15 0 28 0C40 0 48 8 50 18C52 8 60 0 72 0C85 0 100 10 100 30C100 50 85 75 50 100Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;z-index:-1}.sl.heart{isolation:isolate}
 .vis{display:grid;gap:8px}.vis button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1.5px solid var(--bd);border-radius:14px}.vis button b{font-size:.92rem}.vis button small{font-size:.78rem;color:var(--mute)}.vis button.on{border-color:var(--acc);background:var(--soft)}
+
+.tb button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px}.tb i{font:800 .7rem/1 var(--ft);font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--bd)}.tb button.on i{background:var(--acc);color:#fff;box-shadow:none}.tb span{font-size:.78rem}
+.lc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}.lc button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:7px 0;border-radius:12px;border:1.5px solid var(--bd);font-size:.7rem;font-weight:700;color:var(--mute)}.lc button b{font:800 1.05rem/1.1 var(--fd);color:var(--ink)}.lc button:hover,.lc button:focus-visible{border-color:var(--acc);background:var(--soft)}
+.add{width:100%;justify-content:center;margin-top:12px;box-sizing:border-box}.nx{width:100%;justify-content:center;margin-top:18px;box-sizing:border-box;background:var(--ink);color:#fff;border-color:var(--ink)}.nx:hover,.nx:focus-visible{background:#000;color:#fff;border-color:#000}
+.si b{white-space:nowrap}.si small{white-space:nowrap}.si button{width:26px;height:26px;justify-content:center;align-items:center;padding:0!important}
+.err button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:700}
 </style></head><body>
 <div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2 id="gH">Login admin dulu</h2><p class="mute" id="gP">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin" id="gA">Ke halaman admin</a></div>
 <div class="lb hide" id="app">
@@ -48,12 +56,15 @@ body{background:#fff;overflow:hidden}
 <div class="wrap" id="wrap"><div class="stage" id="stg"><canvas class="bg" id="bgc"></canvas></div></div>
 <div class="kb"><kbd>1</kbd>–<kbd>5</kbd> tambah kotak · <kbd>Del</kbd> hapus · <kbd>Ctrl</kbd>+<kbd>D</kbd> duplikat · <kbd>Panah</kbd> geser</div></div>
 <aside class="side">
-<div class="tb" id="tb" role="tablist"><button data-t="slot" class="on" role="tab">Kotak foto</button><button data-t="bg" role="tab">Background</button><button data-t="vek" role="tab">Vector</button><button data-t="det" role="tab">Detail</button></div>
+<div class="nmw"><label class="f" for="nm">Nama frame</label><input class="inp" id="nm" maxlength="60" placeholder="mis. Pink Ribbon 3 Pose"></div>
+<div class="tb" id="tb" role="tablist"><button data-t="slot" class="on" role="tab"><i>1</i><span>Kotak foto</span></button><button data-t="bg" role="tab"><i>2</i><span>Background</span></button><button data-t="vek" role="tab"><i>3</i><span>Hiasan</span></button><button data-t="det" role="tab"><i>4</i><span>Detail</span></button></div>
 <section data-tp="slot">
 <h4>Ukuran foto</h4><div class="row" style="gap:8px"><select class="inp" id="uk" style="flex:1" aria-label="Ukuran foto"></select><div class="chip" id="or"><button data-v="potret">Potret</button><button data-v="lanskap">Lanskap</button></div></div><p class="hint" id="ukI"></p>
 <h4>Bentuk kotak</h4><div class="bt5" id="bk"><button data-b="rect"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/></svg>Kotak</button><button data-b="round"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/></svg>Rounded</button><button data-b="circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>Bulat</button><button data-b="oval"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="7"/></svg>Oval</button><button data-b="heart"><svg viewBox="0 0 24 24"><path d="M12 21C6 17 3 13.5 3 9.6 3 6.6 5.2 4.5 7.8 4.5c1.8 0 3.2 1 4.2 2.6 1-1.6 2.4-2.6 4.2-2.6C18.8 4.5 21 6.6 21 9.6 21 13.5 18 17 12 21z"/></svg>Hati</button></div>
-<div class="bt2"><button class="btn sm pri" id="slA" data-ic="plus">Tambah kotak</button><div class="lc" id="lc" title="Layout cepat"><span>Layout</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="6">6</button></div></div>
-<p class="hint">Pilih bentuk dulu. Kalau ada kotak yang lagi dipilih, bentuknya langsung ikut berubah.</p>
+<p class="hint">Kotak yang lagi dipilih langsung ikut berubah bentuk.</p>
+<h4>Mulai cepat</h4><div class="lc" id="lc"><button data-n="1"><b>1</b>foto</button><button data-n="2"><b>2</b>foto</button><button data-n="3"><b>3</b>foto</button><button data-n="4"><b>4</b>foto</button><button data-n="6"><b>6</b>foto</button></div>
+<p class="hint">Ganti semua kotak sekaligus, terus geser atau tarik pojoknya di kanvas.</p>
+<button class="btn sm add" id="slA" data-ic="plus">Tambah 1 kotak</button>
 <h4>Semua kotak <span id="slN">0</span></h4>
 <div class="sll" id="sll"></div>
 <div id="slE" class="hide pe"><div class="row between"><b id="slT">Kotak 1</b><div class="row" style="gap:6px"><button class="btn sm" id="slD" data-ic="copy">Duplikat</button><button class="btn sm" id="slX" data-ic="trash">Hapus</button></div></div>
@@ -65,6 +76,7 @@ body{background:#fff;overflow:hidden}
 <div class="bt3" style="grid-template-columns:1fr;margin-top:8px"><button class="btn sm" id="det" data-ic="wand">Deteksi area transparan</button><button class="btn sm" id="pick" data-ic="target">Ambil warna jadi transparan</button></div>
 <label class="f" style="margin-top:8px">Toleransi warna <b id="tolV">30</b></label><input type="range" id="tol" min="0" max="120" value="30" style="width:100%" aria-label="Toleransi warna">
 <p class="hint" id="pickI">Upload PNG berlubang transparan, atau gambar dengan kotak warna polos, lalu deteksi otomatis.</p></details>
+<button class="btn sm nx" data-go="bg">Lanjut: background</button>
 </section>
 <section data-tp="bg" class="hide">
 <h4>Template background</h4><div class="tpl" id="tpl"></div>
@@ -73,21 +85,22 @@ body{background:#fff;overflow:hidden}
 <label class="btn sm" style="cursor:pointer;width:100%;box-sizing:border-box;text-align:center" data-ic="upload">Upload PNG / JPG / WebP (maks 8 MB)<input type="file" id="bgF" accept="image/png,image/jpeg,image/webp" hidden></label>
 <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" id="bgX" style="flex:1">Hapus gambar, balik ke template</button></div>
 <p class="hint">Gambar sendiri menimpa template.</p>
+<button class="btn sm nx" data-go="vek">Lanjut: hiasan</button>
 </section>
 <section data-tp="vek" class="hide">
-<h4>Tambah vector</h4><div class="vg" id="vg"></div>
-<h4>Tambah teks</h4><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" id="txI" maxlength="40" placeholder="mis. long distance, still us" style="flex:1;min-width:0" aria-label="Teks baru"><button class="btn sm" id="txA">Tambah</button></div>
+<h4>Vector</h4><div class="vg" id="vg"></div>
+<h4>Teks</h4><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" id="txI" maxlength="40" placeholder="mis. long distance, still us" style="flex:1;min-width:0" aria-label="Teks baru"><button class="btn sm" id="txA">Tambah</button></div>
 <div id="vE" class="hide pe"><div class="row between"><b id="vTl">Vector</b><div class="row" style="gap:6px"><button class="btn sm" id="vD" data-ic="copy">Duplikat</button><button class="btn sm" id="vX" data-ic="trash">Hapus</button></div></div>
 <div id="vTx" class="hide"><label class="f" for="vT">Teks</label><input class="inp" id="vT" maxlength="40"><label class="f" for="vF">Font</label><select class="inp" id="vF"></select></div>
 <label class="f">Warna</label><div class="sw8" id="vw"></div>
 <label class="f" for="vR">Putar <b id="vRv">0°</b></label><input type="range" id="vR" min="-180" max="180" value="0" style="width:100%">
 <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" id="vUp" style="flex:1">Bawa ke depan</button><button class="btn sm" id="vDn" style="flex:1">Kirim ke belakang</button></div></div>
 <p class="hint">Vector nempel di frame, di atas foto. Seret buat mindahin, tarik titik di pojok kanan bawah buat ubah ukuran.</p>
+<button class="btn sm nx" data-go="det">Lanjut: simpan</button>
 </section>
 <section data-tp="det" class="hide">
-<h4>Detail</h4><label class="f" for="nm">Nama frame *</label><input class="inp" id="nm" maxlength="60" placeholder="mis. Pink Ribbon 3 Pose">
-<div class="usr hide"><h4>Visibilitas</h4><div class="vis" id="vis"><button data-v="pribadi" class="on"><b>Pribadi</b><small>Langsung bisa kamu pakai. Cuma kamu yang lihat.</small></button><button data-v="publik"><b>Publik</b><small>Direview admin dulu, lalu tampil buat semua orang. Sambil nunggu, kamu tetap bisa pakai.</small></button></div></div>
-<div class="adm"><h4>Jenis layout <span class="mute small" style="font-weight:500">(kosongin = otomatis)</span></h4><div class="chip" id="jn"></div>
+<div class="usr hide"><h4 style="margin-top:0">Siapa yang bisa lihat?</h4><div class="vis" id="vis"><button data-v="pribadi" class="on"><b>Pribadi</b><small>Langsung bisa kamu pakai. Cuma kamu yang lihat.</small></button><button data-v="publik"><b>Publik</b><small>Direview admin dulu, lalu tampil buat semua orang. Sambil nunggu, kamu tetap bisa pakai.</small></button></div></div>
+<div class="adm"><h4 style="margin-top:0">Jenis layout <span class="mute small" style="font-weight:500">(kosongin = otomatis)</span></h4><div class="chip" id="jn"></div>
 <h4>Kategori <a href="admin#frame" class="small" style="text-transform:none;letter-spacing:0">kelola</a></h4><div class="chip" id="kt"></div><p class="hint" id="ktI"></p>
 <label class="row" style="gap:8px;margin-top:10px;font-weight:700;font-size:.88rem"><input type="checkbox" id="ev"> Frame event (diberi label Event)</label></div>
 </section>

@@ -14,7 +14,7 @@ let KAT = [], src = null, dirty = false, sel = -1, selV = -1, z = 1, pickMode = 
 const NAMA_BK = { rect: 'Kotak', round: 'Rounded', circle: 'Bulat', oval: 'Oval', heart: 'Hati' };
 const bgc = $('#bgc'), stg = $('#stg');
 
-const ukI = () => { const u = ukuranById(S.ukuran), [a, b] = u.inci, p = S.orientasi === 'lanskap'; $('#ukI').textContent = `${u.nama} ${p ? 'Lanskap' : 'Potret'} · ${p ? b : a}″×${p ? a : b}″ · ${S.w}×${S.h}px`; };
+const ukI = () => { const u = ukuranById(S.ukuran), [a, b] = u.inci, p = S.orientasi === 'lanskap'; $('#ukI').textContent = `${p ? 'Lanskap' : 'Potret'} ${p ? b : a}×${p ? a : b} inci` + (u.id === '2R' ? ' · hasil foto otomatis jadi lembar 4R isi 2 strip kembar' : ''); };
 const chip = (el, v, multi) => $$('button', el).forEach((b) => b.classList.toggle('on', multi ? v.includes(b.dataset.v) : b.dataset.v === String(v)));
 
 function gambarBg() {
@@ -43,7 +43,7 @@ function gambarSlot() {
     stg.append(d);
   });
   $('#slN').textContent = S.slots.length;
-  $('#sll').innerHTML = S.slots.map((s, i) => `<div class="si${i === sel ? ' on' : ''}" data-i="${i}" style="--c:${WARNA[i % WARNA.length]}"><i></i><b>Kotak ${i + 1} · Foto ${s.foto || i + 1}</b><small class="mute">${NAMA_BK[s.bentuk || 'rect']} ${Math.round(s.w)}×${Math.round(s.h)}</small><button data-a="u" title="Naik">${ic('up')}</button><button data-a="d" title="Turun">${ic('down')}</button><button data-a="x" title="Hapus">${ic('x')}</button></div>`).join('') || '<p class="hint">Belum ada kotak foto. Klik Tambah kotak atau pilih Layout 1–6.</p>';
+  $('#sll').innerHTML = S.slots.map((s, i) => `<div class="si${i === sel ? ' on' : ''}" data-i="${i}" style="--c:${WARNA[i % WARNA.length]}"><i></i><b>Kotak ${i + 1}</b><small class="mute">Foto ${s.foto || i + 1} · ${NAMA_BK[s.bentuk || 'rect']}</small><button data-a="u" title="Naik">${ic('up')}</button><button data-a="d" title="Turun">${ic('down')}</button><button data-a="x" title="Hapus">${ic('x')}</button></div>`).join('') || '<p class="hint">Belum ada kotak foto. Pilih Mulai cepat atau Tambah 1 kotak.</p>';
   const s = S.slots[sel]; $('#slE').classList.toggle('hide', !s);
   if (s) {
     $$('#slE [data-k]').forEach((x) => { if (document.activeElement !== x) x.value = Math.round(s[x.dataset.k]); });
@@ -214,8 +214,8 @@ async function susun() {
 }
 function cekValid() {
   const e = [];
-  if (!src && !S.tpl) e.push('background'); if (!S.slots.length) e.push('minimal 1 kotak foto'); if (!S.nama.trim()) e.push('nama di tab Detail');
-  $('#er').textContent = e.length ? 'Belum lengkap: ' + e.join(', ') : ''; $('#er').classList.toggle('hide', !e.length); $('#sv').disabled = !!e.length; return !e.length;
+  if (!S.slots.length) e.push(['minimal 1 kotak foto', 'slot']); if (!src && !S.tpl) e.push(['background', 'bg']); if (!S.nama.trim()) e.push(['nama frame', 'nm']);
+  $('#er').innerHTML = e.length ? 'Belum lengkap: ' + e.map(([t, g]) => `<button type="button" data-go="${g}">${t}</button>`).join(', ') : ''; $('#er').classList.toggle('hide', !e.length); $('#sv').disabled = !!e.length; return !e.length;
 }
 const labelSv = () => (JASA ? 'Kirim ke pembeli' : SAYA ? (S.vis === 'publik' ? 'Simpan & ajukan publik' : 'Simpan & pakai') : S.id ? 'Perbarui layout' : 'Simpan layout');
 async function simpanPelanggan(b) {
@@ -251,7 +251,9 @@ $('#sv').onclick = async () => {
 };
 
 // Tab
-$('#tb').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; $$('#tb button').forEach((x) => x.classList.toggle('on', x === b)); $$('[data-tp]').forEach((x) => x.classList.toggle('hide', x.dataset.tp !== b.dataset.t)); };
+const keTab = (t) => { $$('#tb button').forEach((x) => { x.classList.toggle('on', x.dataset.t === t); x.setAttribute('aria-selected', x.dataset.t === t); }); $$('[data-tp]').forEach((x) => x.classList.toggle('hide', x.dataset.tp !== t)); $('.side').scrollTop = 0; };
+$('#tb').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) keTab(b.dataset.t); };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'nm') { $('.side').scrollTop = 0; $('#nm').focus(); } else keTab(b.dataset.go); });
 
 // Template background
 function gambarTpl() {
@@ -315,7 +317,7 @@ async function mulaiPelanggan() {
   }
   document.title = 'Bikin frame | long distance photobox';
   $('#bk0').href = 'frame'; $('#bk0').lastChild.textContent = 'Frame-ku'; $('#bt0').href = 'frame'; $('#ttl').textContent = 'Bikin frame';
-  $('.usr').classList.remove('hide'); $('.adm').classList.add('hide');
+  $$('.usr').forEach((x) => x.classList.remove('hide')); $('.adm').classList.add('hide'); $('#tb [data-t=det] span').textContent = 'Simpan';
   Object.assign(S, { ukuran: '2R', orientasi: 'potret', tpl: { id: 'gradasi', c: PALET[0] } }); [S.w, S.h] = dimensi('2R', 'potret');
   $('#app').classList.remove('hide'); $('#uk').value = S.ukuran; chip($('#or'), S.orientasi); chip($('#ps'), 0);
   try { await document.fonts.load(FONT[0].css.replace('S', '40px')); } catch {}
