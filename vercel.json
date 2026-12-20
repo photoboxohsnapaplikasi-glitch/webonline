@@ -47,6 +47,11 @@
   ],
   "redirects": [
     {
+      "source": "/en/admin",
+      "destination": "/admin",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
