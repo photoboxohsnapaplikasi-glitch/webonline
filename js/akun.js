@@ -2,7 +2,7 @@
 import { supa } from './rt.js';
 import { perangkat } from './frameku.js';
 import { CFG } from './config.js';
-import { modal, esc } from './common.js';
+import { modal, esc, toast } from './common.js';
 import { ic } from './ikon.js';
 
 export const pernahLogin = () => localStorage.getItem('kb_login') === '1';
@@ -74,12 +74,41 @@ export async function sinkron(sesi = false) {
 export async function gerbangSesi() {
   const [{ SESI, muatSesi, jatahHabis }, fk] = await Promise.all([import('./sesi.js'), import('./frameku.js')]);
   await muatSesi();
-  try { if (await fk.akses()) return true; } catch {}
   let u = null; try { u = await pengguna(); } catch {}
-  if (u) { sinkron(); return true; }
+  if (u) { sinkron(); return gerbangProfil(fk); }
+  try { if (await fk.akses()) return true; } catch {}
   if (!jatahHabis()) return true;
   const d = modal(`<h3>Jatah tanpa login udah ${SESI.batas}x</h3><p class="mute">Mau lanjut foto? Login pakai Google dulu. Gratis, dan habis itu foto sepuasnya.</p><div class="row jc"><a class="btn" href="./">Ke beranda</a><button class="btn pri" id="jLog">Login pakai Google</button></div>`, { closable: false });
   d.box.querySelector('#jLog').onclick = () => loginGoogle(undefined, { judul: 'Lanjut foto? Masuk dulu', pesan: `Jatah tanpa login (${SESI.batas}x) udah kepakai. Login gratis, habis itu foto sepuasnya.` }).catch(() => {});
   return false;
+}
+// Setelah SESI_PROFIL kali sesi foto, akun wajib lengkapi profil sebelum foto lagi.
+export const SESI_PROFIL = 3;
+export const profilLengkap = (p) => ['nama', 'hp', 'kota', 'lahir'].every((k) => String(p?.[k] || '').trim());
+async function gerbangProfil(fk) {
+  let st = null; try { st = await fk.statusAkun(); } catch { return true; }
+  const p = st?.profil; if (!p || (+p.sesi || 0) < SESI_PROFIL || profilLengkap(p)) return true;
+  return new Promise((ok) => {
+    const d = modal(`<h3>Lengkapi profil dulu, yuk</h3><p class="mute small" style="margin:4px 0 10px">Kamu udah ${+p.sesi}x sesi foto. Biar bisa lanjut foto, isi data dirimu sekali aja. Nggak sampai semenit, kok.</p>
+<form id="gpF" class="col" style="gap:2px"><label class="f" for="gpN">Nama</label><input class="inp" id="gpN" required maxlength="80" autocomplete="name" value="${esc(p.nama || '')}">
+<label class="f" for="gpH">Nomor HP / WhatsApp</label><input class="inp" id="gpH" required inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" autocomplete="tel" value="${esc(p.hp || '')}">
+<label class="f" for="gpK">Kota</label><input class="inp" id="gpK" required maxlength="60" placeholder="mis. Cilacap" autocomplete="address-level2" value="${esc(p.kota || '')}">
+<label class="f" for="gpL">Tanggal lahir</label><input class="inp" id="gpL" type="date" required value="${esc(p.lahir || '')}">
+<button class="btn pri blk" style="margin-top:14px">Simpan &amp; lanjut foto</button></form><div class="row jc" style="margin-top:6px"><a class="btn sm flat" href="./">Nanti aja, ke beranda</a></div>`, { closable: false });
+    const f = d.box.querySelector('#gpF');
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = (id) => d.box.querySelector(id).value.trim();
+      const q = { nama: v('#gpN'), hp: v('#gpH'), kota: v('#gpK'), lahir: v('#gpL'), ig: p.ig || '' };
+      if (q.hp.replace(/\D/g, '').length < 9) return toast('Nomor HP-nya kurang lengkap');
+      const b = f.querySelector('button'); b.disabled = true;
+      try {
+        const sb = await supa(); const { data, error } = await sb.rpc('kb_profil_simpan', { p: q }); if (error || !data) throw 0;
+        localStorage.kb_nama = q.nama.split(' ')[0].slice(0, 24);
+        const l = JSON.parse(localStorage.getItem('kb_pembeli') || '{}'); localStorage.setItem('kb_pembeli', JSON.stringify({ ...l, nama: q.nama, hp: q.hp }));
+        d.close(); toast('Profil kesimpen. Gas foto!'); ok(true);
+      } catch { b.disabled = false; toast('Gagal nyimpen, coba lagi'); }
+    };
+  });
 }
 export const namaPengguna = (u) => u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email || '';

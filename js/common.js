@@ -118,6 +118,29 @@ export function shell() {
 }
 const GICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
 const loginKlik = async (e) => { e.preventDefault(); try { await (await import('./akun.js')).loginGoogle(); } catch { location.href = 'profil'; } };
+async function menuAkun(a, u, n) {
+  const ada = $('#akm'); if (ada) { ada.remove(); a.setAttribute('aria-expanded', 'false'); return; }
+  const { ic } = await import('./ikon.js');
+  const m = el(`<div class="akm" id="akm" role="menu" aria-label="Menu akun"><a class="akh" href="profil" role="menuitem"><b>${esc(n)}</b><small>${esc(u.email || '')}</small><span>Buka dashboard</span></a>
+<a role="menuitem" href="profil#status">${ic('gem')}<span>Status langganan</span><em id="akP" class="hide"></em></a><a role="menuitem" href="profil#profil">${ic('user')}<span>Profil</span></a><a role="menuitem" href="profil#masukan">${ic('mail')}<span>Masukan</span></a>
+<button type="button" role="menuitem" class="out" id="akOut">${ic('logout')}<span>Keluar</span></button></div>`);
+  document.body.append(m);
+  const r = a.getBoundingClientRect();
+  m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  a.setAttribute('aria-expanded', 'true');
+  const tutup = () => { m.remove(); a.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', luar, true); removeEventListener('keydown', esk); removeEventListener('resize', tutup); };
+  const luar = (e) => { if (!m.contains(e.target) && !a.contains(e.target)) tutup(); };
+  const esk = (e) => { if (e.key === 'Escape') { tutup(); a.focus(); } };
+  document.addEventListener('pointerdown', luar, true); addEventListener('keydown', esk); addEventListener('resize', tutup);
+  m.querySelectorAll('a').forEach((x) => x.addEventListener('click', tutup));
+  m.querySelector('a[href="profil#status"]')?.focus({ preventScroll: true });
+  m.querySelector('#akOut').onclick = async () => { const { keluar } = await import('./akun.js'); await keluar().catch(() => {}); tutup(); toast('Udah keluar'); setTimeout(() => location.reload(), 500); };
+  import('./frameku.js').then((fk) => fk.statusAkun()).then((s) => {
+    const p = m.querySelector('#akP'); if (!s || !p) return;
+    const h = s.paket !== 'free' && s.sampai ? Math.max(0, Math.ceil((new Date(s.sampai) - Date.now()) / 864e5)) : 0;
+    p.textContent = (s.nama || 'Free') + (h ? ' · ' + h + (window.LDP?.lang === 'en' ? (h === 1 ? ' day' : ' days') : ' hari') : ''); p.classList.remove('hide');
+  }).catch(() => {});
+}
 async function pasangAkun() {
   const els = $$('a.akun:not([data-ak])');
   if (!els.length) return;
@@ -131,6 +154,8 @@ async function pasangAkun() {
         els.forEach((a) => {
           a.classList.add('akun-on'); a.title = n; a.setAttribute('aria-label', 'Akun ' + n);
           a.innerHTML = f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer">` : `<b>${esc(n.charAt(0).toUpperCase())}</b>`;
+          a.setAttribute('aria-haspopup', 'menu'); a.setAttribute('aria-expanded', 'false');
+          a.onclick = (e) => { e.preventDefault(); menuAkun(a, u, n); };
         });
         return;
       }

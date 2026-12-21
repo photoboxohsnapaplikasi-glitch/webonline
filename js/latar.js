@@ -26,6 +26,7 @@ export async function loadSegmenter() {
 }
 const bgCache = new Map(); let maskC, personC;
 function bgCanvas(id, W, H) { const k = id + W; if (bgCache.has(k)) return bgCache.get(k); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.save(); g.scale(W / 960, H / 720); BACKDROPS.find((b) => b.id === id).f(g, 960, 720); g.restore(); bgCache.set(k, c); return c; }
+export function gambarLatar(ctx, id, W, H) { const b = BACKDROPS.find((x) => x.id === id); if (!b?.f) return false; ctx.drawImage(bgCanvas(id, W, H), 0, 0); return true; }
 // Menggambar bingkai `src` (kanvas W×H yang sudah dicerminkan) dengan latar pengganti ke ctx.
 export function composite(ctx, src, id, now) {
   const W = src.width, H = src.height;

@@ -1,7 +1,7 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, shareSheet, download, flowHeader, LANGKAH, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, sementara, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks } from './frames.js';
 import { muat, renderKustom, akses, hakSaya, pakaiJatah as pakaiPaket, tawarPaket, beliAddon, paketCfg, setelanPublik, masaTeks, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
-import { BACKDROPS, loadSegmenter, composite } from './latar.js';
+import { BACKDROPS, loadSegmenter, composite, gambarLatar } from './latar.js';
 import { muatSetelan } from './setelan.js';
 import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
 import { upload, putItem } from './awan.js';
@@ -130,10 +130,43 @@ function panel() {
 $('#bMirror').onclick = () => { S.mirror = !S.mirror; $('#bMirror').innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></svg> ' + (S.mirror ? 'Mirror' : 'No mirror'); $('#bMirror').classList.toggle('yel', S.mirror); };
 function applyFx() { const f = filterById(S.filter); tilesEl.style.filter = f.css; const fx = $('#fx'); fx.style.background = f.tint ? f.tint[0] : 'none'; fx.style.opacity = f.tint ? f.tint[1] : 0; fx.style.mixBlendMode = f.tint ? f.tint[2] : 'normal'; }
 function chips(box, items, cur, on) { box.innerHTML = ''; for (const it of items) { const b = el(`<button class="chip ${it.id === cur() ? 'on' : ''}">${esc(it.name)}</button>`); b.onclick = () => { on(it.id); $$('.chip', box).forEach((x) => x.classList.toggle('on', x === b)); }; box.append(b); } }
-const pakaiLatar = async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await Promise.all([loadSegmenter(), siapLatar(id)]); } catch { return toast('Latar ini belum bisa dipakai di browser ini'); } } S.latar = id; };
+const pakaiLatar = async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await Promise.all([loadSegmenter(), siapLatar(id)]); } catch { toast('Latar ini belum bisa dipakai di browser ini'); return false; } } S.latar = id; isiKontrol(); return true; };
+/* ---------- background: preview hasil tiap latar pakai kamera sekarang ---------- */
+const latarNama = (id) => (BACKDROPS.find((b) => b.id === id) || BACKDROPS[0] || { name: 'Tanpa' }).name;
+function gambarPreview(cv, id, segOk, kamera = true) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  if (camOn && kamera) {
+    const src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').drawImage(raw, 0, 0, W, H);
+    if (id === 'none' || !segOk) { g.drawImage(src, 0, 0); if (id !== 'none' && !segOk) { g.globalAlpha = .55; gambarLatar(g, id, W, H); g.globalAlpha = 1; } return; }
+    composite(g, src, id, performance.now()); return;
+  }
+  g.fillStyle = '#f3e3ea'; g.fillRect(0, 0, W, H);
+  if (id === 'blur') { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#d9c4cf'); gr.addColorStop(1, '#f6e7ee'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.filter = 'blur(6px)'; }
+  else gambarLatar(g, id, W, H);
+  g.filter = 'none'; g.fillStyle = 'rgba(61,31,51,.5)'; g.beginPath(); g.arc(W / 2, H * .42, H * .16, 0, 7); g.fill(); g.beginPath(); g.ellipse(W / 2, H * 1.02, W * .26, H * .4, 0, 0, 7); g.fill();
+}
 function isiKontrol() {
-  chips($('#filters'), FILTERS, () => S.filter, (id) => { S.filter = id; applyFx(); });
-  chips($('#latars'), BACKDROPS, () => S.latar, pakaiLatar);
+  const nm = $('#lNm'); if (nm) nm.textContent = latarNama(S.latar);
+  const sw = $('#lSw'); if (sw) gambarPreview(sw, S.latar, false, false);
+}
+async function bukaLatar() {
+  const m = modal(`<div class="lhd"><div><h3>Background</h3><p class="mute small">Geser ke samping, lihat hasil fotomu kalau pakai tiap background, terus tap yang paling cocok.</p></div><div class="lnav"><button type="button" data-g="-1" aria-label="Geser ke kiri">&#8249;</button><button type="button" data-g="1" aria-label="Geser ke kanan">&#8250;</button></div></div>
+<p class="small mute lnote" id="lNote">${camOn ? 'Nyiapin preview…' : 'Nyalain kamera dulu biar preview-nya pakai wajahmu.'}</p><div class="lpv" id="lpv" role="listbox" aria-label="Pilihan background"></div><div class="row jc" style="margin-top:6px"><button class="btn pri" data-close>Selesai</button></div>`);
+  m.box.classList.add('lbox');
+  const box = $('#lpv', m.box), cards = [];
+  for (const b of BACKDROPS) {
+    const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="240" height="180"></canvas><span>${esc(b.name)}${b.id === S.latar ? '<em>Dipakai</em>' : ''}</span></button>`);
+    c.onclick = async () => { if (!(await pakaiLatar(b.id))) return; cards.forEach(([x, bb]) => { const on = bb.id === b.id; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.querySelector('span').innerHTML = esc(bb.name) + (on ? '<em>Dipakai</em>' : ''); }); };
+    box.append(c); cards.push([c, b]);
+  }
+  $$('[data-g]', m.box).forEach((b) => b.onclick = () => box.scrollBy({ left: +b.dataset.g * box.clientWidth * .8, behavior: 'smooth' }));
+  let segOk = false;
+  await Promise.all(BACKDROPS.map((b) => siapLatar(b.id).catch(() => {})));
+  const gambarSemua = () => cards.forEach(([c, b]) => gambarPreview(c.querySelector('canvas'), b.id, segOk));
+  gambarSemua();
+  if (camOn) { try { await loadSegmenter(); segOk = true; } catch {} const n = $('#lNote', m.box); if (n) n.textContent = segOk ? 'Preview pakai kamera kamu sekarang, ke-update tiap detik.' : 'Browser ini belum bisa misahin badan dari latar, jadi preview-nya cuma perkiraan.'; }
+  const t = setInterval(() => { if (!m.box.isConnected) return clearInterval(t); if (camOn) gambarSemua(); }, 1000);
+  gambarSemua();
 }
 isiKontrol(); muatSesi().then(isiKontrol);
 /* ---------- timer sesi (dari pilih frame sampai foto kelar) ---------- */
@@ -148,8 +181,7 @@ const waktuHabis = async () => {
   $('#tmB', d.box).onclick = async () => { resetSesi(); await room?.leave(); location.href = 'gaya'; };
 };
 const tmr = pasangTimer(waktuHabis);
-$('#bFilter').onclick = () => { $('#filters').classList.toggle('hide'); $('#latars').classList.add('hide'); };
-$('#bLatar').onclick = () => { $('#latars').classList.toggle('hide'); $('#filters').classList.add('hide'); };
+$('#bLatar').onclick = () => bukaLatar().catch(() => toast('Preview background gagal dibuka'));
 $$('#zoom button').forEach((b) => b.onclick = () => { S.zoom = +b.dataset.z; $$('#zoom button').forEach((x) => x.classList.toggle('on', x === b)); });
 $('#bFlash').onclick = () => { S.flash = !S.flash; $('#bFlash').style.background = S.flash ? 'var(--acc2)' : ''; toast(S.flash ? 'Kilat layar nyala' : 'Kilat layar mati'); }; $('#bFlash').style.background = 'var(--acc2)';
 $('#file').onchange = async (e) => {
@@ -320,15 +352,15 @@ ${lg ? '' : '<button class="btn sm blk" id="mL" style="margin-top:10px">Login bi
   if (!lg) $('#mL', m.box).onclick = async () => { m.close(); try { if (await (await import('./akun.js')).loginGoogle(undefined, { tetap: true })) { toast('Udah login'); menuSimpan(); } } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
 }
 $('#saveMenu').onclick = menuSimpan;
-// Dinding Oh Snap: cuma kalau kotak "pajang" dicentang customer
+// Pajang di web: cuma kalau dicentang customer, lalu masuk antrean persetujuan admin
 let dipajang = false;
 async function pajang() {
   if (dipajang || !$('#pjg')?.checked) return; dipajang = true;
   try {
     const k = Math.min(1, 1400 / Math.max(outCanvas.width, outCanvas.height)), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height);
     const url = await upload(await canvasBlob(c, 'image/jpeg', .88), 'sorotan');
-    await putItem('sorotan', { url, nama: (localStorage.kb_nama || 'Anonim').slice(0, 24), cap: '' });
-    localStorage.kb_nspot = (+localStorage.kb_nspot || 0) + 1; toast('Fotomu ikut mejeng di Dinding Oh Snap');
+    await putItem('pajang', { url, nama: (localStorage.kb_nama || 'Anonim').slice(0, 24), cap: '' });
+    localStorage.kb_nspot = (+localStorage.kb_nspot || 0) + 1; toast('Fotomu dikirim ke admin. Tampil di beranda kalau udah di-approve');
   } catch { dipajang = false; }
 }
 
