@@ -282,7 +282,7 @@ $('#retakeOne').onclick = () => {
 $('#done').onclick = () => { if (lengkap() && !S.busy) showResult(); };
 
 /* ---------- hasil ---------- */
-let outCanvas, base, kembar = null, raf = 0;
+let outCanvas, base, raf = 0;
 const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const TFONT = [{ id: 'Bricolage Grotesque', name: 'Tegas', w: '800' }, { id: 'Kalam', name: 'Tulisan tangan', w: '700' }, { id: 'Gochi Hand', name: 'Santai', w: '400' }, { id: 'Newsreader', name: 'Klasik', w: 'italic 400' }, { id: 'Shadows Into Light', name: 'Tipis', w: '400' }, { id: 'Indie Flower', name: 'Imut', w: '400' }];
 const TF = (id) => TFONT.find((f) => f.id === id) || TFONT[0];
@@ -293,8 +293,8 @@ function render() {
   base = gambarFrame(S.shots, sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
   if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
     outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
-    const pv = $('#pv'); pv.innerHTML = ''; bindCanvas(outCanvas);
-    if (sess.kind === 'strip') { kembar = document.createElement('canvas'); kembar.width = Math.round(base.width / 2); kembar.height = Math.round(base.height / 2); kembar.setAttribute('aria-hidden', 'true'); const w = el('<div class="l4"></div>'); w.append(outCanvas, kembar); pv.append(w); } else { kembar = null; pv.append(outCanvas); }
+    bindCanvas(outCanvas);
+    $('#pv').replaceChildren(outCanvas);
   }
   compose(); $('#pv2').src = '';
 }
@@ -302,7 +302,6 @@ function compose() { // foto dasar + coretan + stiker
   daftarTx();
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   lapisan(c);
-  if (kembar) kembar.getContext('2d').drawImage(outCanvas, 0, 0, kembar.width, kembar.height);
   outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
 }
 function lapisan(c, k = 1) {
