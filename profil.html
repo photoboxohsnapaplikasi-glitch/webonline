@@ -46,33 +46,30 @@
   min-height:44px;padding:6px 2px;color:#5b2a46;font-size:.92rem;font-weight:700}
 .dash-gallery .ic{width:17px;height:17px;flex:none}
 .dash-print{
-  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;
-  background:#cabdff;overflow:hidden;pointer-events:none
+  position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;
+  padding:25px 32px 25px 8px;pointer-events:none
 }
 .dash-print::before{
-  content:"";position:absolute;inset:0;z-index:-1;
-  background:repeating-conic-gradient(#e2d9ff 0% 25%,transparent 0% 50%) 0 0/46px 46px;
-  mask-image:linear-gradient(125deg,#000,transparent 89%)
+  content:"";position:absolute;z-index:-1;inset:7% 6% 7% 0;
+  background:radial-gradient(ellipse at center,#f29dbc 0%,#f8bdd4 38%,transparent 72%)
 }
-.dash-print::after{
-  content:"";position:absolute;z-index:-1;width:min(96%,325px);height:64%;border-radius:50%;
-  background:#f7de8c;transform:rotate(-18deg)
-}
-.dash-strip{
-  position:relative;width:100px;padding:7px 7px 21px;display:grid;gap:5px;background:#fffdf4;
-  border-radius:4px;transform:rotate(-13deg) translateY(6px);box-shadow:0 12px 24px #4a285f45;
+.dash-photo{
+  position:relative;isolation:isolate;width:min(62%,212px);transform:rotate(-6deg);
   transition:transform .3s ease
 }
-.dash-strip + .dash-strip{transform:rotate(12deg) translateY(-8px);background:#f9b9d8}
-.dash-strip::before{
-  content:"";position:absolute;top:-7px;left:31%;width:40%;height:14px;
-  background:#b5e5c8e8;transform:rotate(-8deg)
+.dash-photo::before{
+  content:"";position:absolute;inset:3px;z-index:-1;
+  border:1px solid #c34b79;border-radius:8px;background:#c65280;
+  transform:translate(11px,4px) rotate(15deg);box-shadow:0 12px 24px #7d1d4940
 }
-.dash-strip + .dash-strip::before{background:#ffefb5ef;transform:rotate(6deg)}
-.dash-strip img{display:block;width:100%;height:62px;object-fit:cover}
+.dash-contact-sheet{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px 8px 22px;
+  border:1px solid #ffffffc9;border-radius:7px;background:#fff9f3;
+  box-shadow:0 12px 24px #7d1d4933
+}
+.dash-contact-sheet img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:2px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- #sesi:hover .dash-strip:first-child{transform:rotate(-17deg) translate(-3px,3px)}
- #sesi:hover .dash-strip:last-child{transform:rotate(16deg) translate(3px,-11px)}
+ #sesi:hover .dash-photo{transform:rotate(-3deg) translateY(-3px)}
 }
 #buat{background:#fff0f5;border-color:#edccd9;box-shadow:none}
 .dash-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -96,10 +93,10 @@
 @media(max-width:680px){
  #sesi{grid-template-columns:minmax(0,1fr) minmax(96px,31%);min-height:0}
  .dash-session{padding:21px 14px 21px 18px}
- .dash-print{gap:0}
- .dash-strip{width:48px;padding:4px 4px 11px;gap:4px}
- .dash-strip img{height:35px}
- .dash-strip::before{height:10px;top:-5px}
+ .dash-print{padding:14px 12px 14px 0}
+ .dash-photo{width:min(88%,104px)}
+ .dash-photo::before{transform:translate(4px,3px) rotate(12deg)}
+ .dash-contact-sheet{gap:3px;padding:4px 4px 11px;border-radius:5px}
  #sesi h2{font-size:2.18rem}
  #sesiL{font-size:.9rem;margin-bottom:12px}
  .dash-actions{gap:3px 10px}
@@ -111,7 +108,7 @@
 }
 @media(max-width:359px){
  #sesi{grid-template-columns:1fr}
- .dash-print{min-height:110px}
+ .dash-print{padding:8px 14px 24px}
 }
 </style></head><body>
 <div id="hdr"></div>
@@ -138,13 +135,13 @@
     </div>
   </div>
   <div class="dash-print" aria-hidden="true">
-    <div class="dash-strip">
-      <img src="/assets/demo/kamu-1.jpg" alt="" width="640" height="680" decoding="async">
-      <img src="/assets/demo/kamu-2.jpg" alt="" width="640" height="680" decoding="async">
-    </div>
-    <div class="dash-strip">
-      <img src="/assets/demo/doi-1.jpg" alt="" width="640" height="680" decoding="async">
-      <img src="/assets/demo/doi-2.jpg" alt="" width="640" height="680" decoding="async">
+    <div class="dash-photo">
+      <div class="dash-contact-sheet">
+        <img src="/assets/demo/kamu-1.jpg" alt="" width="640" height="680" decoding="async">
+        <img src="/assets/demo/doi-1.jpg" alt="" width="640" height="680" decoding="async">
+        <img src="/assets/demo/kamu-2.jpg" alt="" width="640" height="680" decoding="async">
+        <img src="/assets/demo/doi-2.jpg" alt="" width="640" height="680" decoding="async">
+      </div>
     </div>
   </div>
 </section>
