@@ -46,31 +46,51 @@
   min-height:44px;padding:6px 2px;color:#5b2a46;font-size:.92rem;font-weight:700}
 .dash-gallery .ic{width:17px;height:17px;flex:none}
 .dash-print{
-  position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;
-  padding:25px 32px 25px 8px;pointer-events:none
+  --booth-width:min(76%,270px);
+  --paper-width:min(42%,138px);
+  position:relative;isolation:isolate;display:grid;justify-items:center;align-content:center;
+  min-width:0;min-height:300px;padding:22px 18px 14px
 }
 .dash-print::before{
-  content:"";position:absolute;z-index:-1;inset:7% 6% 7% 0;
-  background:radial-gradient(ellipse at center,#f29dbc 0%,#f8bdd4 38%,transparent 72%)
+  content:"";position:absolute;z-index:-1;inset:5% 4% 11%;
+  background:radial-gradient(ellipse at 52% 55%,#e985ac 0%,#fac1d7 44%,transparent 72%)
 }
-.dash-photo{
-  position:relative;isolation:isolate;width:min(62%,212px);transform:rotate(-6deg);
-  transition:transform .3s ease
+.booth-body{
+  position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  width:var(--booth-width);min-height:110px;gap:10px;padding:14px 20px 28px;
+  border:1px solid #cc5a86;border-top-color:#fff0f6;border-radius:23px 23px 16px 16px;
+  background:linear-gradient(157deg,#ffe4ef 0%,#ef9cbd 50%,#e67eaa 100%);
+  box-shadow:inset 0 -6px #b6497540,inset 0 2px 2px #fff9,0 9px 17px #903d6540
 }
-.dash-photo::before{
-  content:"";position:absolute;inset:3px;z-index:-1;
-  border:1px solid #c34b79;border-radius:8px;background:#c65280;
-  transform:translate(11px,4px) rotate(15deg);box-shadow:0 12px 24px #7d1d4940
+.booth-body::after{
+  content:"";position:absolute;bottom:8px;left:17%;right:17%;height:6px;
+  border-radius:999px;background:#552039;box-shadow:0 1px #ffffff85
 }
+.booth-lens{
+  display:block;flex:none;width:clamp(48px,6.5vw,74px);aspect-ratio:1;border-radius:50%;
+  border:4px solid #834060;
+  background:radial-gradient(circle at 37% 32%,#f5b5db 1%,#97688b 7%,transparent 18%),
+    radial-gradient(circle,#301c41 13%,#633659 24%,#211326 39%,#6b4760 45%,#251729 53%,#140c18 66%);
+  box-shadow:0 0 0 3px #ffc0d8,0 4px 7px #67264155
+}
+.booth-detail{display:grid;justify-items:end;gap:5px;color:#712845;font:800 .9rem var(--fd)}
+.booth-light{
+  display:block;width:24px;height:9px;border-radius:3px;background:#fff1cf;
+  box-shadow:0 0 0 1px #b95c8470,0 0 7px #fff8
+}
+.booth-output{width:var(--paper-width);overflow:hidden;margin-top:-7px;padding:0 3px 12px}
 .dash-contact-sheet{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px 8px 22px;
-  border:1px solid #ffffffc9;border-radius:7px;background:#fff9f3;
-  box-shadow:0 12px 24px #7d1d4933
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:5px 5px 12px;
+  border:1px solid #fff;border-radius:0 0 5px 5px;background:#fffcf7;
+  box-shadow:0 5px 8px #7d1d4929
 }
-.dash-contact-sheet img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:2px}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- #sesi:hover .dash-photo{transform:rotate(-3deg) translateY(-3px)}
+.dash-contact-sheet img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:1px}
+.booth-demo{
+  min-height:40px;border:1px solid #cd7a9e;border-radius:999px;padding:6px 12px;
+  background:#fff5f9;color:#822346;font-size:.82rem;font-weight:750;cursor:pointer
 }
+.booth-demo:hover{background:#fff}
+.booth-demo[aria-disabled="true"]{cursor:progress}
 #buat{background:#fff0f5;border-color:#edccd9;box-shadow:none}
 .dash-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dash-shortcuts a{
@@ -91,12 +111,10 @@
 #galeri .kos{background:#ffffff9c;border-color:#a7cabb}
 @media(max-width:680px){.dash-shortcuts{grid-template-columns:1fr}}
 @media(max-width:680px){
- #sesi{grid-template-columns:minmax(0,1fr) minmax(96px,31%);min-height:0}
- .dash-session{padding:21px 14px 21px 18px}
- .dash-print{padding:14px 12px 14px 0}
- .dash-photo{width:min(88%,104px)}
- .dash-photo::before{transform:translate(4px,3px) rotate(12deg)}
- .dash-contact-sheet{gap:3px;padding:4px 4px 11px;border-radius:5px}
+ #sesi{grid-template-columns:1fr;min-height:0}
+ .dash-session{padding:20px 20px 0}
+ .dash-print{--booth-width:min(68%,216px);--paper-width:min(39%,116px);min-height:0;padding:14px 14px 18px}
+ .booth-body{min-height:85px;padding:10px 18px 20px}
  #sesi h2{font-size:2.18rem}
  #sesiL{font-size:.9rem;margin-bottom:12px}
  .dash-actions{gap:3px 10px}
@@ -105,10 +123,6 @@
  #kepala{padding:14px}
  .dhd{gap:12px}
  .dhd img,.dhd .ava{width:42px;height:42px}
-}
-@media(max-width:359px){
- #sesi{grid-template-columns:1fr}
- .dash-print{padding:8px 14px 24px}
 }
 </style></head><body>
 <div id="hdr"></div>
@@ -134,8 +148,12 @@
       <a class="dash-gallery" href="#galeri" data-ic="layers">Gallery</a>
     </div>
   </div>
-  <div class="dash-print" aria-hidden="true">
-    <div class="dash-photo">
+  <div class="dash-print">
+    <div class="booth-body" aria-hidden="true">
+      <span class="booth-lens"></span>
+      <span class="booth-detail"><i class="booth-light"></i>Oh Snap</span>
+    </div>
+    <div class="booth-output" aria-hidden="true">
       <div class="dash-contact-sheet">
         <img src="/assets/demo/kamu-1.jpg" alt="" width="640" height="680" decoding="async">
         <img src="/assets/demo/doi-1.jpg" alt="" width="640" height="680" decoding="async">
@@ -143,6 +161,7 @@
         <img src="/assets/demo/doi-2.jpg" alt="" width="640" height="680" decoding="async">
       </div>
     </div>
+    <button type="button" class="booth-demo" hidden>Cetak contoh</button>
   </div>
 </section>
 <section class="card dsec" id="buat" data-v="dash" aria-labelledby="buatH">
@@ -172,6 +191,7 @@
 </div></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
+import { scrollDashboard } from './js/dashboard-booth.js';
 import {$,$$,esc,toast,confirmBox,download,share,gallery,modal,CFG} from './js/common.js';import {putItem,notifWA} from './js/awan.js';import {ic} from './js/ikon.js';
 $$('[data-ic]').forEach(e=>{e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic));e.removeAttribute('data-ic')});
 const fkP=import('./js/frameku.js');let fk,P,ST=null,U=null;
@@ -239,5 +259,5 @@ $('#fbs').onclick=async()=>{const t=$('#fb').value.trim();if(!t&&!rate)return to
 /* tampilan: dashboard (sesi foto, buat frame, custom frame) atau menu dari dropdown akun */
 const VW={status:'status',tambah:'status',profil:'profil',masukan:'masukan',lain:'masukan'};
 function tampil(){const h=decodeURIComponent(location.hash.slice(1)),v=VW[h]||'dash';$$('[data-v]').forEach(x=>x.hidden=x.dataset.v!==v);$('#vbk').classList.toggle('hide',v==='dash');
- const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h === 'custom' ? 'cWa' : h);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),250);else scrollTo({top:0})}
+ const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h === 'custom' ? 'cWa' : h);if(t)scrollDashboard(t, location.hash);else scrollTo({top:0})}
 addEventListener('hashchange',tampil);tampil();</script><script type="module" src="js/teks.js"></script></body></html>
