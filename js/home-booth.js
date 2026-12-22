@@ -1,6 +1,6 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export async function enableDemo(paper, light, toggle) {
+export async function enableDemo(paper, light, toggle, nextPrint) {
   if (reducedMotion.matches) return;
   const [{ gsap }, motion] = await Promise.all([
     import('https://esm.sh/gsap@3.13.0'),
@@ -42,7 +42,9 @@ export async function enableDemo(paper, light, toggle) {
     printedOnce = true;
     lightMotion = motion?.animate(light, { transform: ['scale(1)', 'scale(1.12)', 'scale(1)'] }, { duration: .22 });
     printTimeline = gsap.timeline();
-    if (retract) printTimeline.to(paper, { yPercent: stowed, duration: .7, ease: 'sine.inOut' });
+    if (retract) {
+      printTimeline.to(paper, { yPercent: stowed, duration: .7, ease: 'sine.inOut' }).call(nextPrint);
+    }
     else printTimeline.set(paper, { yPercent: stowed });
     printTimeline
       .fromTo(light, { opacity: .5 }, { opacity: 1, duration: .16 })

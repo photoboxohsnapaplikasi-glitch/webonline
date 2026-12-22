@@ -65,6 +65,12 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 .tx .ac{display:flex;gap:6px}
 .tx .tg{display:inline-block;margin-left:6px;font-size:.68rem;font-weight:800;color:var(--acc)}.tx .en{display:grid;gap:4px;font-size:.78rem;color:var(--mute)}.tx .en .inp{font-size:.88rem}.tm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}.tb{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 @media(max-width:860px){.tx,.tm,.tb{grid-template-columns:1fr}.tx .ta{padding-top:0}}
+.cxrot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cxrot figure{margin:0;padding:10px;border:1px solid var(--bd);border-radius:14px;min-width:0;background:var(--card)}
+.cxrot .inp{width:100%;min-width:0;padding:8px;font-size:.85rem}
+.cxrot figcaption{text-align:center;font-size:.76rem;color:var(--mute);overflow-wrap:anywhere}
+.cxrot canvas{display:block;width:100%;height:auto;max-height:145px;object-fit:contain;margin:8px auto;border-radius:7px}
+@media(max-width:540px){.cxrot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
 <div class="gate"><form class="card col hide" id="awal"><div class="brandmark"><img src="assets/logo-ohsnap.png" alt="OH SNAP!"><div><b>OHSNAP PHOTOBOX</b><small>Backend</small></div></div><h3>Buat sandi admin</h3><p class="mute small">Sandi belum pernah dibuat. Siapa pun yang membuatnya pertama kali jadi admin, jadi lakukan sekarang. Minimal 8 karakter.</p><input class="inp" type="password" id="s1" minlength="8" required placeholder="Sandi baru" autocomplete="new-password"><button class="btn pri">Simpan sandi</button></form>
 <form class="card col hide" id="masuk"><div class="brandmark"><img src="assets/logo-ohsnap.png" alt="OH SNAP!"><div><b>OHSNAP PHOTOBOX</b><small>Backend</small></div></div><h3>Masuk backend</h3><p class="mute small">Masukkan sandi admin untuk melanjutkan</p><input class="inp" type="password" id="s0" required placeholder="Sandi admin" autocomplete="current-password"><button class="btn pri">Masuk</button></form></div>
@@ -176,8 +182,8 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <section data-p="akun" class="hide"><div class="top"><h2>Akun</h2></div>
 <form class="pnl col" id="gs"><h3>Ganti sandi</h3><label class="f" for="s2">Sandi baru (min. 8 karakter)</label><div class="row" style="gap:8px;flex-wrap:wrap"><input class="inp" type="password" id="s2" minlength="8" required autocomplete="new-password" style="flex:1;min-width:200px"><button class="btn pri">Ganti sandi</button></div></form>
 <div class="pnl"><p class="small mute" style="margin:0">Selama login di browser ini, kamu dihitung developer: semua fitur premium gratis dan aktivitasmu tidak ikut dihitung di statistik. Buat tes sebagai pengunjung, pakai tab Incognito.</p></div></section>
-<section data-p="contoh" class="hide"><div class="top"><div><h2>Foto contoh</h2><p class="mute small" style="margin:0">Foto orang di kolase beranda dan di deretan contoh frame</p></div><div class="row"><a class="btn sm" href="https://ldp.ohsnap.id/" target="_blank" rel="noopener" data-ic="open">Lihat di web</a><button class="btn sm pri" id="cxSv" data-ic="check" disabled>Simpan</button></div></div>
-<div class="g2 cxw"><div class="pnl"><div class="row between"><h3 style="margin:0">4 foto contoh</h3><span class="small mute" id="cxSt"></span></div><p class="small mute">Pakai foto portrait yang terang, wajah menghadap kamera. Setelah dipilih, fotonya bisa di-zoom dan digeser, lalu dipotong jadi 640×680 px.</p><div class="cxg" id="cxG"></div></div><div class="pnl"><h3>Pratinjau</h3><p class="small mute">Kolase di hero beranda, lalu contoh di deretan frame.</p><div class="cxp" id="cxPv"></div></div></div></section>
+<section data-p="contoh" class="hide"><div class="top"><div><h2>Foto contoh</h2><p class="mute small" style="margin:0">Atur foto dan enam frame yang bergantian tercetak di kamera beranda</p></div><div class="row"><a class="btn sm" href="https://ldp.ohsnap.id/" target="_blank" rel="noopener" data-ic="open">Lihat di web</a><button class="btn sm pri" id="cxSv" data-ic="check" disabled>Simpan</button></div></div>
+<div class="g2 cxw"><div class="pnl"><div class="row between"><h3 style="margin:0">4 foto contoh</h3><span class="small mute" id="cxSt" role="status"></span></div><p class="small mute">Pakai foto portrait yang terang, wajah menghadap kamera. Setelah dipilih, fotonya bisa di-zoom dan digeser, lalu dipotong jadi 640×680 px.</p><div class="cxg" id="cxG"></div></div><div class="pnl"><h3>Enam cetakan kamera</h3><p class="small mute">Empat foto di kiri dipakai di semua cetakan. Pilih frame unggahan yang aktif. Posisi otomatis diisi dari unggahan aktif yang belum terpilih, lalu frame bawaan jika kurang dari enam.</p><p class="small mute" id="cxFrameSt" role="status"></p><div class="cxrot" id="cxPv"></div></div></div></section>
 
 <section data-p="teks" class="hide"><div class="top"><div><h2>Teks web</h2><p class="mute small" style="margin:0">Ubah, sembunyikan, atau tambah teks yang tampil di web</p></div><div class="row"><a class="btn sm" id="tLihat" target="_blank" rel="noopener" data-ic="open">Lihat halaman</a><button class="btn sm pri" id="tSimpan" data-ic="check">Simpan</button></div></div>
 <div class="pnl"><div class="thd"><select class="inp" id="tH"></select><div class="seg" id="tTab"><button class="on" data-t="h">Teks halaman</button><button data-t="m">Teks lain<span class="n" id="tNM"></span></button><button data-t="b">Teks tambahan<span class="n" id="tNB"></span></button></div></div>
@@ -186,7 +192,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div data-tp="b" class="hide"><p class="mute small" style="margin-top:0">Tampil sebagai pita pengumuman di bagian atas halaman, misalnya info promo atau jam buka khusus.</p><div id="tB" class="col" style="gap:8px"></div><div class="row" style="margin-top:10px"><button class="btn sm" id="tBT" data-ic="plus">Tambah teks</button></div></div></div>
 <p class="small mute">Perubahan tampil untuk pengunjung paling lambat 5 menit setelah disimpan. Tombol Lihat halaman langsung menampilkan versi terbaru.</p></section>
 </main></div>
-<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';import {admin,sandiAdmin,gambarQR,setelanPublik,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
+<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import { jumlahCetakan, daftarFrameCetakan, buatCetakan, taruhCetakan } from './js/hero-prints.js';import {admin,sandiAdmin,gambarQR,setelanPublik,frameDaftar,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
@@ -292,24 +298,106 @@ $('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(
 const DEMO=[['kamu-1','Kamu','kiri atas'],['doi-1','Doi','kanan atas'],['kamu-2','Kamu','kiri bawah'],['doi-2','Doi','kanan bawah']];
 const defC=i=>'/assets/demo/'+DEMO[i][0]+'.jpg';
 let CX=null,cxUbah=false,cxN=0;
+let cxFrameIds=[],cxDaftar=[],cxSaving=false,cxUploading=false,cxRev=0,cxLoad=0;
 const cxSrc=i=>CX[i]||defC(i);
-function contoh(){if(!CX)CX=[0,1,2,3].map(i=>(Array.isArray(cur.contoh)&&cur.contoh[i])||'');cxRender()}
-function cxRender(){$('#cxG').innerHTML=DEMO.map(([,who,pose],i)=>`<figure class="cx"><div class="cxi"><img src="${esc(cxSrc(i))}" alt="${who}, ${pose}" width="640" height="680"></div><figcaption><b>${who}, ${pose}</b><span class="small mute">${CX[i]?'Foto kamu':'Foto bawaan'}</span></figcaption><div class="row"><label class="btn sm">${ic('upload')}Ganti<input type="file" accept="image/jpeg,image/png,image/webp" data-cx="${i}" hidden></label>${CX[i]?`<button type="button" class="btn sm" data-cxr="${i}">${ic('undo')}Pakai bawaan</button>`:''}</div></figure>`).join('');
- $('#cxSv').disabled=!cxUbah;$('#cxSt').textContent=cxUbah?'Belum disimpan':'Tersimpan';$('#cxSt').classList.toggle('warn',cxUbah);cxPrev()}
-async function cxPrev(){const n=++cxN;const imgs=await Promise.all([0,1,2,3].map(i=>loadImg(cxSrc(i)).catch(()=>loadImg(defC(i)))));if(n!==cxN)return;const box=$('#cxPv');box.innerHTML='';
- const k=renderInstant('kolase',imgs,{scale:.5});k.className='cxk';k.setAttribute('role','img');k.setAttribute('aria-label','Pratinjau kolase beranda');box.append(k);
- const rs=imgs.map(im=>{const c=document.createElement('canvas');c.width=640;c.height=480;c.getContext('2d').drawImage(im,0,100,640,480,0,0,640,480);return c});
- const row=document.createElement('div');row.className='cxs';for(const s of STRIPS.slice(0,4)){const c=renderStrip(s.id,rs,{scale:.4});c.setAttribute('role','img');c.setAttribute('aria-label','Pratinjau frame '+s.name);row.append(c)}box.append(row)}
-$('#cxG').addEventListener('change',async e=>{const inp=e.target.closest('[data-cx]');if(!inp||!inp.files[0])return;const i=+inp.dataset.cx,f=inp.files[0];inp.value='';let im;try{im=await loadImg(URL.createObjectURL(f))}catch{return toast('Foto tidak bisa dibuka')}
+function cxStatus(){
+  $('#cxSv').disabled=!cxUbah||cxSaving||cxUploading;
+  $('#cxSt').textContent=cxSaving?'Menyimpan…':cxUploading?'Mengunggah…':cxUbah?'Belum disimpan':'Tersimpan';
+  $('#cxSt').classList.toggle('warn',cxUbah);
+}
+function cxDirty(){cxUbah=true;cxRev++;cxStatus()}
+async function contoh(){
+  if(!CX){
+    CX=DEMO.map((_,i)=>(Array.isArray(cur.contoh)&&cur.contoh[i])||'');
+    cxFrameIds=Array.from({length:jumlahCetakan},(_,i)=>(Array.isArray(cur.contohFrame)&&cur.contohFrame[i])||'');
+  }
+  cxRender();
+  const request=++cxLoad;
+  $('#cxFrameSt').textContent='Memuat frame unggahan…';
+  try {
+    const daftar=daftarFrameCetakan(await frameDaftar());
+    if(request!==cxLoad)return;
+    cxDaftar=daftar;
+    $('#cxFrameSt').textContent=daftar.length+' frame unggahan aktif tersedia.';
+  } catch {
+    if(request!==cxLoad)return;
+    $('#cxFrameSt').textContent='Frame unggahan gagal dimuat. Buka ulang menu Foto contoh untuk mencoba lagi.';
+  }
+  cxFrameRender();
+}
+function cxRender(){
+  $('#cxG').innerHTML=DEMO.map(([,who,pose],i)=>`<figure class="cx"><div class="cxi"><img src="${esc(cxSrc(i))}" alt="${who}, ${pose}" width="640" height="680"></div><figcaption><b>${who}, ${pose}</b><span class="small mute">${CX[i]?'Foto kamu':'Foto bawaan'}</span></figcaption><div class="row"><button type="button" class="btn sm" data-cx-open="${i}" aria-label="Ganti foto ${who}, ${pose}">${ic('upload')}Ganti</button><input type="file" accept="image/jpeg,image/png,image/webp" data-cx="${i}" hidden>${CX[i]?`<button type="button" class="btn sm" data-cxr="${i}">${ic('undo')}Pakai bawaan</button>`:''}</div></figure>`).join('');
+  cxStatus();
+  cxPrev();
+}
+function cxFrameRender(){
+  const options=cxDaftar.map(f=>`<option value="${esc(f.id)}">${esc(f.nama)}</option>`).join('');
+  $('#cxPv').innerHTML=cxFrameIds.map((id,i)=>`<figure>
+    <label class="f" for="cxFrame${i}">Cetakan ${i+1}</label>
+    <select class="inp" id="cxFrame${i}" data-cxf="${i}"><option value="">Otomatis</option>${options}${id&&!cxDaftar.some(f=>f.id===id)?`<option value="${esc(id)}">Frame tidak tersedia</option>`:''}</select>
+    <canvas width="240" height="300" aria-hidden="true"></canvas><figcaption></figcaption>
+  </figure>`).join('');
+  $$('#cxPv [data-cxf]').forEach(select=>select.value=cxFrameIds[+select.dataset.cxf]);
+  cxPrev();
+}
+$('#cxPv').addEventListener('change',e=>{
+  const select=e.target.closest('[data-cxf]');
+  if(!select)return;
+  const i=+select.dataset.cxf;
+  if(select.value&&cxFrameIds.some((id,n)=>n!==i&&id===select.value)){
+    select.value=cxFrameIds[i];
+    toast('Frame ini sudah dipilih di cetakan lain');
+    return;
+  }
+  cxFrameIds[i]=select.value;
+  cxDirty();
+  cxPrev();
+});
+async function cxPrev(){
+  const cards=$$('#cxPv figure');
+  if(!cards.length)return;
+  const generation=++cxN;
+  try {
+    const foto=await Promise.all(DEMO.map((_,i)=>loadImg(cxSrc(i)).catch(()=>loadImg(defC(i)))));
+    const hasil=await buatCetakan(cxFrameIds,cxDaftar,foto);
+    if(generation!==cxN)return;
+    cards.forEach((card,i)=>{
+      taruhCetakan($('canvas',card),hasil[i].gambar);
+      $('figcaption',card).textContent=hasil[i].nama;
+    });
+  } catch {
+    if(generation===cxN)$('#cxFrameSt').textContent='Pratinjau gagal dimuat. Buka ulang menu Foto contoh.';
+  }
+}
+$('#cxG').addEventListener('change',async e=>{const inp=e.target.closest('[data-cx]');if(!inp||!inp.files[0])return;const i=+inp.dataset.cx,f=inp.files[0];inp.value='';let im;const url=URL.createObjectURL(f);try{im=await loadImg(url)}catch{return toast('Foto tidak bisa dibuka')}finally{URL.revokeObjectURL(url)}
  const m=modal(`<h3>Atur foto ${DEMO[i][1]}, ${DEMO[i][2]}</h3><p class="small mute" style="margin-top:0">Seret foto atau pakai slider supaya wajah pas di tengah.</p><canvas id="cxC" width="640" height="680" class="cxc" aria-label="Pratinjau potongan foto"></canvas><div class="cxr"><label class="f">Zoom<input type="range" id="cxZ" min="1" max="3" step="0.01" value="1"></label><label class="f">Kiri, kanan<input type="range" id="cxX" min="0" max="1" step="0.005" value="0.5"></label><label class="f">Atas, bawah<input type="range" id="cxY" min="0" max="1" step="0.005" value="0.35"></label></div><div class="row jc"><button type="button" class="btn sm" data-close>Batal</button><button type="button" class="btn sm pri" id="cxOk">Pakai foto ini</button></div>`);
  const c=$('#cxC',m.box),g=c.getContext('2d'),X=$('#cxX',m.box),Y=$('#cxY',m.box),Z=$('#cxZ',m.box);let w=640,h=680;
  const draw=()=>{const k=Math.max(640/im.naturalWidth,680/im.naturalHeight)*+Z.value;w=im.naturalWidth*k;h=im.naturalHeight*k;g.fillStyle='#fff';g.fillRect(0,0,640,680);g.imageSmoothingQuality='high';g.drawImage(im,(640-w)*+X.value,(680-h)*+Y.value,w,h)};
  m.box.addEventListener('input',draw);draw();
  let p=null;c.onpointerdown=e=>{p={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>p=null;
  c.onpointermove=e=>{if(!p)return;const r=c.getBoundingClientRect(),sx=640/r.width,cl=v=>Math.min(1,Math.max(0,v));if(w>640)X.value=cl(+X.value-(e.clientX-p.x)*sx/(w-640));if(h>680)Y.value=cl(+Y.value-(e.clientY-p.y)*sx/(h-680));p={x:e.clientX,y:e.clientY};draw()};
- $('#cxOk',m.box).onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent='Mengunggah…';try{CX[i]=await upload(await canvasBlob(c,'image/jpeg',.92),'contoh');cxUbah=true;m.close();cxRender();toast('Foto siap. Klik Simpan supaya tampil di web')}catch{toast('Gagal mengunggah foto');b.disabled=false;b.textContent='Pakai foto ini'}}});
-$('#cxG').addEventListener('click',e=>{const r=e.target.closest('[data-cxr]');if(r){CX[+r.dataset.cxr]='';cxUbah=true;cxRender()}});
-$('#cxSv').onclick=async()=>{const b=$('#cxSv');b.disabled=true;let ok=false;try{ok=await simpan({contoh:[...CX]})}catch{}toast(ok?'Foto contoh tersimpan. Web ikut berubah paling lambat 5 menit':'Gagal menyimpan');if(ok){cur.contoh=[...CX];cxUbah=false}cxRender()};
+ $('#cxOk',m.box).onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent='Mengunggah…';cxUploading=true;cxStatus();try{CX[i]=await upload(await canvasBlob(c,'image/jpeg',.92),'contoh');cxDirty();m.close();cxRender();toast('Foto siap. Klik Simpan supaya tampil di web')}catch{toast('Gagal mengunggah foto');b.disabled=false;b.textContent='Pakai foto ini'}finally{cxUploading=false;cxStatus()}}});
+$('#cxG').addEventListener('click',e=>{
+  const pilih=e.target.closest('[data-cx-open]');
+  if(pilih){$(`#cxG [data-cx="${pilih.dataset.cxOpen}"]`).click();return}
+  const reset=e.target.closest('[data-cxr]');
+  if(reset){CX[+reset.dataset.cxr]='';cxDirty();cxRender()}
+});
+$('#cxSv').onclick=async()=>{
+  if(!cxUbah||cxSaving||cxUploading)return;
+  const snapshot={contoh:[...CX],contohFrame:[...cxFrameIds]},revision=cxRev;
+  cxSaving=true;
+  cxStatus();
+  let ok=false;
+  try {ok=await simpan(snapshot)} catch {}
+  if(ok){
+    Object.assign(cur,snapshot);
+    cxUbah=cxRev!==revision;
+  }
+  toast(ok?'Foto dan frame contoh tersimpan':'Gagal menyimpan. Coba lagi.');
+  cxSaving=false;
+  cxStatus();
+};
 window.addEventListener('beforeunload',e=>{if(cxUbah){e.preventDefault();e.returnValue=''}});
 $('#stC').onclick=e=>{const b=e.target.closest('[data-st]');if(b){$('#fSt').value=b.dataset.st;tabel()}};
 $('#ck').addEventListener('click',e=>{const b=e.target.closest('[data-fst]');if(b){$('#fSt').value=b.dataset.fst;tabel()}});

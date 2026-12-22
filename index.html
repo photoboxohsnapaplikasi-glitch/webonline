@@ -274,12 +274,28 @@ const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'
 const fit=im=>{const W=im.naturalWidth,H=im.naturalHeight;if(W===640&&H===680)return im;const c=document.createElement('canvas');c.width=640;c.height=680;const k=Math.max(640/W,680/H),w=W*k,h=H*k;c.getContext('2d').drawImage(im,(640-w)/2,(680-h)/2,w,h);return c};
 const muat=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>ok(fit(im));im.onerror=no;im.src=src});
 const foto=async(n,i)=>{const s=await Promise.race([setP,new Promise(r=>setTimeout(()=>r({}),1500))]),u=Array.isArray(s.contoh)&&s.contoh[i],def='/assets/demo/'+n+'.jpg';try{return await muat(u||def)}catch{}if(u)try{return await muat(def)}catch{}return shot(i)};
+const katalogP = Promise.race([
+  import('./js/frameku.js').then(({ frameDaftar }) => frameDaftar()).catch(() => null),
+  new Promise(resolve => setTimeout(() => resolve(null), 3600))
+]);
 Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map(foto)]).then(([,...shots]) => {
-  const frame = renderInstant('kolase', shots, { scale: .5 });
-  art.getContext('2d').drawImage(frame, 0, 0, art.width, art.height);
-  import('./js/home-booth.js')
-    .then(({ enableDemo }) => enableDemo(art, $('.booth-light'), $('.booth-toggle')))
-    .catch(() => {});
+  const pertama = renderInstant('kolase', shots, { scale: .5 });
+  art.getContext('2d').drawImage(pertama, 0, 0, art.width, art.height);
+  Promise.all([
+    import('./js/hero-prints.js'),
+    katalogP,
+    Promise.race([setP, new Promise(resolve => setTimeout(() => resolve({}), 1500))])
+  ]).then(async ([cetak, katalog, setelan]) => {
+    const hasil = await cetak.buatCetakan(setelan.contohFrame, cetak.daftarFrameCetakan(katalog), shots);
+    let index = 0;
+    const paint = () => cetak.taruhCetakan(art, hasil[index].gambar);
+    paint();
+    const { enableDemo } = await import('./js/home-booth.js');
+    await enableDemo(art, $('.booth-light'), $('.booth-toggle'), () => {
+      index = (index + 1) % hasil.length;
+      paint();
+    });
+  }).catch(() => {});
 const reel=$('#reel'),reelShots=[0,1,2,3].map(n=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');g.drawImage(shots[n],0,100,640,480,0,0,640,480);return c});for(const s of STRIPS.slice(0,12)){const d=document.createElement('a');d.href='gaya';d.className='ri';const cv=renderStrip(s.id,reelShots,{scale:.4});cv.setAttribute('role','img');cv.setAttribute('aria-label','Frame '+s.name);d.append(cv);d.insertAdjacentHTML('beforeend','<b>'+s.name+'</b>');reel.append(d)}});
 setP.then(c=>{import('./js/frameku.js').then(fk=>{const q=fk.paketCfg(c),h=[q.premium,q.eksklusif].map(x=>+x.harga).filter(x=>x>0);if(h.length){$('#hrgp').textContent=fk.rupiah(Math.min(...h));$('#hrgpk').textContent='mulai dari, aktif '+q.hari+' hari'}}).catch(()=>{});if(+c.hargaCetak>0)$('#hrg').textContent='Rp'+(+c.hargaCetak).toLocaleString('id-ID');if(c.ukuranCetak)$('#hrgk').textContent='per lembar '+c.ukuranCetak+', ambil di cabang'}).catch(()=>{});
 (async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>
