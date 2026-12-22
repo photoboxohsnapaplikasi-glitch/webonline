@@ -342,11 +342,82 @@ async function unduhStandar() {
   if (sudahLogin()) return bukaQr();
   download(await canvasBlob(hasilAkhir(), 'image/jpeg', .8), fname('jpg')); toast('Udah ke-save. Salinannya kesimpen 24 jam, login buat lihat di Gallery', 5000); simpanCloud();
 }
+const dlText = (id, en) => window.LDP?.lang === 'en' ? en : id;
+
+// Render a small preview locally. Only the existing export flow spends quota.
+async function previewLive(box) {
+  const cv = $('#liveSample', box), btn = $('#liveToggle', box);
+  const ctx = cv.getContext('2d');
+  const ref = gambarFrame(S.shots, 1);
+  const scale = Math.min(1, 360 / Math.max(ref.width, ref.height));
+  cv.width = Math.round(ref.width * scale);
+  cv.height = Math.round(ref.height * scale);
+  ctx.drawImage(outCanvas, 0, 0, cv.width, cv.height);
+  const videos = await Promise.all(S.shots.map((_, i) => muatVideo(klip[i])));
+  const clips = videos.filter(Boolean);
+  let timer;
+  function pause() {
+    clearInterval(timer);
+    clips.forEach(v => v.pause());
+    btn.textContent = dlText('▶ Putar', '▶ Play');
+  }
+  function dispose() {
+    pause();
+    clips.forEach(v => URL.revokeObjectURL(v.src));
+    observer.disconnect();
+  }
+  const observer = new MutationObserver(() => { if (!box.isConnected) dispose(); });
+  if (!box.isConnected) return dispose();
+  observer.observe(document.body, { childList: true });
+  if (!clips.length) {
+    btn.replaceWith(dlText('Preview gagal dimuat', 'Preview unavailable'));
+    return dispose();
+  }
+  function draw() {
+    const frame = gambarFrame(S.shots.map((s, i) => videos[i]?.readyState >= 2 ? videos[i] : s), scale);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(frame, 0, 0, cv.width, cv.height);
+    lapisan(ctx, cv.width / outCanvas.width);
+  }
+  async function play() {
+    btn.disabled = true;
+    const results = await Promise.allSettled(clips.map(v => v.play()));
+    btn.disabled = false;
+    if (!box.isConnected || results.every(r => r.status === 'rejected')) return pause();
+    btn.textContent = dlText('Ⅱ Jeda', 'Ⅱ Pause');
+    draw();
+    timer = setInterval(draw, 80);
+  }
+  btn.onclick = () => clips.some(v => !v.paused) ? pause() : play();
+  pause();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+}
+
 function menuSimpan() {
+  const live = klip.some(Boolean) && !!window.MediaRecorder;
+  const t = dlText;
   const lg = sudahLogin();
   const m = modal(`<h3>Download hasil foto</h3><p class="small mute" style="margin:4px 0 12px">${lg ? 'Pilih kualitasnya, nanti muncul QR buat ambil filenya. Salinannya juga masuk Gallery dashboard.' : 'Pilih kualitasnya. File langsung ke-download ke HP ini, salinannya kesimpen 24 jam. Login biar bisa ambil lewat QR.'}</p>
-<div class="svg2"><button class="svo" id="mS"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>JPEG kompres 80%. Paket Free ada iklan bentar.</small></button><button class="svo pro" id="mH"><span class="svt"><b>HD</b><em>Premium</em></span><small>HD tanpa kompres, Live berframe, GIF, foto satuan. Khusus Premium & Eksklusif.</small></button></div>
+<section class="liveOffer">
+${live ? '<canvas id="liveSample"></canvas>' : ''}
+<div><strong>◉ Live Mode</strong>
+<p class="small">${live ? t('Lihat lagi momen sebelum tiap jepretan. Simpan sebagai video berbingkai.', 'Replay the moments before each shot. Save them as a framed video.') : t('Sesi ini tanpa klip Live. Coba foto langsung dari kamera di browser yang mendukung rekaman video.', 'No Live clips this time. Try taking photos in a browser that supports video recording.')}</p>
+${live ? `<button class="btn sm" id="liveToggle" disabled>${t('Memuat…','Loading…')}</button>` : ''}
+</div></section>
+<div class="svg2"><button class="svo" id="mS"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>JPEG kompres 80%. Paket Free ada iklan bentar.</small></button>
+<button class="svo pro" id="mH"><b>${live ? t('Buka HD + Live Mode','Unlock HD + Live Mode') : t('Buka HD','Unlock HD')}</b>
+<small>${t('PNG tanpa kompresi, tanpa iklan.','Full-quality PNG, ad-free.')}</small>
+<small id="livePlans">Premium &amp; ${t('Eksklusif','Exclusive')}</small></button></div>
 ${lg ? '' : '<button class="btn sm blk" id="mL" style="margin-top:10px">Login biar bisa ambil lewat QR</button>'}<div class="row jc" style="margin-top:10px"><button class="btn sm flat" data-close>Tutup</button></div>`);
+  if (live) {
+    previewLive(m.box);
+    setelanPublik().then(settings => {
+      if (!settings || !m.box.isConnected) return;
+      const { premium, eksklusif } = paketCfg(settings);
+      const limit = q => +q.livegif < 0 ? t('tanpa batas', 'unlimited') : Number(q.livegif) + '×';
+      $('#livePlans', m.box).textContent = `Live & GIF · Premium ${limit(premium)} · ${t('Eksklusif','Exclusive')} ${limit(eksklusif)}`;
+    }).catch(() => {});
+  }
   $('#mS', m.box).onclick = () => { m.close(); unduhStandar(); };
   $('#mH', m.box).onclick = async () => { m.close(); if (await premium()) menuPremium(); };
   if (!lg) $('#mL', m.box).onclick = async () => { m.close(); try { if (await (await import('./akun.js')).loginGoogle(undefined, { tetap: true })) { toast('Udah login'); menuSimpan(); } } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
@@ -499,7 +570,16 @@ async function buatGif() {
   gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
 }
 // Live berframe: klip tiap jepretan diputar barengan di slot frame, plus stiker & coretan.
-const muatVideo = (b) => new Promise((res) => { if (!b) return res(null); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.src = URL.createObjectURL(b); v.onloadeddata = () => res(v); v.onerror = () => res(null); setTimeout(() => res(v.readyState >= 2 ? v : null), 4000); });
+const muatVideo = (b) => new Promise((res) => { if (!b) return res(null); const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.src = URL.createObjectURL(b); const finish = ok => {
+    clearTimeout(timeout);
+    v.onloadeddata = v.onerror = null;
+    if (!ok) URL.revokeObjectURL(v.src);
+    res(ok ? v : null);
+  };
+  const timeout = setTimeout(() => finish(v.readyState >= 2), 4000);
+  v.onloadeddata = () => finish(true);
+  v.onerror = () => finish(false);
+});
 const LMIME = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || '';
 let liveCache = null;
 async function buatLive() {
