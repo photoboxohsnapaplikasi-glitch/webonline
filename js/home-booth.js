@@ -8,45 +8,44 @@ export async function enableDemo(paper, button, light) {
   ]);
   if (reducedMotion.matches) return;
   const camera = paper.closest('.booth-machine');
-  let cameraMotion;
+  const stowed = -108;
   let printTimeline;
+  let buttonMotion;
 
-  if (motion) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (reducedMotion.matches || printTimeline?.isActive()) return;
-      cameraMotion = motion.animate(camera, {
-        transform: [
-          'translateY(0) rotate(0deg)',
-          'translateY(-8px) rotate(-3deg)',
-          'translateY(-4px) rotate(2deg)',
-          'translateY(0) rotate(0deg)'
-        ]
-      }, { duration: 2.1, repeat: 1, ease: 'easeInOut' });
-    }, { threshold: .4 });
-    observer.observe(camera);
+  function printSample({ retract = false } = {}) {
+    if (reducedMotion.matches || printTimeline?.isActive()) return;
+    button.setAttribute('aria-disabled', 'true');
+    if (retract) {
+      buttonMotion = motion?.animate(button, {
+        transform: ['scale(1)', 'scale(.95)', 'scale(1)']
+      }, { duration: .25 });
+    }
+
+    printTimeline = gsap.timeline({ onComplete: () => button.removeAttribute('aria-disabled') });
+    if (retract) printTimeline.to(paper, { yPercent: stowed, duration: .28, ease: 'power2.in' });
+    else printTimeline.set(paper, { yPercent: stowed });
+    printTimeline
+      .fromTo(light, { opacity: .5 }, { opacity: 1, duration: .16 })
+      .to(paper, { yPercent: -34, duration: .68, ease: 'none' }, '+=.08')
+      .to(paper, { yPercent: 0, duration: .4, ease: 'power1.out', clearProps: 'transform' }, '+=.1');
   }
 
   button.hidden = false;
-  button.addEventListener('click', () => {
-    if (reducedMotion.matches || printTimeline?.isActive()) return;
-    cameraMotion?.cancel();
-    cameraMotion = motion?.animate(camera, {
-      transform: ['rotate(0deg)', 'rotate(-2deg)', 'rotate(1deg)', 'rotate(0deg)']
-    }, { duration: .44, ease: 'easeOut' });
-    motion?.animate(button, { transform: ['scale(1)', 'scale(.95)', 'scale(1)'] }, { duration: .25 });
-    button.setAttribute('aria-disabled', 'true');
-    printTimeline = gsap.timeline({ onComplete: () => button.removeAttribute('aria-disabled') });
-    printTimeline
-      .set(paper, { yPercent: -100 })
-      .fromTo(light, { opacity: .45 }, { opacity: 1, duration: .18 }, 0)
-      .to(paper, { yPercent: 0, duration: .85, ease: 'power2.out', clearProps: 'transform' }, .14);
-  });
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    printSample();
+  }, { threshold: .45 });
+  observer.observe(camera);
 
+  button.addEventListener('click', () => {
+    observer.disconnect();
+    printSample({ retract: true });
+  });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
-      cameraMotion?.cancel();
+      observer.disconnect();
+      buttonMotion?.cancel();
       printTimeline?.progress(1);
     }
     button.hidden = reducedMotion.matches;
