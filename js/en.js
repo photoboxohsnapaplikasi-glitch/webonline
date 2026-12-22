@@ -21,6 +21,17 @@ Object.assign(window.LDP_EN, {
 });
 
 Object.assign(window.LDP_EN, {
+  "Buka galeri": "Open gallery",
+  "Galeri foto": "Photo gallery",
+  "Ambil foto dari cloud sebelum link QR kedaluwarsa, atau lihat foto yang tersimpan di perangkat ini.": "Get photos from the cloud before the QR link expires, or view photos saved on this device.",
+  "Masuk dari perangkat yang kamu pakai untuk mengunduh foto agar salinan yang masih aktif muncul di sini.": "Sign in on the device you downloaded the photos to so any unexpired copies appear here.",
+  "Memuat galeri…": "Loading gallery…",
+  "Galeri cloud gagal dimuat.": "The cloud gallery couldn't load.",
+  "Belum ada foto di cloud. Hasil yang kamu unduh akan muncul di sini selama link QR masih aktif.": "No photos in the cloud yet. Downloads appear here until their QR links expire.",
+  "Sesi yang sudah kamu buat: {#0}": "Photo sessions you've started: {#0}"
+});
+
+Object.assign(window.LDP_EN, {
   "Paket <0>foto</0>": "<0>Photo</0> plans",
   "Pilih kualitas foto, jatah Live & GIF, dan berapa lama hasilnya bisa diunduh.": "Choose your photo quality, Live & GIF allowance, and how long downloads stay available.",
   "Bandingkan paket": "Compare plans",

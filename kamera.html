@@ -40,17 +40,31 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 @media(max-width:860px){.booth{grid-template-columns:1fr}.fpan{order:2;position:static;grid-template-columns:minmax(0,110px) minmax(0,1fr);grid-template-areas:"pv h" "pv t" "pv x";align-items:start}.fph{grid-area:h}.fprev{grid-area:pv;padding:6px}.fprev canvas{max-height:200px}.fthumbs{grid-area:t;justify-content:flex-start}.fhint{grid-area:x;text-align:left}
  .sbtn{min-width:0;padding-inline:14px}}
 @media(max-width:1100px){.bmain{grid-template-columns:1fr}.ctl{padding:14px;gap:12px}.mulai{order:-1;margin-top:0}.cgb{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.liveOffer{display:flex;align-items:center;gap:16px;padding:14px;margin-bottom:12px;border-radius:16px;background:linear-gradient(120deg,#ffe1eb,#fff5f8)}
-.liveOffer canvas{width:30%;max-height:160px;object-fit:contain;filter:drop-shadow(0 3px 5px #68163424)}
-.liveOffer strong,#mH b{color:#aa174f}
-.liveOffer p{margin:5px 0 8px}
-.svg2 .svo{align-content:start}
-.svc h3{margin:2px 0 4px}.svg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.svg2{grid-template-columns:1fr}}
-.svo{display:grid;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}.svo:hover{border-color:var(--acc);transform:translateY(-1px)}.svo small{color:var(--mute);line-height:1.45}
-.svt{display:flex;justify-content:space-between;align-items:center;gap:8px}.svt b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem}.svt em{font-style:normal;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;background:#f9dde8;color:var(--acc)}
-.svo.pro{background:linear-gradient(160deg,#fff 0%,#ffe6ef 100%);border-color:#f3a9c4}.svo.pro .svt em{background:var(--acc);color:#fff}
+.svc h3{margin:2px 0 4px}
+.ov .box.download-dialog{max-width:560px;padding:clamp(16px,4vw,28px);max-height:min(90vh,calc(100dvh - 24px))}
+.download-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 12px;margin-bottom:16px}
+.download-head h3{font-size:clamp(1.5rem,5vw,2rem);margin:6px 0 0;line-height:1.08}
+.download-head p{grid-column:1/-1;margin:0}
+.download-head .sq{display:grid;width:44px;height:44px;box-shadow:none;background:#fff}
+.download-head .sq:hover{background:var(--soft)}
+.download-live{display:flex;gap:16px;align-items:center;padding:14px;margin-bottom:14px;border-radius:14px;background:var(--soft);border:1px solid #efc4d4}
+.download-live.is-unavailable{background:#fff8fa;border-color:var(--bd)}
+.download-live canvas{display:block;flex:0 0 29%;width:29%;height:118px;object-fit:contain;background:#f4dce6;border-radius:8px}
+.download-live h4{margin:0;color:#8e2149;display:flex;align-items:center;gap:7px;font-size:1.07rem}
+.download-live p{margin:4px 0 0}
+.download-live .btn{min-height:44px;margin-top:8px}
+.dl-options{display:grid;gap:8px}
+.dl-option{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:60px;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer;color:var(--ink)}
+.dl-option:not(:disabled):hover{border-color:var(--acc);background:#fff8fa}
+.dl-option:active:not(:disabled){border-color:var(--ink)}
+.dl-option>.ic{color:var(--acc)}
+.dl-option b,.dl-option small{display:block}
+.dl-option small{font-size:.81rem;line-height:1.35;color:var(--mute)}
+.dl-option:disabled{cursor:default;background:#faf5f7}
+.dl-option.dl-primary{border-color:#d991ad;background:#fff0f5}
+.dl-option .dl-tag{font-size:.77rem;font-weight:700;color:#8e2149}
+.dl-footer{margin-top:12px}.dl-footer .btn{min-height:44px;white-space:normal}
 .stage:has(.msg:not(.hide)) .sbar,.stage:has(.msg:not(.hide)) .tmr{display:none}
-.pmn{display:grid;gap:8px;margin-top:12px}.pmn .btn{justify-content:flex-start}
 .res .pv .l4{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:2/3;width:min(100%,calc(70vh*2/3));margin:0 auto;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.2)}.res .pv .l4 canvas{width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none}.res .pv .l4 canvas+canvas{pointer-events:none}
 </style></head><body>
 <div id="flow"></div>

@@ -292,7 +292,7 @@ export async function tawarPaket({ judul = 'Upgrade paketmu', isi = '', fokus = 
   let st = null; try { st = await statusAkun(); } catch {}
   return new Promise((res) => {
     const kartu = (id) => { const q = P[id], aktif = st?.paket === id;
-      return `<div class="pkc${id === fokus ? ' on' : ''}"><div class="pkh"><b>${esc(q.nama)}</b>${id === 'eksklusif' ? '<span class="pkb">Paling puas</span>' : ''}</div><div class="pkp">${rupiah(q.harga)}<small>/${P.hari} hari</small></div><ul>${fiturPaket(q).slice(0, 5).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn ${id === fokus ? 'pri' : ''} blk" data-beli="${id}">${aktif ? 'Perpanjang' : st?.paket === 'premium' && id === 'eksklusif' ? 'Upgrade ke Eksklusif' : 'Ambil ' + esc(q.nama)}</button></div>`; };
+      return `<div class="pkc${id === fokus ? ' on' : ''}"><div class="pkh"><b>${esc(q.nama)}</b>${aktif ? '<span class="pkb">Paketmu</span>' : ''}</div><div class="pkp">${rupiah(q.harga)}<small>/${P.hari} hari</small></div><ul>${fiturPaket(q).slice(0, 5).map((f) => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn ${id === fokus ? 'pri' : ''} blk" data-beli="${id}">${aktif ? 'Perpanjang' : st?.paket === 'premium' && id === 'eksklusif' ? 'Upgrade ke Eksklusif' : 'Ambil ' + esc(q.nama)}</button></div>`; };
     const d = modal(`<h3>${esc(judul)}</h3>${isi ? `<p class="mute small" style="margin:4px 0 0">${esc(isi)}</p>` : ''}<div class="pkm">${kartu('premium')}${kartu('eksklusif')}</div>
 <div class="row jc" style="margin-top:12px;gap:6px"><a class="btn sm" href="paket">Bandingin semua paket</a><button class="btn sm" id="pkK">Punya kode?</button><button class="btn sm" data-close>Nanti dulu</button></div>`);
     d.box.classList.add('box-lebar');

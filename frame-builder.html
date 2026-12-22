@@ -54,7 +54,8 @@ body{background:#fff;overflow:hidden}
 @media(max-width:560px){.cv .bar #gr,.cv .bar #pv{font-size:0;gap:0;padding:7px 9px}}
 .ks{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);margin:0;padding:14px 12px;border-radius:14px;background:#ffffffeb;box-shadow:0 6px 20px #2b1a2433;text-align:center;font-size:.82rem;line-height:1.45;color:var(--ink);pointer-events:none;z-index:7}.ks b{display:block;font:800 .95rem/1.3 var(--fd);margin-bottom:4px}.ks i{font-style:normal;font-weight:800;color:var(--acc)}
 </style></head><body>
-<div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2 id="gH">Login admin dulu</h2><p class="mute" id="gP">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin" id="gA">Ke halaman admin</a></div>
+<main>
+<div class="gate hide" id="gate" style="max-width:420px;margin:15vh auto;padding:0 20px;text-align:center"><h2 id="gH">Login admin dulu</h2><p class="mute" id="gP">Layout Builder cuma bisa dibuka dari backend.</p><a class="btn pri" href="admin" id="gA">Ke halaman admin</a><button type="button" class="btn pri hide" id="gLogin">Login pakai Google</button></div>
 <div class="lb hide" id="app">
 <div class="cv"><div class="bar"><a href="admin#frame" id="bk0" data-ic="back">Frame</a><b id="ttl">Layout baru</b><span class="sp"></span><button id="zo" title="Perkecil" aria-label="Perkecil">−</button><span id="zv" style="font-size:.8rem;min-width:44px;text-align:center">100%</span><button id="zi" title="Perbesar" aria-label="Perbesar">+</button><button id="zf">Pas</button><button id="gr" aria-label="Garis bantu" data-ic="garis" aria-pressed="true" title="Garis bantu: tampil/sembunyi (G)">Garis</button><button id="pv" aria-label="Pratinjau" data-ic="eye">Pratinjau</button></div>
 <div class="wrap" id="wrap"><div class="stage" id="stg"><canvas class="bg" id="bgc"></canvas><p class="ks hide" id="ks"><b>Belum ada kotak foto</b>Pilih <i>Mulai cepat</i> atau klik <i>Tambah 1 kotak</i> di panel.</p></div></div>
@@ -112,4 +113,5 @@ body{background:#fff;overflow:hidden}
 </aside>
 <div class="ft"><div style="flex:1"><p class="err hide" id="er"></p><div class="row" style="gap:8px"><a class="btn" href="admin#frame" id="bt0" style="flex:1">Batal</a><button class="btn pri" id="sv" style="flex:2">Simpan layout</button></div></div></div>
 </div>
+</main>
 <script type="module" src="js/builder.js"></script></body></html>

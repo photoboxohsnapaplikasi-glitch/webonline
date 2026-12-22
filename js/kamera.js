@@ -384,7 +384,7 @@ async function previewLive(box) {
   function pause() {
     clearInterval(timer);
     clips.forEach(v => v.pause());
-    btn.textContent = dlText('▶ Putar', '▶ Play');
+    btn.textContent = dlText('Putar pratinjau', 'Play preview');
   }
   function dispose() {
     pause();
@@ -409,39 +409,47 @@ async function previewLive(box) {
     const results = await Promise.allSettled(clips.map(v => v.play()));
     btn.disabled = false;
     if (!box.isConnected || results.every(r => r.status === 'rejected')) return pause();
-    btn.textContent = dlText('Ⅱ Jeda', 'Ⅱ Pause');
+    btn.textContent = dlText('Jeda pratinjau', 'Pause preview');
     draw();
     timer = setInterval(draw, 80);
   }
   btn.onclick = () => clips.some(v => !v.paused) ? pause() : play();
+  btn.disabled = false;
   pause();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
 
 function menuSimpan() {
   const live = klip.some(Boolean) && !!window.MediaRecorder;
   const t = dlText;
   const lg = sudahLogin();
-  const m = modal(`<h3>Download hasil foto</h3><p class="small mute" style="margin:4px 0 12px">${lg ? 'Pilih kualitasnya, nanti muncul QR buat ambil filenya. Salinannya juga masuk Gallery dashboard.' : 'Pilih kualitasnya. File langsung ke-download ke HP ini, salinannya kesimpen 24 jam. Login biar bisa ambil lewat QR.'}</p>
-<section class="liveOffer">
-${live ? '<canvas id="liveSample"></canvas>' : ''}
-<div><strong>◉ Live Mode</strong>
-<p class="small">${live ? t('Lihat lagi momen sebelum tiap jepretan. Simpan sebagai video berbingkai.', 'Replay the moments before each shot. Save them as a framed video.') : t('Sesi ini tanpa klip Live. Coba foto langsung dari kamera di browser yang mendukung rekaman video.', 'No Live clips this time. Try taking photos in a browser that supports video recording.')}</p>
-${live ? `<button class="btn sm" id="liveToggle" disabled>${t('Memuat…','Loading…')}</button>` : ''}
+  const m = modal(`<header class="download-head">
+<h3>${t('Unduh hasil foto','Download your photos')}</h3>
+<button type="button" class="sq" data-close aria-label="${t('Tutup','Close')}">${ic('x')}</button>
+<p class="small mute">${lg ? t('Ambil file lewat QR atau buka lagi dari Galeri akunmu.', 'Get your files with a QR code or reopen them from your Gallery.') : t('Unduh langsung ke perangkat ini. Salinan standar tersimpan 24 jam.', 'Download to this device. Standard copies are kept for 24 hours.')}</p>
+</header>
+<section class="download-live${live ? '' : ' is-unavailable'}" aria-labelledby="downloadLiveTitle">
+${live ? `<canvas id="liveSample" width="120" height="150" aria-label="${t('Pratinjau video Live berbingkai','Framed Live video preview')}" role="img"></canvas>` : ''}
+<div><h4 id="downloadLiveTitle">${ic('film')}Live Mode</h4>
+<p class="small mute">${live ? t('Putar momen sebelum jepretan, lengkap dengan frame dan editanmu.', 'Replay the moments before each shot with your frame and edits.') : t('Live tersedia untuk jepretan kamera yang terekam selama sesi.', 'Live is available for camera shots recorded during the session.')}</p>
+${live ? `<button type="button" class="btn sm" id="liveToggle" disabled>${t('Memuat pratinjau…','Loading preview…')}</button>` : ''}
 </div></section>
-<div class="svg2"><button class="svo" id="mS"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>JPEG maks 6 MB. Paket Free ada iklan bentar.</small></button>
-<button class="svo pro" id="mH"><b>${live ? t('Buka HD + Live Mode','Unlock HD + Live Mode') : t('Buka HD','Unlock HD')}</b>
-<small>${t('PNG tanpa kompresi, tanpa iklan.','Full-quality PNG, ad-free.')}</small>
-<small id="livePlans">Premium &amp; ${t('Eksklusif','Exclusive')}</small></button></div>
-${lg ? '' : '<button class="btn sm blk" id="mL" style="margin-top:10px">Login biar bisa ambil lewat QR</button>'}<div class="row jc" style="margin-top:10px"><button class="btn sm flat" data-close>Tutup</button></div>`);
-  if (live) {
-    previewLive(m.box);
-    setelanPublik().then(settings => {
-      if (!settings || !m.box.isConnected) return;
+<div class="dl-options">
+<button type="button" class="dl-option" id="mS">${ic('download')}<span><b>${t('Foto standar','Standard photos')}</b><small>${t('JPEG maks. 6 MB. Paket Free menampilkan iklan.', 'JPEG up to 6 MB. The Free plan shows ads.')}</small></span><span class="dl-tag">${t('Gratis','Free')}</span></button>
+<button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka HD','Unlock HD')}</b><small>${t('Foto PNG kualitas penuh, bebas iklan.', 'Full-quality PNG photos, ad-free.')}</small><small>${t('Premium & Eksklusif','Premium & Exclusive')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
+</div>
+${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id="mL">${ic('qr')}${t('Masuk untuk akses QR','Sign in for QR access')}</button></div>`}`);
+  m.box.classList.add('download-dialog');
+  if (live) previewLive(m.box);
+  if (live || S.shots.length > 1) {
+    const showLimits = (settings) => {
+      if (!m.box.isConnected) return;
       const { premium, eksklusif } = paketCfg(settings);
       const limit = q => +q.livegif < 0 ? t('tanpa batas', 'unlimited') : Number(q.livegif) + '×';
-      $('#livePlans', m.box).textContent = `Live & GIF · Premium ${limit(premium)} · ${t('Eksklusif','Exclusive')} ${limit(eksklusif)}`;
-    }).catch(() => {});
+      const formats = live ? (S.shots.length > 1 ? 'Live & GIF' : 'Live') : 'GIF';
+      $('#livePlans', m.box).textContent = `${formats} · Premium ${limit(premium)} · ${t('Eksklusif','Exclusive')} ${limit(eksklusif)}`;
+    };
+    showLimits({});
+    setelanPublik().then(settings => { if (settings) showLimits(settings); }).catch(() => {});
   }
   $('#mS', m.box).onclick = () => { m.close(); unduhStandar(); };
   $('#mH', m.box).onclick = async () => { m.close(); if (await premium()) menuPremium(); };
@@ -556,8 +564,10 @@ async function gerbang() {
   if (h && !h.iklan) return 'free';
   if (lewatIklan) return 'free';
   const ik = CFG.iklan || {}, dtk = Math.max(3, Math.min(30, +ik.detik || 5)), pakai = ik.aktif && ik.gambar;
+  const gambarIklan = pakai ? `<img src="${esc(ik.gambar)}" alt="${esc(ik.judul || 'Iklan')}">` : '';
+  const linkIklan = String(ik.link || '').trim();
   const isi = pakai
-    ? `<a class="ikl" href="${esc(ik.link || '#')}" target="_blank" rel="noopener sponsored"><img src="${esc(ik.gambar)}" alt="${esc(ik.judul || 'Iklan')}"></a>${ik.judul ? `<p class="small" style="margin:8px 0 0"><b>${esc(ik.judul)}</b></p>` : ''}`
+    ? `${!linkIklan || linkIklan === '#' ? `<div class="ikl">${gambarIklan}</div>` : `<a class="ikl" href="${esc(linkIklan)}" target="_blank" rel="noopener sponsored">${gambarIklan}</a>`}${ik.judul ? `<p class="small" style="margin:8px 0 0"><b>${esc(ik.judul)}</b></p>` : ''}`
     : `<div class="ikl ikl0"><span class="eyebrow">Oh Snap Photobox</span><b>Cetak fotomu di booth Oh Snap</b><p class="small">Rp${(+CFG.hargaCetak || 0).toLocaleString('id-ID')} per lembar ${esc(CFG.ukuranCetak || '')}, ambil di ${CFG.cabang.map((c) => c.nama || c).slice(0, 5).join(', ')}.</p></div>`;
   return new Promise((res) => {
     const d = modal(`<h3>Download standar</h3><p class="small mute" style="margin:4px 0 10px">Gratis, cukup lihat iklan bentar. Paket Premium & Eksklusif bebas iklan.</p><div class="iklw"><span class="ikt">Iklan</span>${isi}</div>
@@ -640,11 +650,19 @@ async function buatLive() {
 }
 const extVideo = (b) => (b.type.includes('mp4') ? 'mp4' : 'webm');
 function menuPremium() {
-  const m = modal(`<h3>Mode HD kebuka</h3><p class="small mute" style="margin:4px 0 0">Ambil yang kamu mau. Live & GIF makai 1 jatah per hasil foto.</p><div class="pmn">
-<button class="btn pri" id="pFoto">${ic('download')} Foto Full HD (PNG)</button>
-<button class="btn" id="pLive" ${klip.some(Boolean) ? '' : 'disabled title="Live cuma ada kalau fotonya dari kamera"'}>${ic('film')} Live berframe (video)</button>
-<button class="btn" id="pGif" ${S.shots.length > 1 ? '' : 'disabled'}>${ic('layers')} GIF tanpa frame</button>
-${sudahLogin() ? `<button class="btn" id="pQr">${ic('qr')} Download Semua File</button>` : ''}</div><div class="row jc" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>`);
+  const t = dlText;
+  const live = klip.some(Boolean) && !!window.MediaRecorder;
+  const gif = S.shots.length > 1;
+  const m = modal(`<header class="download-head">
+<h3>${t('Unduh file HD','Download HD files')}</h3>
+<button type="button" class="sq" data-close aria-label="${t('Tutup','Close')}">${ic('x')}</button>
+${live || gif ? `<p class="small mute">${t('Live & GIF memakai satu jatah per hasil foto.', 'Live & GIF use one credit per photo result.')}</p>` : ''}
+</header><div class="dl-options">
+<button type="button" class="dl-option dl-primary" id="pFoto">${ic('download')}<span><b>${t('Foto HD','HD photos')}</b><small>${t('Hasil foto dalam format PNG.', 'Your photos in PNG format.')}</small></span><span class="dl-tag">PNG</span></button>
+<button type="button" class="dl-option" id="pLive" ${live ? '' : 'disabled'}>${ic('film')}<span><b>${t('Live berbingkai','Framed Live video')}</b><small>${live ? t('Video singkat dengan frame dan editanmu.','A short video with your frame and edits.') : t('Sesi ini tidak punya rekaman Live.','This session has no Live clips.')}</small></span></button>
+<button type="button" class="dl-option" id="pGif" ${gif ? '' : 'disabled'}>${ic('layers')}<span><b>${t('GIF tanpa frame','GIF without a frame')}</b><small>${gif ? t('Animasi dari urutan jepretanmu.','An animation made from your shots.') : t('GIF butuh minimal dua jepretan.','GIFs need at least two shots.')}</small></span></button>
+${sudahLogin() ? `<button type="button" class="dl-option" id="pQr">${ic('qr')}<span><b>${t('Ambil file lewat QR','Get files via QR')}</b><small>${t('Buka hasil sesi di perangkat lain.','Open the session files on another device.')}</small></span></button>` : ''}</div>`);
+  m.box.classList.add('download-dialog');
   const sibuk = async (b, teks, fn) => { const t = b.innerHTML; b.disabled = true; b.textContent = teks; try { await fn(); } finally { b.disabled = false; b.innerHTML = t; } };
   $('#pFoto', m.box).onclick = async () => { download(await canvasBlob(hasilAkhir()), fname('png')); catat('unduh_pro'); toast('Udah ke-save'); pajang(); simpanCloud(); };
   $('#pLive', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin Live…', async () => { if (!(await bukaLiveGif())) return; const b = await buatLive(); if (!b) return toast('Live-nya gagal dibuat'); download(b, fname(extVideo(b))); catat('live'); });

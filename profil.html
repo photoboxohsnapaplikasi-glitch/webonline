@@ -26,22 +26,22 @@
 .tamu{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}@media(max-width:760px){.tamu{grid-template-columns:1fr}}
 @media(max-width:900px){.dsb{grid-template-columns:1fr}.dnav{flex-direction:row;overflow-x:auto;top:60px;z-index:20;padding:6px;border-radius:999px;scrollbar-width:none}.dnav::-webkit-scrollbar{display:none}.dnav a{flex:none;padding:.45em .9em;border-radius:999px;font-size:.85rem}.dnav a .ic{display:none}}
 /* Dashboard */
-#kepala{box-shadow:none;background:#fff;padding:18px 22px}
+#kepala{box-shadow:none;background:#fff;padding:18px 22px;margin-bottom:18px}
 .dhd .who{min-width:0}
 .dhd .who h1{letter-spacing:-.035em}
 .dhd img,.dhd .ava{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--bd);margin:4px}
-.dhd a.pkn{text-decoration:none;padding:6px 13px}
+.dhd a.pkn{text-decoration:none;padding:6px 13px;min-height:44px}
 .dhd a.pkn:hover{text-decoration:underline}
 #sesi{
   display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:stretch;
   min-height:284px;overflow:hidden;padding:0;border-color:#efbbd1;border-radius:24px;
-  background:#ffd9e8;color:#391c30;box-shadow:none
+  background:#ffdeea;color:#391c30;box-shadow:none
 }
 .dash-session{align-self:center;min-width:0;padding:clamp(24px,4vw,42px)}
 #sesi h2{font-size:clamp(2.4rem,5.7vw,4.4rem);letter-spacing:-.055em;margin:0 0 8px}
 #sesiL{margin:0 0 20px;color:#62374e;font-size:1rem}
 .dash-actions{gap:8px 12px}
-.dash-actions .btn.pri{background:#a91c51;border-color:#a91c51;color:#fff}
+.dash-actions .btn.pri{background:#a91c51;border-color:#a91c51;color:#fff;min-height:44px}
 .dash-actions .btn.pri:hover{background:#881440;border-color:#881440}
 .dash-frames,.dash-gallery{display:inline-flex;align-items:center;gap:6px;text-underline-offset:4px;
   min-height:44px;padding:6px 2px;color:#5b2a46;font-size:.92rem;font-weight:700}
@@ -50,33 +50,29 @@
   position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;
   padding:25px 32px 25px 8px;pointer-events:none
 }
-.dash-print::before{
-  content:"";position:absolute;z-index:-1;inset:7% 6% 7% 0;
-  background:radial-gradient(ellipse at center,#f29dbc 0%,#f8bdd4 38%,transparent 72%)
-}
 .dash-photo{
-  position:relative;isolation:isolate;width:min(62%,212px);transform:rotate(-6deg);
+  position:relative;isolation:isolate;width:min(70%,204px);transform:rotate(-6deg);
   transition:transform .3s ease
 }
 .dash-photo::before{
   content:"";position:absolute;inset:3px;z-index:-1;
   border:1px solid #c34b79;border-radius:8px;background:#c65280;
-  transform:translate(11px,4px) rotate(15deg);box-shadow:0 12px 24px #7d1d4940
+  transform:translate(11px,4px) rotate(15deg);box-shadow:0 9px 18px #7d1d4926
 }
 .dash-contact-sheet{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:8px 8px 22px;
+  padding:8px 8px 22px;
   border:1px solid #ffffffc9;border-radius:7px;background:#fff9f3;
-  box-shadow:0 12px 24px #7d1d4933
+  box-shadow:0 9px 18px #7d1d4926
 }
 .dash-contact-sheet img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:2px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  #sesi:hover .dash-photo{transform:rotate(-3deg) translateY(-3px)}
 }
-#buat{background:#fff0f5;border-color:#edccd9;box-shadow:none}
+#buat,#galeri,#status,#tambah,#profil,#masukan{background:#fff;border-color:var(--bd);box-shadow:none}
 .dash-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dash-shortcuts a{
   display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px;
-  border:1px solid #efd5df;border-radius:14px;background:#fff;text-decoration:none
+  border:1px solid #efd5df;border-radius:14px;background:#fff9fb;text-decoration:none
 }
 .dash-shortcuts a:hover{border-color:var(--acc)}
 .dash-shortcuts b{display:flex;align-items:center;gap:8px;font-size:1rem}
@@ -84,12 +80,18 @@
   box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffe2ed;color:#97264e
 }
 .dash-shortcuts small{color:var(--mute);font-size:.84rem}
-.dash-shortcuts .dash-service{background:#ffe0eb;border-color:#eeb8cd;scroll-margin-top:90px}
+.dash-shortcuts .dash-service{background:#ffedf3;border-color:#eeb8cd;scroll-margin-top:90px}
 .dash-shortcuts .dash-service:hover{border-color:var(--acc)}
 .dash-shortcuts .dash-service b .ic{background:#a91c51;color:white}
-#galeri{box-shadow:none;background:#f0faf4;border-color:#cbe4d6}
-#galeri .tabs{background:#d9efe2}
-#galeri .kos{background:#ffffff9c;border-color:#a7cabb}
+#galeri .tabs{border-radius:12px;margin-bottom:16px}
+#galeri .tabs button{min-height:44px;border-radius:9px}
+#galeri .tabs button.on{box-shadow:none}
+#galeri .kos{background:#fff7fa;border-color:#e9b6c9}
+#galeri .gal .btn,#clr{min-height:44px;min-width:44px}
+#galeri .gal .row{flex-wrap:wrap}
+.gallery-state p{margin:0}
+.gallery-state .btn{margin-top:10px}
+#rate button{min-width:44px;min-height:44px}
 @media(max-width:680px){.dash-shortcuts{grid-template-columns:1fr}}
 @media(max-width:680px){
  #sesi{grid-template-columns:minmax(0,1fr) minmax(96px,31%);min-height:0}
@@ -97,7 +99,7 @@
  .dash-print{padding:14px 12px 14px 0}
  .dash-photo{width:min(88%,104px)}
  .dash-photo::before{transform:translate(4px,3px) rotate(12deg)}
- .dash-contact-sheet{gap:3px;padding:4px 4px 11px;border-radius:5px}
+ .dash-contact-sheet{padding:4px 4px 11px;border-radius:5px}
  #sesi h2{font-size:2.18rem}
  #sesiL{font-size:.9rem;margin-bottom:12px}
  .dash-actions{gap:3px 10px}
@@ -114,7 +116,7 @@
 </style></head><body>
 <div id="hdr"></div>
 <main id="main" class="wrap sec" style="padding-top:34px">
-<div class="card" id="kepala" style="margin-bottom:22px"><div class="dhd"><div class="ava" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="who"><h1>Dashboard</h1><span>Lagi ngecek akunmu…</span></div></div></div>
+<div class="card" id="kepala"><div class="dhd"><div class="ava" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="who"><h1>Dashboard</h1><span>Lagi ngecek akunmu…</span></div></div></div>
 <div class="dsb">
 
 <div class="dcol"><a class="vbk hide" id="vbk" href="#dashboard" data-ic="back">Kembali ke dashboard</a>
@@ -132,16 +134,13 @@
     <div class="row dash-actions">
       <a class="btn pri" href="bilik" data-ic="camera">Mulai sesi foto</a>
       <a class="dash-frames" href="gaya">Langsung pilih frame</a>
-      <a class="dash-gallery" href="#galeri" data-ic="layers">Gallery</a>
+      <a class="dash-gallery" href="#galeri" data-ic="layers">Buka galeri</a>
     </div>
   </div>
   <div class="dash-print" aria-hidden="true">
     <div class="dash-photo">
       <div class="dash-contact-sheet">
-        <img src="/assets/demo/kamu-1.jpg" alt="" width="640" height="680" decoding="async">
-        <img src="/assets/demo/doi-1.jpg" alt="" width="640" height="680" decoding="async">
-        <img src="/assets/demo/kamu-2.jpg" alt="" width="640" height="680" decoding="async">
-        <img src="/assets/demo/doi-2.jpg" alt="" width="640" height="680" decoding="async">
+        <img src="/assets/demo/couple-of-the-year-rp.webp" alt="" width="1254" height="1254" decoding="async" fetchpriority="high">
       </div>
     </div>
   </div>
@@ -165,7 +164,8 @@
   </div>
   <div id="jsL" class="jso hide"></div>
 </section>
-<section class="card dsec" id="galeri" data-v="dash"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0 0 4px">Gallery</h2><p class="lead2">File cloud kehapus otomatis pas hitung mundurnya habis.</p></div></div>
+<section class="card dsec" id="galeri" data-v="dash" aria-labelledby="galeriH">
+<h2 id="galeriH">Galeri foto</h2><p class="lead2">Ambil foto dari cloud sebelum link QR kedaluwarsa, atau lihat foto yang tersimpan di perangkat ini.</p>
 <div class="tabs" role="tablist" aria-label="Sumber foto">
   <button class="on" id="tabCloud" type="button" role="tab" aria-controls="gCloud" aria-selected="true">Cloud (QR)</button>
   <button id="tabHp" type="button" role="tab" aria-controls="gHp" aria-selected="false" tabindex="-1">Di HP ini</button>
@@ -216,9 +216,14 @@ galleryTabs.forEach((tab, index) => {
 const dd=n=>String(n).padStart(2,'0');
 function sisa(t){const s=Math.max(0,(new Date(t)-Date.now())/1e3|0);if(!s)return 'kehapus';const h=s/86400|0;return (h?h+' hari ':'')+dd(s%86400/3600|0)+':'+dd(s%3600/60|0)+':'+dd(s%60)}
 setInterval(()=>$$('.cd[data-t]').forEach(e=>{e.textContent='Kehapus dalam '+sisa(e.dataset.t);e.classList.toggle('hamp',new Date(e.dataset.t)-Date.now()<36e5*3)}),1000);
-async function galCloud(){const g=$('#gCloud');if(!U){g.innerHTML='<div class="kos">Foto yang kamu download tanpa login tetap kesimpen 24 jam. Login pakai Google di HP yang sama biar muncul di sini dan bisa diambil lewat QR.</div>';return}
- g.innerHTML='<div class="kos">Memuat…</div>';let l=[];try{l=await fk.galeriSaya()}catch{g.innerHTML='<div class="kos">Gallery cloud gagal dimuat. Coba refresh.</div>';return}
- if(!l.length){g.innerHTML='<div class="kos">Belum ada foto di cloud. Tiap kamu save hasil foto, salinannya otomatis masuk ke sini.</div>';return}
+async function galCloud(){const g=$('#gCloud');if(!U){
+ g.innerHTML='<div class="kos gallery-state"><p>Masuk dari perangkat yang kamu pakai untuk mengunduh foto agar salinan yang masih aktif muncul di sini.</p><button type="button" class="btn sm" data-gallery-login>Login pakai Google</button></div>';
+ $('[data-gallery-login]',g).onclick=loginDashboard;return}
+ g.innerHTML='<div class="kos" role="status">Memuat galeri…</div>';let l;
+ try{l=await fk.galeriSaya()}catch{
+  g.innerHTML='<div class="kos gallery-state"><p role="status">Galeri cloud gagal dimuat.</p><button type="button" class="btn sm" data-gallery-retry>Coba lagi</button></div>';
+  $('[data-gallery-retry]',g).onclick=()=>{g.focus();galCloud()};return}
+ if(!l?.length){g.innerHTML='<div class="kos gallery-state"><p>Belum ada foto di cloud. Hasil yang kamu unduh akan muncul di sini selama link QR masih aktif.</p><a class="btn sm" href="bilik">Mulai sesi foto</a></div>';return}
  g.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='it';const url='ambil?g='+encodeURIComponent(it.id);
   d.innerHTML=(it.sampul?'<a class="gallery-thumb" href="'+url+'" aria-label="Buka hasil foto" target="_blank" rel="noopener"><img alt="" width="180" height="240" loading="lazy" src="'+esc(it.sampul)+'"></a>':'<div style="aspect-ratio:3/4;border-radius:8px;background:var(--soft)"></div>')+'<small>'+new Date(it.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+' · '+it.files.length+' file</small><span class="cd" data-t="'+esc(it.kedaluwarsa)+'">Kehapus dalam '+sisa(it.kedaluwarsa)+'</span><div class="row"><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">Buka</a><button class="btn sm" data-q>'+ic('qr')+'QR</button></div>';
   d.querySelector('[data-q]').onclick=async()=>{const full=new URL('/'+url,location.origin).href;modal('<h3>Scan buat ambil fotomu</h3><img src="'+await fk.gambarQR(full)+'" alt="QR download" style="width:min(240px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Link mati dan file kehapus otomatis '+esc(sisa(it.kedaluwarsa))+' lagi.</p><div class="row jc"><button class="btn sm pri" data-close>Tutup</button></div>')};g.append(d)}}
@@ -233,10 +238,10 @@ function status(){const box=$('#stIsi');
   '<button class="btn pri" data-beli="'+id+'">Perpanjang '+esc(s.nama)+'</button>'+(id==='premium'&&ad?'<button class="btn" data-addon="'+esc(ad.id)+'">Tambah addon</button><button class="btn" data-beli="eksklusif">Upgrade ke '+esc(P.eksklusif.nama)+'</button>':''))+'</div></div>'+
  '<dl class="kq"><div><dt>Live & GIF</dt><dd>'+jt(lg)+'</dd></div><div><dt>Bikin frame bulan ini</dt><dd>'+jt(fr)+'</dd></div><div><dt>Link download</dt><dd>'+fk.masaTeks(s.unduh)+'</dd></div><div><dt>Kualitas</dt><dd>'+(s.hd?'HD penuh':'Standar')+'</dd></div><div><dt>Iklan</dt><dd>'+(s.iklan?'Ada':'Bebas iklan')+'</dd></div><div><dt>Frame premium</dt><dd>'+(s.framePremium?'Kebuka':'Kekunci')+'</dd></div></dl></div>';
  $('#buatJ').textContent='Jatah bikin frame: '+jt(fr)+'. Upload PNG, atur posisi foto, langsung pakai.';
- $('#sesiL').textContent='Kamu udah foto '+(+s.profil?.sesi||0)+'x sejak gabung. Gas lagi?';ikat(box)}
+ if(+s.profil?.sesi>0)$('#sesiL').textContent=`Sesi yang sudah kamu buat: ${Number(s.profil.sesi)}`;ikat(box)}
 function ikat(root){$$('[data-beli]',root).forEach(b=>b.onclick=async()=>{if(await fk.beliPaket(b.dataset.beli))muatAkun()});$$('[data-addon]',root).forEach(b=>b.onclick=async()=>{if(await fk.beliAddon(b.dataset.addon))muatAkun()})}
 function kartuPaket(){$('#hr').textContent=P.hari;const cur=ST?.paket||'free';
- $('#pk3').innerHTML=['free','premium','eksklusif'].map(id=>{const q=P[id];return '<div class="pkc'+(id===cur?' on':'')+'"><div class="pkh"><b>'+esc(q.nama)+'</b>'+(id===cur&&U?'<span class="pkb">Paketmu</span>':id==='eksklusif'?'<span class="pkb">Paling puas</span>':'')+'</div><div class="pkp">'+(+q.harga?fk.rupiah(q.harga):'Rp0')+(id!=='free'?'<small>/'+P.hari+' hari</small>':'')+'</div><ul>'+fk.fiturPaket(q).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(id==='free'?'<a class="btn blk" href="bilik">Mulai gratis</a>':'<button class="btn '+(id===cur?'pri':'')+' blk" data-beli="'+id+'">'+(id===cur?'Perpanjang':cur==='premium'&&id==='eksklusif'?'Upgrade':'Ambil '+esc(q.nama))+'</button>')+'</div>'}).join('');
+ $('#pk3').innerHTML=['free','premium','eksklusif'].map(id=>{const q=P[id];return '<div class="pkc'+(id===cur?' on':'')+'"><div class="pkh"><b>'+esc(q.nama)+'</b>'+(id===ST?.paket?'<span class="pkb">Paketmu</span>':'')+'</div><div class="pkp">'+(+q.harga?fk.rupiah(q.harga):'Rp0')+(id!=='free'?'<small>/'+P.hari+' hari</small>':'')+'</div><ul>'+fk.fiturPaket(q).map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>'+(id==='free'?'<a class="btn blk" href="bilik">Mulai gratis</a>':'<button class="btn '+(id===cur?'pri':'')+' blk" data-beli="'+id+'">'+(id===cur?'Perpanjang':cur==='premium'&&id==='eksklusif'?'Upgrade':'Ambil '+esc(q.nama))+'</button>')+'</div>'}).join('');
  $('#adn').innerHTML=P.addon.map(a=>'<div class="adn"><div><b>Addon '+esc(a.nama)+'</b><div class="small mute">Nambah '+(+a.livegif||0)+'x Live & GIF sampai paket Premium-mu habis.</div></div><button class="btn sm" data-addon="'+esc(a.id)+'"'+(cur==='premium'?'':' disabled title="Khusus paket Premium yang lagi aktif"')+'>'+fk.rupiah(a.harga)+'</button></div>').join('');ikat($('#tambah'))}
 /* profil */
 const PF=[['pNm','nama'],['pHp','hp'],['pKt','kota'],['pLh','lahir'],['pIg','ig']];
@@ -247,9 +252,10 @@ $('#pfF').onsubmit=async e=>{e.preventDefault();if(!U)return toast('Login dulu, 
  const b=e.target.querySelector('button.pri');b.disabled=true;try{const sb=await (await import('./js/rt.js')).supa();const p=Object.fromEntries(PF.map(([i,k])=>[k,$('#'+i).value.trim()]));const {data,error}=await sb.rpc('kb_profil_simpan',{p});if(error||!data)throw 0;
   if(p.nama)localStorage.kb_nama=p.nama.split(' ')[0].slice(0,24);if(p.hp||p.nama){const l=JSON.parse(localStorage.getItem('kb_pembeli')||'{}');localStorage.setItem('kb_pembeli',JSON.stringify({...l,nama:p.nama||l.nama,hp:p.hp||l.hp,email:U.email||l.email}))}toast('Profil kesimpen')}catch{toast('Gagal nyimpen, coba lagi')}b.disabled=false};
 /* header */
-function kepala(){const k=$('#kepala .dhd');if(!U){k.querySelector('.who').innerHTML='<h1>Dashboard</h1><span>Login pakai Google buat lihat paket, jatah, dan galeri cloud-mu.</span>';if(!$('#lgK')){k.insertAdjacentHTML('beforeend','<button class="btn pri" id="lgK">Login pakai Google</button>');$('#lgK').onclick=()=>import('./js/akun.js').then(m=>m.loginGoogle(location.origin+location.pathname+location.hash)).catch(()=>toast('Login Google lagi bermasalah'))}$$('.lg').forEach(e=>e.classList.add('hide'));return}
+const loginDashboard=()=>import('./js/akun.js').then(m=>m.loginGoogle(location.origin+location.pathname+location.hash)).catch(()=>toast('Login Google lagi bermasalah'));
+function kepala(){const k=$('#kepala .dhd');if(!U){k.querySelector('.who').innerHTML='<h1>Dashboard</h1><span>Login pakai Google buat lihat paket, jatah, dan galeri cloud-mu.</span>';if(!$('#lgK')){k.insertAdjacentHTML('beforeend','<button class="btn pri" id="lgK">Login pakai Google</button>');$('#lgK').onclick=loginDashboard}$$('.lg').forEach(e=>e.classList.add('hide'));return}
  $$('.lg').forEach(e=>e.classList.remove('hide'));const f=U.user_metadata?.avatar_url,nm=ST?.profil?.nama||U.user_metadata?.full_name||U.email;
- k.innerHTML=(f?'<img src="'+esc(f)+'" alt="" referrerpolicy="no-referrer">':'<div class="ava">'+ic('user')+'</div>')+'<div class="who"><h1>Hai, '+esc(String(nm).split(' ')[0])+'</h1><span>'+esc(U.email||'')+'</span></div><a class="pkn '+esc(ST?.paket||'free')+'" href="#status">'+esc(ST?.nama||'Free')+'</a>'}
+ k.innerHTML=(f?'<img src="'+esc(f)+'" alt="" width="56" height="56" referrerpolicy="no-referrer">':'<div class="ava">'+ic('user')+'</div>')+'<div class="who"><h1>Hai, '+esc(String(nm||'').split(' ')[0])+'</h1><span>'+esc(U.email||'')+'</span></div><a class="pkn '+esc(ST?.paket||'')+'" href="#status">'+esc(ST?.nama||'Status langganan')+'</a>'}
 async function muatAkun(){try{ST=await fk.statusAkun()}catch{ST=null}if(U&&!ST){$('#stIsi').innerHTML='<p class="mute small">Status paket gagal dimuat. Refresh halaman, ya.</p>'}else status();kepala();profil();kartuPaket();galCloud();jasaList()}
 const JST={baru:'Diterima',dikerjakan:'Lagi dikerjain',revisi:'Lagi direvisi',selesai:'Udah jadi',batal:'Dibatalkan'};
 async function jasaList(){const w=$('#jsL');if(!U){w.classList.add('hide');return}let l=[];try{l=await fk.jasaSaya()||[]}catch{return}w.classList.toggle('hide',!l.length);if(!l.length)return;try{await fk.sinkronJasa(l)}catch{}
@@ -267,5 +273,5 @@ $('#fbs').onclick=async()=>{const t=$('#fb').value.trim();if(!t&&!rate)return to
 /* tampilan: dashboard (sesi foto, buat frame, custom frame) atau menu dari dropdown akun */
 const VW={status:'status',tambah:'status',profil:'profil',masukan:'masukan',lain:'masukan'};
 function tampil(){const h=decodeURIComponent(location.hash.slice(1)),v=VW[h]||'dash';$$('[data-v]').forEach(x=>x.hidden=x.dataset.v!==v);$('#vbk').classList.toggle('hide',v==='dash');
- const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h === 'custom' ? 'cWa' : h);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),250);else scrollTo({top:0})}
+ const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h === 'custom' ? 'cWa' : h);if(t)t.scrollIntoView({block:'start'});else scrollTo({top:0})}
 addEventListener('hashchange',tampil);tampil();</script><script type="module" src="js/teks.js"></script></body></html>
