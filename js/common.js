@@ -114,7 +114,15 @@ export const gallery = {
   add: (blob, meta = {}) => tx('readwrite', (s) => s.put({ id: Date.now() + '-' + uid(4), at: Date.now(), blob, ...meta })),
   all: async () => ((await tx('readonly', (s) => s.getAll())) || []).filter((x) => !x.tmp).sort((a, b) => b.at - a.at),
   del: (id) => tx('readwrite', (s) => s.delete(id)),
-  clear: () => tx('readwrite', (s) => s.clear()),
+  clear: () => tx('readwrite', (store) => {
+    const request = store.openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      if (!cursor.value.tmp) cursor.delete();
+      cursor.continue();
+    };
+  }),
 };
 
 /* ---------- kerangka halaman ---------- */
