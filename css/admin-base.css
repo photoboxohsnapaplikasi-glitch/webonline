@@ -21,7 +21,8 @@ h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',sans-serif;line-height:1.12
 .hdr{position:sticky;top:0;z-index:40;background:rgba(255,241,245,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--bd)}
 .hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
 .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.12rem;line-height:1.05;text-decoration:none;display:grid;grid-template-columns:auto auto;column-gap:.5em;align-items:center;justify-content:start}.logo i{font-style:normal;color:var(--acc)}.logo small{grid-column:2;font-family:'Figtree',sans-serif;font-weight:700;font-size:.68rem;color:var(--mute);letter-spacing:.04em}.ftr .logo small{color:#ffc2d6}
-.logo:before{content:'';grid-row:span 2;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bd);background:radial-gradient(circle,#fff 0 22%,var(--acc) 24% 58%,var(--acc2) 60% 100%)}
+.logo:before{content:'';grid-row:span 2;width:36px;height:36px;border-radius:50%;background:url('/assets/logo-ohsnap.png') center/contain no-repeat}
+@media(max-width:480px){.logo:before{width:30px;height:30px}}
 .nav{display:flex;gap:26px}.nav a{text-decoration:none;font-weight:600}.nav a:hover,.nav a.on{color:var(--acc)}
 .sq.burger{display:none}@media(max-width:860px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--card);border-bottom:1.5px solid var(--bd);flex-direction:column;padding:18px 24px;gap:14px}.nav.open{display:flex}.sq.burger{display:inline-grid}.hdr .cta{display:none}}
 .ftr{background:var(--ink);color:#ffe9f0;margin-top:60px;padding:48px 0 26px}.ftr a{color:#ffe9f0;text-decoration:none;display:block;margin:.35em 0;opacity:.85}.ftr a:hover{opacity:1;color:var(--acc2)}.ftr h4{margin:0 0 .6em;color:var(--acc2);font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}

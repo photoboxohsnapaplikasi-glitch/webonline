@@ -21,7 +21,8 @@ h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',sans-serif;line-height:1.12
 .hdr{position:sticky;top:0;z-index:40;background:rgba(255,241,245,.92);backdrop-filter:blur(8px);border-bottom:1.5px solid var(--bd)}
 .hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:14px}
 .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.12rem;line-height:1.05;text-decoration:none;display:grid;grid-template-columns:auto auto;column-gap:.5em;align-items:center;justify-content:start}.logo i{font-style:normal;color:var(--acc)}.logo small{grid-column:2;font-family:'Figtree',sans-serif;font-weight:700;font-size:.68rem;color:var(--mute);letter-spacing:.04em}.ftr .logo small{color:#ffc2d6}
-.logo:before{content:'';grid-row:span 2;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bd);background:radial-gradient(circle,#fff 0 22%,var(--acc) 24% 58%,var(--acc2) 60% 100%)}
+.logo:before{content:'';grid-row:span 2;width:36px;height:36px;border-radius:50%;background:url('/assets/logo-ohsnap.png') center/contain no-repeat}
+@media(max-width:480px){.logo:before{width:30px;height:30px}}
 .nav{display:flex;gap:26px}.nav a{text-decoration:none;font-weight:600}.nav a:hover,.nav a.on{color:var(--acc)}
 .sq.burger{display:none}@media(max-width:860px){.nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--card);border-bottom:1.5px solid var(--bd);flex-direction:column;padding:18px 24px;gap:14px}.nav.open{display:flex}.sq.burger{display:inline-grid}.hdr .cta{display:none}}
 .ftr{background:var(--ink);color:#ffe9f0;margin-top:60px;padding:48px 0 26px}.ftr a{color:#ffe9f0;text-decoration:none;display:block;margin:.35em 0;opacity:.85}.ftr a:hover{opacity:1;color:var(--acc2)}.ftr h4{margin:0 0 .6em;color:var(--acc2);font-size:.85rem;text-transform:uppercase;letter-spacing:.08em}
@@ -146,7 +147,7 @@ details.faq{border:1px solid var(--hair);box-shadow:none}
 /* header */
 .hdr{top:0;margin:0;max-width:none;width:100%;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:rgba(255,244,247,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);box-shadow:none}
 .hdr .wrap{height:64px;padding:0 20px}
-.logo:before{border:0;background:radial-gradient(circle,var(--bg) 0 24%,var(--acc) 26% 100%)}.logo i{color:var(--acc)}
+.logo i{color:var(--acc)}
 .hdr .nav{margin-left:28px;gap:4px}
 .hdr .nav a{position:relative;padding:.45em .8em;border-radius:0;background:none!important;color:var(--ink)}
 .hdr .nav a:after{content:'';position:absolute;left:.8em;right:.8em;bottom:.15em;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
@@ -158,7 +159,7 @@ details.faq{border:1px solid var(--hair);box-shadow:none}
 .sq{border-color:var(--hair);box-shadow:none}
 /* footer */
 .ftr{background:var(--ink);color:#f6dce6;border:0;margin-top:0;padding:64px 0 28px;overflow:hidden}
-.ftr a{color:#f6dce6}.ftr a:hover{color:#fff}.ftr h4{color:#ff9dbc}.ftr .logo,.ftr .logo small{color:#fff}.ftr .logo i{color:#ff9dbc}.ftr .logo:before{background:radial-gradient(circle,var(--ink) 0 24%,#ff9dbc 26% 100%)}
+.ftr a{color:#f6dce6}.ftr a:hover{color:#fff}.ftr h4{color:#ff9dbc}.ftr .logo,.ftr .logo small{color:#fff}.ftr .logo i{color:#ff9dbc}
 .ftr .topf{border-bottom:1px solid rgba(255,255,255,.14)}.ftr .topf p{color:#d9b3c3}
 .ftr .cols a{display:block;width:max-content;padding:.25em 0}
 .ftr .btm{border-top:1px solid rgba(255,255,255,.14);color:#d9b3c3}.ftr .btm a{color:#d9b3c3;display:inline-block;padding:.3em 0}
@@ -199,8 +200,7 @@ html{scrollbar-color:var(--acc) var(--bg)}
 input,textarea{caret-color:var(--acc)}
 .js [data-rv]{opacity:1;translate:none;transition:none}
 .logo small{font-size:.75rem;letter-spacing:.02em}
-.logo:before{width:20px;height:30px;border:0;border-radius:5px;background:linear-gradient(90deg,var(--acc) 0 44%,transparent 44% 56%,var(--ink) 56%)}
-.ftr .logo:before{background:linear-gradient(90deg,#ff9dbc 0 44%,transparent 44% 56%,#fff 56%)}
+
 .eyebrow{display:inline-block;width:max-content;text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:700;padding:.2em .65em;border-radius:99px;background:var(--soft);color:#a8204f;margin-bottom:.6em}
 .ftr .mark{letter-spacing:-.04em}
 .ftr .soc{display:flex;gap:10px;margin-top:18px}
