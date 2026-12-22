@@ -334,13 +334,38 @@ function backToCam() { lgSesi = false; mulaiSesi(true); tmr.ulang(); toCetak(fal
 $('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
 const fname = (ext = 'png') => `ohsnap-photobox-${Date.now()}.${ext}`;
 const hasilAkhir = () => (sess.kind === 'strip' ? lembar4R(outCanvas) : outCanvas);
-// Standar: JPEG kualitas 80%, ukuran tetap. Premium: PNG resolusi penuh tanpa kompres.
+// Standar mulai dari JPEG 80%. Turunkan kualitas dan ukuran hanya jika melampaui batas transfer.
+async function jpegStandar(canvas) {
+  const batas = 6 * 1024 * 1024;
+  for (const kualitas of [.8, .64, .48]) {
+    const blob = await canvasBlob(canvas, 'image/jpeg', kualitas);
+    if (blob && blob.size <= batas) return blob;
+  }
+  const kecil = document.createElement('canvas');
+  const ctx = kecil.getContext('2d');
+  let skala = .75;
+  while (skala > .04) {
+    kecil.width = Math.max(1, Math.floor(canvas.width * skala));
+    kecil.height = Math.max(1, Math.floor(canvas.height * skala));
+    ctx.drawImage(canvas, 0, 0, kecil.width, kecil.height);
+    const blob = await canvasBlob(kecil, 'image/jpeg', .8);
+    if (blob && blob.size <= batas) return blob;
+    skala *= .75;
+  }
+  throw new Error('Foto standar gagal disiapkan');
+}
 const sudahLogin = () => localStorage.getItem('kb_login') === '1';
-// Yang login: hasil diambil lewat QR. Yang belum login: langsung ke-download (JPEG 80%), salinannya tetap masuk galeri 24 jam.
+// Akun mengambil foto lewat QR. Tamu mengunduh JPEG dan menyimpan salinan cloud.
 async function unduhStandar() {
   const g = await gerbang(); if (!g) return; catat(g === 'pro' ? 'unduh_pro' : 'unduh'); pajang();
   if (sudahLogin()) return bukaQr();
-  download(await canvasBlob(hasilAkhir(), 'image/jpeg', .8), fname('jpg')); toast('Udah ke-save. Salinannya kesimpen 24 jam, login buat lihat di Gallery', 5000); simpanCloud();
+  let foto;
+  try { foto = await jpegStandar(hasilAkhir()); }
+  catch { return toast('Foto standar gagal disiapkan. Coba lagi.'); }
+  download(foto, fname('jpg'));
+  toast('Foto diunduh. Lagi nyimpen salinan ke cloud…');
+  const link = await simpanCloud(true, foto);
+  toast(link ? 'Salinan tersimpan di cloud. Login untuk lihat di Gallery.' : 'File sudah diunduh, tapi salinan cloud gagal. Coba unduh lagi.', 5000);
 }
 const dlText = (id, en) => window.LDP?.lang === 'en' ? en : id;
 
@@ -404,7 +429,7 @@ ${live ? '<canvas id="liveSample"></canvas>' : ''}
 <p class="small">${live ? t('Lihat lagi momen sebelum tiap jepretan. Simpan sebagai video berbingkai.', 'Replay the moments before each shot. Save them as a framed video.') : t('Sesi ini tanpa klip Live. Coba foto langsung dari kamera di browser yang mendukung rekaman video.', 'No Live clips this time. Try taking photos in a browser that supports video recording.')}</p>
 ${live ? `<button class="btn sm" id="liveToggle" disabled>${t('Memuat…','Loading…')}</button>` : ''}
 </div></section>
-<div class="svg2"><button class="svo" id="mS"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>JPEG kompres 80%. Paket Free ada iklan bentar.</small></button>
+<div class="svg2"><button class="svo" id="mS"><span class="svt"><b>Standar</b><em>Gratis</em></span><small>JPEG maks 6 MB. Paket Free ada iklan bentar.</small></button>
 <button class="svo pro" id="mH"><b>${live ? t('Buka HD + Live Mode','Unlock HD + Live Mode') : t('Buka HD','Unlock HD')}</b>
 <small>${t('PNG tanpa kompresi, tanpa iklan.','Full-quality PNG, ad-free.')}</small>
 <small id="livePlans">Premium &amp; ${t('Eksklusif','Exclusive')}</small></button></div>
@@ -460,7 +485,20 @@ function buildTools() {
 <div data-p="Caption" class="hide"><label class="f">Tulisan (maks. 80)</label><input class="inp" id="cap" maxlength="80" placeholder="Tulis sesuatu yang manis…"></div>
 <div data-p="Tanggal" class="hide"><label class="row"><input type="checkbox" id="sd" checked> Tampilkan tanggal</label><label class="f">Lokasi</label><input class="inp" id="loc" maxlength="40" placeholder="mis. Yogyakarta"></div></div></div>`;
   $$('[data-p]', t).forEach((p) => { if (!tabs.includes(p.dataset.p)) p.remove(); });
-  $$('[data-tab]', t).forEach((b) => b.onclick = () => { $$('[data-tab]', t).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); $$('[data-p]', t).forEach((p) => p.classList.toggle('hide', p.dataset.p !== b.dataset.tab)); });
+  S.drawing = false;
+  const drawToggle = $('#dr', t);
+  $$('[data-tab]', t).forEach((b) => b.onclick = () => {
+    if (b.dataset.tab !== 'Coret' && S.drawing) {
+      S.drawing = false;
+      drawToggle.checked = false;
+      compose();
+    }
+    $$('[data-tab]', t).forEach((tab) => {
+      tab.classList.toggle('on', tab === b);
+      tab.setAttribute('aria-selected', tab === b);
+    });
+    $$('[data-p]', t).forEach((panel) => panel.classList.toggle('hide', panel.dataset.p !== b.dataset.tab));
+  });
   const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
   efekThumb($('#rF'));
   $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
@@ -614,9 +652,14 @@ ${sudahLogin() ? `<button class="btn" id="pQr">${ic('qr')} Download Semua File</
   const q = $('#pQr', m.box); if (q) q.onclick = () => { m.close(); bukaQr(); };
 }
 let qrLink = null, qrHabis = null, qrHd = false, cloudJanji = null;
-// hd = file penuh (PNG, foto satuan, + GIF/Live kalau jatahnya kebuka). Free cuma JPEG 80%.
-async function fileHasil(hd) {
-  if (!hd) return sess.kind === 'strip' ? [[await canvasBlob(lembar4R(outCanvas), 'image/jpeg', .8), 'hasil-foto-4r.jpg'], [await canvasBlob(outCanvas, 'image/jpeg', .8), 'strip-2r.jpg']] : [[await canvasBlob(outCanvas, 'image/jpeg', .8), 'hasil-foto.jpg']];
+// hd = file penuh (PNG, foto satuan, + GIF/Live kalau jatahnya kebuka). Free memakai JPEG standar.
+async function fileHasil(hd, unduhanStandar) {
+  if (!hd) {
+    const utama = unduhanStandar || await jpegStandar(hasilAkhir());
+    return sess.kind === 'strip'
+      ? [[utama, 'hasil-foto-4r.jpg'], [await jpegStandar(outCanvas), 'strip-2r.jpg']]
+      : [[utama, 'hasil-foto.jpg']];
+  }
   const out = sess.kind === 'strip' ? [[await canvasBlob(lembar4R(outCanvas)), 'hasil-foto-4r.png'], [await canvasBlob(outCanvas), 'strip-2r.png']] : [[await canvasBlob(outCanvas), 'hasil-foto.png']];
   for (const [i, sh] of [...new Set(S.shots)].entries()) {
     const c = document.createElement('canvas'); c.width = sh.naturalWidth || sh.videoWidth || sh.width; c.height = sh.naturalHeight || sh.videoHeight || sh.height;
@@ -629,13 +672,13 @@ async function fileHasil(hd) {
   return out;
 }
 // Upload ke galeri cloud (IDrive). Sekali per hasil; versi HD menggantikan versi standar.
-function simpanCloud(diam = true) {
+function simpanCloud(diam = true, unduhanStandar) {
   const hd = proSesi;
   if (qrLink && (qrHd || !hd)) return Promise.resolve(qrLink);
   if (cloudJanji) return cloudJanji;
   cloudJanji = (async () => {
     if (hd) await bukaLiveGif(true);
-    const r = await kirimGaleri(await fileHasil(hd), sess.kind);
+    const r = await kirimGaleri(await fileHasil(hd, unduhanStandar), sess.kind);
     qrLink = pageUrl('ambil?g=' + r.id); qrHabis = r.kedaluwarsa || null; qrHd = hd; return qrLink;
   })().catch((e) => { if (!diam) throw e; return null; }).finally(() => { cloudJanji = null; });
   return cloudJanji;
@@ -651,7 +694,7 @@ async function bukaQr() {
   const ket = qrHabis ? `Link aktif ${jam <= 24 ? masaTeks(1) : Math.round(jam / 24) + ' hari'}, habis itu file kehapus otomatis.` : '';
   const m = modal(`<h3>Scan buat ambil fotomu</h3><img src="${await gambarQR(qrLink)}" alt="QR download" style="width:min(260px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Buka kamera HP, arahkan ke QR ini. ${esc(ket)}</p><div class="row jc"><button class="btn sm" id="qD">Download di HP ini</button><button class="btn sm" id="qL">Salin link</button><a class="btn sm" href="${esc(qrLink)}" target="_blank" rel="noopener">Buka</a><button class="btn sm pri" data-close>Selesai</button></div>`);
   $('#qL', m.box).onclick = () => copyText(qrLink);
-  $('#qD', m.box).onclick = async () => { download(qrHd ? await canvasBlob(hasilAkhir()) : await canvasBlob(hasilAkhir(), 'image/jpeg', .8), fname(qrHd ? 'png' : 'jpg')); toast('Udah ke-save'); };
+  $('#qD', m.box).onclick = async () => { download(qrHd ? await canvasBlob(hasilAkhir()) : await jpegStandar(hasilAkhir()), fname(qrHd ? 'png' : 'jpg')); toast('Udah ke-save'); };
 }
 $('#bBooth').onclick = async () => { try { const dobel = sess.kind === 'strip'; await sementara.set('cetak', dobel ? await canvasBlob(lembar4R(outCanvas), 'image/jpeg', 1) : await canvasBlob(outCanvas)); sessionStorage.removeItem('kb_cetak'); sessionStorage.setItem('kb_dobel', dobel ? '1' : ''); } catch { return toast('Fotonya gagal disiapin, coba lagi'); } location.href = 'cetak'; };
 

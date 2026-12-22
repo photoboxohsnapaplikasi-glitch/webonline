@@ -234,10 +234,26 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <a class="mode" href="bilik"><span class="mn">2 orang, beda kota</span><h3>Couple</h3><p>Beda kota tetap bisa sefoto. Mau sebelahan atau gantian per kotak, bebas.</p><span class="ar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 <a class="mode" href="bilik"><span class="mn">3 atau 4 orang</span><h3>Satu geng</h3><p>Bertiga atau berempat, tinggal share satu kode ke grup.</p><span class="ar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div></section>
 
-<section class="wrap sec"><div class="shd" data-rv><div><h2>Gratis, cetak, atau <span class="hand">premium?</span></h2><p class="mute">Pilihnya nanti aja pas fotonya udah jadi. Di awal nggak bayar apa-apa.</p></div></div>
-<div class="plans" data-rv><div class="card plan big"><div><p class="k">Free</p><div class="pr">Rp0<small>3 sesi pertama tanpa akun</small></div></div><ul><li>Semua frame bawaan</li><li>Stiker, teks, coretan, efek</li><li>Hasil standar, JPEG 80%</li><li>Link download aktif 24 jam</li></ul><a class="btn" href="bilik">Mulai foto <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-<div class="card plan hot"><p class="k">Cetak di booth<em>Paling laris</em></p><div class="pr"><span id="hrg">Rp15.000</span><small id="hrgk">per lembar 6x4, ambil di cabang</small></div><ul><li>Dicetak langsung di booth Oh Snap</li><li>Bebas pilih cabang &amp; tanggal ambil</li><li>Bayar online, struk auto keluar</li><li>Tinggal dateng, ambil, pajang</li></ul><a class="btn pri" href="bilik">Foto dulu, cetak kemudian <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-<div class="card plan"><p class="k">Premium &amp; Eksklusif</p><div class="pr"><span id="hrgp">Rp14.999</span><small id="hrgpk">mulai dari, aktif 30 hari</small></div><ul><li>Foto HD penuh, tanpa kompres</li><li>Live mode berframe + GIF</li><li>Bebas iklan, frame premium kebuka</li><li>Bikin frame sendiri unlimited</li></ul><a class="btn" href="paket">Bandingin paket <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div></section>
+<section class="wrap sec" id="pilihan-paket">
+  <div class="shd" data-rv><div><h2>Pilih paket <span class="hand">fotomu</span></h2><p class="mute">Mulai gratis. Upgrade untuk foto HD, Live Mode, dan GIF.</p></div></div>
+  <div class="plans" data-rv>
+    <article class="card plan big" data-plan="free">
+      <h3 class="k">Free</h3><div class="pr">Rp0</div>
+      <ul><li>Foto kualitas standar (maks 6 MB)</li><li>Salinan unduhan disimpan di IDrive</li><li>Link download aktif 1x24 jam</li><li>Ada iklan sebelum download</li><li>Bikin frame sendiri 1x/bulan</li><li>Upload frame sendiri</li></ul>
+      <a class="btn" href="bilik">Mulai foto</a>
+    </article>
+    <article class="card plan" data-plan="premium">
+      <h3 class="k">Premium</h3><div class="pr">Rp14.999</div>
+      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF 10x</li><li>Link download aktif 7 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
+      <a class="btn" href="paket">Lihat Premium</a>
+    </article>
+    <article class="card plan hot" data-plan="eksklusif">
+      <h3 class="k">Eksklusif</h3><div class="pr">Rp19.999</div>
+      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF unlimited</li><li>Link download aktif 30 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
+      <a class="btn pri" href="paket">Lihat Eksklusif</a>
+    </article>
+  </div>
+</section>
 
 <section class="wrap sec"><div class="shd" data-rv><div><h2>Dari yang kalem sampai <span class="hand">yang rame</span></h2></div><a class="btn sm" href="gaya">Lihat semua frame</a></div><div class="reel" id="reel"></div></section>
 
@@ -296,6 +312,51 @@ Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map
       paint();
     });
   }).catch(() => {});
-const reel=$('#reel'),reelShots=[0,1,2,3].map(n=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');g.drawImage(shots[n],0,100,640,480,0,0,640,480);return c});for(const s of STRIPS.slice(0,12)){const d=document.createElement('a');d.href='gaya';d.className='ri';const cv=renderStrip(s.id,reelShots,{scale:.4});cv.setAttribute('role','img');cv.setAttribute('aria-label','Frame '+s.name);d.append(cv);d.insertAdjacentHTML('beforeend','<b>'+s.name+'</b>');reel.append(d)}});
-setP.then(c=>{import('./js/frameku.js').then(fk=>{const q=fk.paketCfg(c),h=[q.premium,q.eksklusif].map(x=>+x.harga).filter(x=>x>0);if(h.length){$('#hrgp').textContent=fk.rupiah(Math.min(...h));$('#hrgpk').textContent='mulai dari, aktif '+q.hari+' hari'}}).catch(()=>{});if(+c.hargaCetak>0)$('#hrg').textContent='Rp'+(+c.hargaCetak).toLocaleString('id-ID');if(c.ukuranCetak)$('#hrgk').textContent='per lembar '+c.ukuranCetak+', ambil di cabang'}).catch(()=>{});
+});
+// Deretan frame memakai satu set foto contoh lokal. Pengaturan cetakan kamera tetap dari backend.
+const demoNames = ['kamu-1', 'doi-1', 'kamu-2', 'doi-2'];
+Promise.all([document.fonts.ready, ...demoNames.map((name, i) =>
+  muat('/assets/demo/' + name + '.jpg').catch(() => shot(i))
+)]).then(([,...shots]) => {
+  const reel = $('#reel');
+  const reelShots = shots.map(photo => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    canvas.getContext('2d').drawImage(photo, 0, 100, 640, 480, 0, 0, 640, 480);
+    return canvas;
+  });
+  const cards = STRIPS.slice(0, 12).map(frame => {
+    const link = document.createElement('a');
+    link.href = 'gaya';
+    link.className = 'ri';
+    const canvas = renderStrip(frame.id, reelShots, { scale: .4 });
+    canvas.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('b');
+    label.textContent = frame.name;
+    link.append(canvas, label);
+    return link;
+  });
+  reel.replaceChildren(...cards);
+});
+setP.then(async settings => {
+  if (!settings?.paket) return;
+  const { paketCfg, fiturPaket, rupiah } = await import('./js/frameku.js');
+  const paket = paketCfg(settings);
+  document.querySelectorAll('[data-plan]').forEach(card => {
+    const id = card.dataset.plan;
+    card.querySelector('.pr').textContent = rupiah(paket[id].harga);
+    const fitur = fiturPaket(paket[id]);
+    if (id === 'free') {
+      if (fitur[1] === 'Tanpa Live mode & GIF') fitur.splice(1, 1);
+      fitur.splice(1, 0, 'Salinan unduhan disimpan di IDrive');
+    }
+    const items = fitur.map(text => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      return li;
+    });
+    card.querySelector('ul').replaceChildren(...items);
+  });
+}).catch(() => {});
 (async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>
