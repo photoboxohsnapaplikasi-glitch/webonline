@@ -3,7 +3,20 @@
 <style>.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:26px;align-items:start}@media(max-width:860px){.lay{grid-template-columns:1fr}}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left;cursor:pointer;transition:transform .12s,border-color .12s}.opt:hover{transform:translateX(4px);border-color:var(--acc)}.opt .h3{margin:0 0 2px}.opt p{margin:0}.opt .ar{color:var(--acc);font-weight:800;font-size:1.3rem}.opt .pill{margin-left:8px;background:var(--acc);color:#fff;border:0;font-size:.7rem;vertical-align:middle}
 #kode{text-transform:uppercase;letter-spacing:.2em;font-weight:800;text-align:center;font-size:1.15rem}.side{position:sticky;top:90px}@media(max-width:860px){.side{position:static}}
-.chk{list-style:none;margin:0;padding:0}.chk li{padding:.3em 0 .3em 1.5em;position:relative;color:var(--mute);font-size:.94rem}.chk li:before{content:'';position:absolute;left:.3em;top:.95em;width:6px;height:6px;border-radius:50%;background:var(--acc)}</style></head><body>
+.chk{list-style:none;margin:0;padding:0}.chk li{padding:.3em 0 .3em 1.5em;position:relative;color:var(--mute);font-size:.94rem}.chk li:before{content:'';position:absolute;left:.3em;top:.95em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.opt.card{border-color:var(--hair);box-shadow:0 4px 14px #39253206;transition:transform .2s,border-color .2s,box-shadow .2s}
+.opt.card:is(:hover,:focus-visible){border-color:var(--acc);box-shadow:0 8px 24px #66213910}
+.opt .ico{border:0;border-radius:50%;background:#e4e9ff;color:#3f498d}
+.opt[data-m=duo] .ico{color:var(--acc);background:#ffdee8}
+.opt[data-m=squad] .ico{background:#ffedc4;color:#80510e}
+.opt .ar{display:grid;place-items:center;border-radius:50%;width:34px;height:34px}
+.opt:is(:hover,:focus-visible) .ar{background:var(--ink);color:white}
+.side .card:first-child{background:var(--soft);border:0;box-shadow:none}
+.side .card:last-child{background:none;border:0;box-shadow:none}
+@media(max-width:520px){.opt.card{padding:16px 12px;gap:10px}.opt p{font-size:.9rem}.opt .ar{width:24px}}
+@media(prefers-reduced-motion:reduce){.opt:hover{transform:none}}
+
+</style></head><body>
 <div id="flow"></div>
 <main class="wrap sec" style="padding-top:34px">
 <div class="phead"><h1>Foto bareng <span class="hand">siapa nih?</span></h1><p>Pilih dulu berapa orang. Sisanya diatur di step berikutnya.</p></div>

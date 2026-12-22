@@ -303,3 +303,10 @@ p,li,figcaption{text-wrap:pretty}.prose p,.prose li{max-width:62ch}
 .akm a.akh{display:grid;gap:1px;padding:10px 12px 12px;margin-bottom:4px;border-bottom:1px solid var(--bd);border-radius:10px 10px 0 0}
 .akh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.akh small{color:var(--mute);font-weight:500;font-size:.8rem;overflow-wrap:anywhere}.akh span{font-size:.78rem;color:var(--acc);margin-top:4px}
 .akm .out{margin-top:4px;border-top:1px solid var(--bd);border-radius:0 0 10px 10px;color:#b4233a}.akm .out .ic{color:#b4233a}
+
+/* Warm paper, berry ink and a consistent keyboard focus ring */
+:root{--bg:#fffaf6;--ink:#291b26;--mute:#685762;--acc:#ba2156;--soft:#ffedf1;--bd:#e6d9db;--hair:#291b261f}
+.hdr{background:rgba(255,250,246,.94)}
+:where(a,button,input,select,summary,textarea):focus-visible{outline:3px solid #8142ac;outline-offset:3px}
+.btn.pri:not(:disabled):hover{background:#991343;border-color:#991343;color:white}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
