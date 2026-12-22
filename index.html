@@ -279,7 +279,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <section class="band"><div class="wrap"><div><h2>Kangen? Foto dulu aja.</h2><p>Ajak dia join, pose bareng, save kenangannya.</p></div><a class="btn lt" href="bilik">Gas foto <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
-import {$} from './js/common.js';import {CFG} from './js/config.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';
+import {$,loadImg} from './js/common.js';import {CFG} from './js/config.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';
 function shot(i){const c=document.createElement('canvas');c.width=640;c.height=680;const g=c.getContext('2d'),me=i%2===0,k=i>>1;
 const P=me?[['#ffc2d4','#ff8fb1'],['#ffd6c2','#ffab8a']][k]:[['#c9dcff','#97b8f5'],['#c8f0e0','#8fd6bb']][k];
 const gr=g.createLinearGradient(0,0,0,680);gr.addColorStop(0,P[0]);gr.addColorStop(1,P[1]);g.fillStyle=gr;g.fillRect(0,0,640,680);
@@ -313,19 +313,34 @@ Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map
     });
   }).catch(() => {});
 });
-// Deretan frame memakai satu set foto contoh lokal. Pengaturan cetakan kamera tetap dari backend.
-const demoNames = ['kamu-1', 'doi-1', 'kamu-2', 'doi-2'];
-Promise.all([document.fonts.ready, ...demoNames.map((name, i) =>
-  muat('/assets/demo/' + name + '.jpg').catch(() => shot(i))
-)]).then(([,...shots]) => {
-  const reel = $('#reel');
-  const reelShots = shots.map(photo => {
+// Ambil empat pose dari lembar foto 2 × 2 untuk galeri frame.
+const fotoReel = loadImg('/assets/demo/couple-of-the-year-rp.webp').then(photo => {
+  const tileWidth = photo.naturalWidth / 2;
+  const tileHeight = photo.naturalHeight / 2;
+  const cropHeight = tileWidth * 3 / 4;
+  return Array.from({ length: 4 }, (_, index) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const x = (index % 2) * tileWidth;
+    const y = Math.floor(index / 2) * tileHeight + (tileHeight - cropHeight) * .18;
+    canvas.getContext('2d').drawImage(photo, x, y, tileWidth, cropHeight, 0, 0, 640, 480);
+    return canvas;
+  });
+}).catch(async () => {
+  const shots = await Promise.all(['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map((name, i) =>
+    muat('/assets/demo/' + name + '.jpg').catch(() => shot(i))
+  ));
+  return shots.map(photo => {
     const canvas = document.createElement('canvas');
     canvas.width = 640;
     canvas.height = 480;
     canvas.getContext('2d').drawImage(photo, 0, 100, 640, 480, 0, 0, 640, 480);
     return canvas;
   });
+});
+Promise.all([document.fonts.ready, fotoReel]).then(([, reelShots]) => {
+  const reel = $('#reel');
   const cards = STRIPS.slice(0, 12).map(frame => {
     const link = document.createElement('a');
     link.href = 'gaya';
