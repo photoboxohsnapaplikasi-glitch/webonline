@@ -21,11 +21,14 @@ Object.assign(window.LDP_EN, {
 });
 
 Object.assign(window.LDP_EN, {
-  "Pilih paket <0>fotomu</0>": "Choose your <0>photo plan</0>",
-  "Mulai gratis. Upgrade untuk foto HD, Live Mode, dan GIF.": "Start free. Upgrade for HD photos, Live Mode, and GIFs.",
+  "Paket <0>foto</0>": "<0>Photo</0> plans",
+  "Pilih kualitas foto, jatah Live & GIF, dan berapa lama hasilnya bisa diunduh.": "Choose your photo quality, Live & GIF allowance, and how long downloads stay available.",
+  "Bandingkan paket": "Compare plans",
+  "Bandingkan <0>paket foto</0>": "Compare <0>photo plans</0>",
+  "Paket berbayar aktif di akun Google-mu. Masa aktif paket dan batas waktu unduhan tiap foto bisa berbeda.": "Paid plans are linked to your Google account. Plan length and photo download windows can differ.",
+  "Fitur tiap paket": "Features by plan",
+  "Foto, edit, dan unduh kualitas standar gratis. Premium dan Eksklusif mencakup foto HD, Live & GIF, serta unduhan bebas iklan.": "Taking and editing photos and downloading them in standard quality is free. Premium and Exclusive include HD photos, Live & GIF, and ad-free downloads.",
   "Salinan unduhan disimpan di IDrive": "Download copies are stored in IDrive",
-  "Lihat Premium": "View Premium",
-  "Lihat Eksklusif": "View Exclusive",
   "Foto diunduh. Lagi nyimpen salinan ke cloud…": "Photo downloaded. Saving a cloud copy…",
   "Salinan tersimpan di cloud. Login untuk lihat di Gallery.": "Cloud copy saved. Sign in to view it in Gallery.",
   "File sudah diunduh, tapi salinan cloud gagal. Coba unduh lagi.": "File downloaded, but the cloud copy failed. Try downloading again.",

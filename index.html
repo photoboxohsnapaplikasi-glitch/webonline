@@ -71,8 +71,8 @@ main .sec{padding-top:88px;padding-bottom:88px}
 .plan ul{list-style:none;padding:0;margin:18px 0 26px;flex:1;display:grid;gap:8px;align-content:start}.plan li{padding-left:1.4em;position:relative}.plan li:before{content:'';position:absolute;left:.2em;top:.62em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
 .plan.big{background:var(--soft);border:0}.plan.big .pr{color:var(--acc)}.plan.big .pr small{color:var(--mute);opacity:1}
 .plan.hot{background:var(--ink);color:#fff;border:0}.plan.hot .k{color:#ff9dbc}.plan.hot li{color:#f1d9e3}
-.plan.hot .btn.pri{background:#ff9dbc;border-color:#ff9dbc;color:var(--ink)}.plan.hot .btn.pri:before{background:#fff}
 .plan .btn{align-self:flex-start;max-width:100%;white-space:normal;text-align:left}
+#pilihan-paket .shd .btn{min-height:44px}
 /* 4. reel */
 .reel{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 4px 24px;scrollbar-width:thin;scrollbar-color:var(--acc) transparent}
 .ri{flex:none;text-decoration:none;scroll-snap-align:start;color:inherit;font-size:.88rem;font-weight:650}
@@ -235,7 +235,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <a class="mode" href="bilik"><span class="mn">3 atau 4 orang</span><h3>Satu geng</h3><p>Bertiga atau berempat, tinggal share satu kode ke grup.</p><span class="ar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div></section>
 
 <section class="wrap sec" id="pilihan-paket">
-  <div class="shd" data-rv><div><h2>Pilih paket <span class="hand">fotomu</span></h2><p class="mute">Mulai gratis. Upgrade untuk foto HD, Live Mode, dan GIF.</p></div></div>
+  <div class="shd" data-rv><div><h2>Paket <span class="hand">foto</span></h2><p class="mute">Pilih kualitas foto, jatah Live &amp; GIF, dan berapa lama hasilnya bisa diunduh.</p></div><a class="btn" href="paket">Bandingkan paket</a></div>
   <div class="plans" data-rv>
     <article class="card plan big" data-plan="free">
       <h3 class="k">Free</h3><div class="pr">Rp0</div>
@@ -245,12 +245,10 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
     <article class="card plan" data-plan="premium">
       <h3 class="k">Premium</h3><div class="pr">Rp14.999</div>
       <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF 10x</li><li>Link download aktif 7 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
-      <a class="btn" href="paket">Lihat Premium</a>
     </article>
     <article class="card plan hot" data-plan="eksklusif">
       <h3 class="k">Eksklusif</h3><div class="pr">Rp19.999</div>
       <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF unlimited</li><li>Link download aktif 30 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
-      <a class="btn pri" href="paket">Lihat Eksklusif</a>
     </article>
   </div>
 </section>
@@ -265,7 +263,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <section class="wrap sec faqw"><div class="shd"><div><h2>Masih <span class="hand">bingung?</span></h2><p class="mute">Belum kejawab? <a href="hubungi">Chat kami aja</a>.</p></div></div>
 <div class="faqg"><details class="faq"><summary>Apa itu photobox online?</summary><p>Photobox online itu photobox versi web. Kamera HP atau laptopmu jadi kameranya, kamu pilih frame, jepret beberapa kali, terus hasilnya jadi strip foto kayak di booth. Di Oh Snap, kamu juga bisa foto bareng orang yang beda kota.</p></details>
 <details class="faq"><summary>Photobox sama photobooth bedanya apa?</summary><p>Sama aja kok. Photobooth itu istilah aslinya, photobox sebutan yang populer di Indonesia. Jadi photobox online dan photobooth online di sini maksudnya sama: foto ala booth langsung dari browser.</p></details>
-<details class="faq"><summary>Bayar nggak sih?</summary><p>Foto, edit, sampai download standar itu gratis. Yang bayar cuma cetak di booth, sama paket Premium atau Eksklusif kalau mau HD, Live, GIF, dan bebas iklan.</p></details>
+<details class="faq"><summary>Bayar nggak sih?</summary><p>Foto, edit, dan unduh kualitas standar gratis. Premium dan Eksklusif mencakup foto HD, Live &amp; GIF, serta unduhan bebas iklan.</p></details>
 <details class="faq"><summary>Kapan perlu login?</summary><p>Kamu bisa mencoba sesi foto tanpa akun. Kalau browser meminta login, masuk dengan Google secara gratis. Setelah login, kamu juga bisa mengakses galeri cloud dan link QR.</p></details>
 <details class="faq"><summary>Doi beda kota, gimana caranya?</summary><p>Pilih mode Couple atau Satu geng, terus share link-nya. Begitu dia join, timer jalan bareng di layar kalian.</p></details>
 <details class="faq"><summary>Kapan foto masuk galeri publik?</summary><p>Foto hanya tampil di galeri publik kalau kamu mengizinkannya dan admin menyetujuinya. Foto di galeri pribadimu tersimpan sampai masa link unduh berakhir, sesuai paketmu.</p></details>
