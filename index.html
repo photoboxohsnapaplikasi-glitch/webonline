@@ -12,11 +12,19 @@
 .trust{list-style:none;padding:0;display:flex;gap:6px 22px;flex-wrap:wrap;margin:26px 0 0;font-weight:650;font-size:.88rem;color:var(--mute)}.trust li{display:flex;align-items:center;gap:8px}.trust li:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .stage{position:relative;aspect-ratio:1/1.02;max-height:calc(100svh - 120px);width:100%;justify-self:end;border-radius:28px;background:var(--acc2);overflow:hidden}
 .stage:before{content:'';position:absolute;inset:0;background:radial-gradient(rgba(204,44,100,.22) 1px,transparent 1.2px) 0 0/18px 18px}
-.route{position:absolute;left:7%;right:7%;top:7%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;z-index:3}
-.pin{display:grid;font:700 .95rem/1.1 var(--fd);color:var(--ink)}.pin small{font:600 .8rem var(--ft);color:var(--mute);letter-spacing:.02em}.pin.b{text-align:right}
-.line{position:relative;height:18px}.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.line path{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 6;fill:none}
-.train-track{position:absolute;inset:0 14px;pointer-events:none}
+.route{
+  position:absolute;left:7%;right:7%;top:8%;display:grid;
+  grid-template-columns:minmax(0,clamp(84px,9vw,108px)) minmax(0,1fr) minmax(0,clamp(84px,9vw,108px));
+  align-items:center;gap:10px;z-index:3
+}
+.pin{display:grid;font:700 .95rem/1.1 var(--fd);color:var(--ink)}.pin small{font:600 .8rem var(--ft);color:var(--mute);overflow-wrap:anywhere}.pin.b{text-align:right}
+.line{position:relative;height:38px;--train-width:clamp(45px,14vw,76px)}
+.line::before{
+  content:"";position:absolute;inset:auto 0 4px;height:7px;
+  border-block:1px solid #976078;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#976078 0 2px,transparent 2px 7px)
+}
+.train-track{position:absolute;inset:0 calc(var(--train-width) / 2);pointer-events:none}
 .train-travel{
   display:block;width:100%;height:100%;
   animation:train-trip 5s ease-in-out infinite alternate paused
@@ -24,19 +32,10 @@
 .stage[data-demo-playing] .train-travel{animation-play-state:running}
 @keyframes train-trip{to{transform:translateX(100%)}}
 .route-train{
-  position:absolute;left:0;top:50%;width:28px;height:11px;transform:translate(-50%,-75%);
-  border:1px solid #983457;border-radius:5px 5px 3px 3px;background:#b91c53;
-  box-shadow:0 0 0 2px var(--acc2)
+  position:absolute;left:0;bottom:8px;width:var(--train-width);height:auto;translate:-50% 0;
+  color:#9e174a
 }
-.route-train::before{
-  content:"";position:absolute;inset:2px 4px auto;height:4px;border-radius:1px;
-  background:repeating-linear-gradient(90deg,#fff0f5 0 4px,transparent 4px 6px)
-}
-.route-train::after{
-  content:"";position:absolute;left:4px;bottom:-4px;width:4px;height:4px;
-  border-radius:50%;background:#56283e;box-shadow:14px 0 #56283e
-}
-.line b{position:absolute;left:50%;top:-1.55em;translate:-50% 0;font:700 .8rem var(--ft);color:var(--ink);background:var(--acc2);padding:0 .5em;white-space:nowrap}
+.train-travel[data-returning] .route-train{scale:-1 1}
 
 .tagl,.tagr{position:absolute;bottom:4.5%;font:700 .8rem var(--ft);color:var(--ink);background:#fff;padding:.35em .75em;border-radius:99px;z-index:3}.tagl{left:7%}.tagr{right:7%}
 [data-enter]{animation:enter .9s var(--ease) both}[data-enter="2"]{animation-delay:.1s}@keyframes enter{from{opacity:0;translate:0 22px}}
@@ -126,12 +125,10 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   background:radial-gradient(#b84e7b45 1px,transparent 1.5px) 0 0/15px 15px;
   mask-image:linear-gradient(135deg,#0007,transparent 52%,#0007);pointer-events:none
 }
-.route{top:8%;align-items:center}
 .pin{
-  min-width:64px;padding:6px 10px;border:1px solid #fff9;border-radius:10px;background:#fff8;
+  padding:6px 10px;border:1px solid #fff9;border-radius:10px;background:#fff8;
   box-shadow:0 2px 6px #7c385110
 }
-.line b{background:#ffecf4;border-radius:99px;padding:2px 6px;top:-1.4em}
 .hero-print{
   position:absolute;inset:22% 0 6%;display:flex;flex-direction:column;
   align-items:center;justify-content:center;isolation:isolate;pointer-events:none
@@ -198,8 +195,9 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
  .hero .row .btn{font-size:.93rem;padding:.8em}
  .hero h1 .kick{font-size:.69rem;margin-bottom:14px}
  .hero .stage{aspect-ratio:1;min-height:344px}
- .route{gap:7px}
- .pin{min-width:0;padding:5px 8px}
+ .route{left:5%;right:5%;gap:6px;grid-template-columns:minmax(0,84px) minmax(0,1fr) minmax(0,84px)}
+ .pin{min-width:0;padding:5px 6px}
+ .pin small{font-size:.75rem}
  .hero-print{inset:23% 0 5%}
  .booth-body{height:97px}
 }
@@ -212,7 +210,27 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <p class="lead">Photobox online dari HP atau laptop. Foto sendiri atau ajak teman beda kota, pilih frame, lalu unduh hasil standar gratis.</p>
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
 <ul class="trust"><li>Nggak perlu install</li><li>Download gratis</li></ul></div>
-<div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><span class="train-track" aria-hidden="true"><span class="train-travel"><span class="route-train"></span></span></span><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print">
+<div class="stage" data-enter="2">
+<div class="route" id="branchRoute">
+  <span class="pin">Kamu<small data-branch>Cilacap</small></span>
+  <span class="line" aria-hidden="true"><span class="train-track"><span class="train-travel">
+    <svg class="route-train" viewBox="0 0 82 32" width="82" height="32" aria-hidden="true">
+      <path d="M33 22h9M52 26h17" fill="none" stroke="#4b253c" stroke-width="3" stroke-linecap="round"/>
+      <rect x="2" y="10" width="33" height="15" rx="3" fill="currentColor"/>
+      <path d="M6 8h25" stroke="#4b253c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M40 25V8h15v8h17v9z" fill="currentColor"/>
+      <path d="M39 7h17m9 3h7" stroke="#4b253c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M66 11h5v7h-5zM72 20l8 6H62l5-6z" fill="currentColor"/>
+      <path d="M7 14h5v5H7zm9 0h5v5h-5zm9 0h5v5h-5zm19-3h7v7h-7z" fill="#fff0f5"/>
+      <g fill="#4b253c" stroke="#f5a8c4" stroke-width="1.2">
+        <circle cx="9" cy="27" r="3.5"/><circle cx="28" cy="27" r="3.5"/>
+        <circle cx="48" cy="26" r="5"/><circle cx="61" cy="27" r="3.5"/><circle cx="71" cy="27" r="3.5"/>
+      </g>
+    </svg>
+  </span></span></span>
+  <span class="pin b">Doi<small data-branch>Kediri</small></span>
+</div>
+<div class="hero-print">
   <div class="booth-machine">
     <div class="booth-body">
       <span class="booth-finder" aria-hidden="true"></span>
@@ -285,6 +303,36 @@ const dx=[[0,-30],[40,10]][k][me?0:1];g.fillStyle='rgba(43,18,32,.4)';g.beginPat
 const lk=g.createRadialGradient(me?640:0,0,0,me?640:0,0,420);lk.addColorStop(0,'rgba(255,255,255,.5)');lk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lk;g.fillRect(0,0,640,680);return c}
 const art = $('#art');
 const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'null');if(c&&c.d&&Date.now()-c.t<3e5)return c.d}catch{}try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/kb_setelan_publik',{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return {};const d=await r.json()||{};try{sessionStorage.setItem('kb_set',JSON.stringify({t:Date.now(),d}))}catch{}return d}catch{return {}}})();
+const branchRoute = $('#branchRoute');
+const branchLabels = [...branchRoute.querySelectorAll('[data-branch]')];
+const trainTravel = $('.train-travel', branchRoute);
+const branchNames = branches => [...new Set(branches
+  .map(branch => (typeof branch === 'string' ? branch : branch?.nama))
+  .filter(name => typeof name === 'string' && name.trim())
+  .map(name => name.trim()))];
+const chooseBranch = names => names[Math.floor(Math.random() * names.length)];
+let branches = branchNames(CFG.cabang);
+function selectBranchPair() {
+  const first = chooseBranch(branches);
+  branchLabels[0].textContent = first;
+  branchLabels[1].textContent = chooseBranch(branches.filter(name => name !== first));
+}
+selectBranchPair();
+setP.then(settings => {
+  const configured = Array.isArray(settings.cabang) ? branchNames(settings.cabang) : [];
+  if (configured.length < 2) return;
+  branches = configured;
+  if (!branchRoute.closest('.stage').hasAttribute('data-demo-playing')) selectBranchPair();
+});
+trainTravel.addEventListener('animationstart', () => trainTravel.removeAttribute('data-returning'));
+trainTravel.addEventListener('animationiteration', () => {
+  const returning = trainTravel.toggleAttribute('data-returning');
+  const [destination, arrival] = returning ? branchLabels : [...branchLabels].reverse();
+  if (!branches.includes(arrival.textContent)) return selectBranchPair();
+  // Ganti tujuan setelah tiba, sambil mempertahankan nama cabang keberangkatan.
+  const remaining = branches.filter(name => name !== arrival.textContent && name !== destination.textContent);
+  if (remaining.length) destination.textContent = chooseBranch(remaining);
+});
 const fit=im=>{const W=im.naturalWidth,H=im.naturalHeight;if(W===640&&H===680)return im;const c=document.createElement('canvas');c.width=640;c.height=680;const k=Math.max(640/W,680/H),w=W*k,h=H*k;c.getContext('2d').drawImage(im,(640-w)/2,(680-h)/2,w,h);return c};
 const muat=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>ok(fit(im));im.onerror=no;im.src=src});
 const foto=async(n,i)=>{const s=await Promise.race([setP,new Promise(r=>setTimeout(()=>r({}),1500))]),u=Array.isArray(s.contoh)&&s.contoh[i],def='/assets/demo/'+n+'.jpg';try{return await muat(u||def)}catch{}if(u)try{return await muat(def)}catch{}return shot(i)};
