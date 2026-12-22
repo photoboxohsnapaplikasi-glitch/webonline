@@ -1,6 +1,6 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export async function enableDemo(paper, button, light) {
+export async function enableDemo(paper, button, light, autoButton) {
   if (reducedMotion.matches) return;
   const [{ gsap }, motion] = await Promise.all([
     import('https://esm.sh/gsap@3.13.0'),
@@ -11,9 +11,40 @@ export async function enableDemo(paper, button, light) {
   const stowed = -108;
   let printTimeline;
   let buttonMotion;
+  let timer;
+  let inView = false;
+  let printsLeft = 3;
+  let nextPrintAt = 0;
+  let printedOnce = false;
+  let autoEnabled = true;
+
+  function setAuto(enabled) {
+    autoEnabled = enabled;
+    autoButton.setAttribute('aria-pressed', String(enabled));
+    if (!enabled) clearTimeout(timer);
+  }
+
+  function schedulePrint() {
+    clearTimeout(timer);
+    if (!autoEnabled || !inView || document.hidden || reducedMotion.matches) return;
+    timer = setTimeout(() => {
+      if (printTimeline?.isActive()) {
+        nextPrintAt = performance.now() + 5000;
+        schedulePrint();
+        return;
+      }
+
+      printSample({ retract: printedOnce });
+      printsLeft--;
+      nextPrintAt = performance.now() + 5000;
+      if (printsLeft > 0) schedulePrint();
+      else setAuto(false);
+    }, Math.max(0, nextPrintAt - performance.now()));
+  }
 
   function printSample({ retract = false } = {}) {
     if (reducedMotion.matches || printTimeline?.isActive()) return;
+    printedOnce = true;
     button.setAttribute('aria-disabled', 'true');
     if (retract) {
       buttonMotion = motion?.animate(button, {
@@ -31,24 +62,39 @@ export async function enableDemo(paper, button, light) {
   }
 
   button.hidden = false;
+  autoButton.hidden = false;
+  setAuto(true);
   const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    printSample();
+    inView = entry.isIntersecting;
+    schedulePrint();
   }, { threshold: .45 });
   observer.observe(camera);
+  document.addEventListener('visibilitychange', () => schedulePrint());
 
   button.addEventListener('click', () => {
-    observer.disconnect();
+    setAuto(false);
     printSample({ retract: true });
+  });
+  autoButton.addEventListener('click', () => {
+    if (autoEnabled) {
+      setAuto(false);
+      printTimeline?.progress(1);
+      return;
+    }
+
+    printsLeft = 3;
+    nextPrintAt = 0;
+    setAuto(true);
+    schedulePrint();
   });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
-      observer.disconnect();
+      setAuto(false);
       buttonMotion?.cancel();
       printTimeline?.progress(1);
     }
     button.hidden = reducedMotion.matches;
+    autoButton.hidden = reducedMotion.matches;
   });
 }
 
