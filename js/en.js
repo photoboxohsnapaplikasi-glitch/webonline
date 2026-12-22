@@ -3,9 +3,16 @@ window.LDP_EN={"Foto":"Photo","Frame":"Frame","Paket":"Plans","Pojok Seru":"Fun 
 
 Object.assign(window.LDP_EN, {
   "Photobox online gratis": "Free online photo booth",
-  "Buka bilik, kirim kode ke teman, lalu pose bareng dari kota masing-masing. Hias fotonya dan unduh gratis.": "Open a booth, send a friend the code, and pose together from different cities. Decorate your photos and download them for free.",
+  "Photobox online dari HP atau laptop. Foto sendiri atau ajak teman beda kota, pilih frame, lalu unduh hasil standar gratis.": "An online photo booth for your phone or laptop. Shoot solo or with friends in other cities, choose a frame, and download standard photos for free.",
+  "Kapan perlu login?": "When do I need to sign in?",
+  "Kamu bisa mencoba sesi foto tanpa akun. Kalau browser meminta login, masuk dengan Google secara gratis. Setelah login, kamu juga bisa mengakses galeri cloud dan link QR.": "You can try a photo session without an account. If asked to sign in, use your Google account for free. Signing in also gives you access to your cloud gallery and QR links.",
+  "Kapan foto masuk galeri publik?": "When do photos appear in the public gallery?",
+  "Foto hanya tampil di galeri publik kalau kamu mengizinkannya dan admin menyetujuinya. Foto di galeri pribadimu tersimpan sampai masa link unduh berakhir, sesuai paketmu.": "Photos appear in the public gallery only with your permission and admin approval. Your private gallery keeps photos until your plan’s download link expires.",
   "Animasi otomatis": "Automatic animation",
-  "Contoh hasil foto photobox": "Sample photobox print"
+  "Contoh hasil foto photobox": "Sample photobox print",
+  "Sumber foto": "Photo source",
+  "Lihat pratinjau foto": "Preview photo",
+  "Buka hasil foto": "Open photo"
 });
 
 Object.assign(window.LDP_EN, {

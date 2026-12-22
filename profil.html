@@ -16,7 +16,8 @@
 .pfp{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--mute);margin-bottom:10px}.pfp .hbar{flex:1;margin:0;height:6px}
 .tabs{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border-radius:999px;margin-bottom:14px}.tabs button{border:0;background:none;padding:.45em 1em;border-radius:999px;font-weight:700;font-size:.86rem;cursor:pointer;color:var(--mute)}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(232,68,127,.15)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.gal .it{background:#fff;border:1.5px solid #f6d3df;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.gal .it img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--soft)}.gal .it small{font-size:.76rem;color:var(--mute)}.gal .it .row{gap:4px}.gal .it .btn{padding:.3em .6em;font-size:.78rem}
+.gal .gallery-thumb{display:block;width:100%;border:0;border-radius:8px;padding:0;background:none;text-decoration:none;cursor:zoom-in}
+.gal .it img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--soft)}.gal .it small{font-size:.76rem;color:var(--mute)}.gal .it .row{gap:4px}.gal .it .btn{padding:.3em .6em;font-size:.78rem}
 .cd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc);font-size:.8rem}.cd.hamp{color:#c0392b}
 .kos{grid-column:1/-1;text-align:center;padding:24px;border:1.5px dashed var(--bd);border-radius:16px;color:var(--mute)}
 .pk3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:860px){.pk3{grid-template-columns:1fr}}
@@ -112,7 +113,7 @@
 }
 </style></head><body>
 <div id="hdr"></div>
-<main class="wrap sec" style="padding-top:34px">
+<main id="main" class="wrap sec" style="padding-top:34px">
 <div class="card" id="kepala" style="margin-bottom:22px"><div class="dhd"><div class="ava" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="who"><h1>Dashboard</h1><span>Lagi ngecek akunmu…</span></div></div></div>
 <div class="dsb">
 
@@ -153,7 +154,7 @@
       <b data-ic="frame">Upload template</b>
       <small id="buatJ">Upload PNG, atur posisi foto, langsung pakai.</small>
     </a>
-    <a href="frame">
+    <a href="frame#frame-ku">
       <b data-ic="layers">Frame-ku</b>
       <small>Lihat dan pakai frame yang udah kamu upload.</small>
     </a>
@@ -165,10 +166,16 @@
   <div id="jsL" class="jso hide"></div>
 </section>
 <section class="card dsec" id="galeri" data-v="dash"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0 0 4px">Gallery</h2><p class="lead2">File cloud kehapus otomatis pas hitung mundurnya habis.</p></div></div>
-<div class="tabs" role="tablist"><button class="on" data-t="cloud" role="tab" aria-selected="true">Cloud (QR)</button><button data-t="hp" role="tab" aria-selected="false">Di HP ini</button></div>
-<div class="gal" id="gCloud"></div><div class="gal hide" id="gHp"></div><div class="row hide" id="gHpA" style="justify-content:flex-end;margin-top:10px"><button class="btn sm flat" id="clr">Hapus semua di HP ini</button></div></section>
+<div class="tabs" role="tablist" aria-label="Sumber foto">
+  <button class="on" id="tabCloud" type="button" role="tab" aria-controls="gCloud" aria-selected="true">Cloud (QR)</button>
+  <button id="tabHp" type="button" role="tab" aria-controls="gHp" aria-selected="false" tabindex="-1">Di HP ini</button>
+</div>
+<div class="gal" id="gCloud" role="tabpanel" aria-labelledby="tabCloud" tabindex="0"></div>
+<div class="gal hide" id="gHp" role="tabpanel" aria-labelledby="tabHp" tabindex="0"></div>
+<div class="row hide" id="gHpA" style="justify-content:flex-end;margin-top:10px"><button class="btn sm flat" id="clr">Hapus semua di HP ini</button></div>
+</section>
 <section class="card dsec" id="tambah" data-v="status"><h2>Tambah langganan</h2><p class="lead2">Masa paket <span id="hr">30</span> hari. Beli paket yang sama = diperpanjang, beda paket = mulai baru.</p><div class="pk3" id="pk3"></div><div id="adn"></div></section>
-<section class="card dsec" id="masukan" data-v="masukan"><h2>Masukan</h2><p class="lead2">Ada yang kurang enak dipakai, atau fitur yang kamu pengin? Kasih tahu tim Oh Snap.</p><textarea class="inp" id="fb" rows="4" maxlength="1500" placeholder="Tulis masukanmu"></textarea><div class="row between" style="margin-top:10px;flex-wrap:wrap;gap:10px"><div class="row" id="rate" aria-label="Kasih bintang"></div><button class="btn pri" id="fbs">Kirim masukan</button></div></section>
+<section class="card dsec" id="masukan" data-v="masukan"><h2>Masukan</h2><p class="lead2">Ada yang kurang enak dipakai, atau fitur yang kamu pengin? Kasih tahu tim Oh Snap.</p><textarea class="inp" id="fb" aria-label="Masukan" rows="4" maxlength="1500" placeholder="Tulis masukanmu"></textarea><div class="row between" style="margin-top:10px;flex-wrap:wrap;gap:10px"><div class="row" id="rate" aria-label="Kasih bintang"></div><button class="btn pri" id="fbs">Kirim masukan</button></div></section>
 </div></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
@@ -178,11 +185,33 @@ const fkP=import('./js/frameku.js');let fk,P,ST=null,U=null;
 /* gallery di HP ini */
 async function galHp(){const l=await gallery.all(),g=$('#gHp');g.innerHTML='';$('#gHpA').classList.toggle('hide',!l.length||$('#gHp').classList.contains('hide'));
  if(!l.length){g.innerHTML='<div class="kos">Belum ada hasil foto di HP ini. <a href="bilik"><u>Mulai foto</u></a></div>';return l}
- for(const it of l){const d=document.createElement('div');d.className='it';const u=URL.createObjectURL(it.blob);d.innerHTML='<img alt="Hasil foto" src="'+u+'"><small>'+new Date(it.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+'</small><div class="row"><button class="btn sm" data-a="dl" aria-label="Download">'+ic('download')+'</button><button class="btn sm" data-a="sh">Bagikan</button><button class="btn sm flat" data-a="rm" aria-label="Hapus">'+ic('trash')+'</button></div>';
-  d.querySelector('img').onclick=()=>modal('<img alt="Pratinjau" src="'+u+'" style="width:auto;max-height:74vh;margin:0 auto;display:block;border-radius:8px"><div class="center" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>');
+ for(const it of l){const d=document.createElement('div');d.className='it';const u=URL.createObjectURL(it.blob);d.innerHTML='<button type="button" class="gallery-thumb" aria-label="Lihat pratinjau foto"><img alt="" width="180" height="240" src="'+u+'"></button><small>'+new Date(it.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+'</small><div class="row"><button class="btn sm" data-a="dl" aria-label="Download">'+ic('download')+'</button><button class="btn sm" data-a="sh">Bagikan</button><button class="btn sm flat" data-a="rm" aria-label="Hapus">'+ic('trash')+'</button></div>';
+  d.querySelector('.gallery-thumb').onclick=()=>modal('<h3>Pratinjau</h3><img alt="Hasil foto" src="'+u+'" style="width:auto;max-height:74vh;margin:0 auto;display:block;border-radius:8px"><div class="center" style="margin-top:12px"><button class="btn sm" data-close>Tutup</button></div>');
   d.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;if(a==='dl')download(it.blob,'ohsnap-photobox-'+it.id+'.jpg');if(a==='sh')share({title:'Long Distance Photobox',blob:it.blob,name:'ohsnap.jpg'});if(a==='rm'&&await confirmBox('Hapus hasil foto ini?','Fotonya hilang dari HP ini.','Hapus')){await gallery.del(it.id);galHp()}};g.append(d)}return l}
 $('#clr').onclick=async()=>{if(await confirmBox('Hapus semua hasil foto?','Semua foto di HP ini hilang dan nggak bisa dibalikin.','Hapus semua')){await gallery.clear();galHp()}};
-$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});$('#gCloud').classList.toggle('hide',b.dataset.t!=='cloud');$('#gHp').classList.toggle('hide',b.dataset.t!=='hp');galHp()});
+const galleryTabs = $$('#galeri [role="tab"]');
+function showGalleryTab(selected) {
+  for (const tab of galleryTabs) {
+    const active = tab === selected;
+    tab.classList.toggle('on', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).classList.toggle('hide', !active);
+  }
+  if (selected.id === 'tabHp') galHp();
+  else $('#gHpA').classList.add('hide');
+}
+galleryTabs.forEach((tab, index) => {
+  tab.onclick = () => showGalleryTab(tab);
+  tab.onkeydown = (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? galleryTabs.length - 1
+      : (index + (event.key === 'ArrowLeft' ? -1 : 1) + galleryTabs.length) % galleryTabs.length;
+    galleryTabs[next].focus();
+    showGalleryTab(galleryTabs[next]);
+  };
+});
 /* gallery cloud + hitung mundur hapus */
 const dd=n=>String(n).padStart(2,'0');
 function sisa(t){const s=Math.max(0,(new Date(t)-Date.now())/1e3|0);if(!s)return 'kehapus';const h=s/86400|0;return (h?h+' hari ':'')+dd(s%86400/3600|0)+':'+dd(s%3600/60|0)+':'+dd(s%60)}
@@ -190,10 +219,9 @@ setInterval(()=>$$('.cd[data-t]').forEach(e=>{e.textContent='Kehapus dalam '+sis
 async function galCloud(){const g=$('#gCloud');if(!U){g.innerHTML='<div class="kos">Foto yang kamu download tanpa login tetap kesimpen 24 jam. Login pakai Google di HP yang sama biar muncul di sini dan bisa diambil lewat QR.</div>';return}
  g.innerHTML='<div class="kos">Memuat…</div>';let l=[];try{l=await fk.galeriSaya()}catch{g.innerHTML='<div class="kos">Gallery cloud gagal dimuat. Coba refresh.</div>';return}
  if(!l.length){g.innerHTML='<div class="kos">Belum ada foto di cloud. Tiap kamu save hasil foto, salinannya otomatis masuk ke sini.</div>';return}
- g.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='it';const url='ambil?g='+it.id;
-  d.innerHTML=(it.sampul?'<img alt="Hasil foto" loading="lazy" src="'+esc(it.sampul)+'">':'<div style="aspect-ratio:3/4;border-radius:8px;background:var(--soft)"></div>')+'<small>'+new Date(it.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+' · '+it.files.length+' file</small><span class="cd" data-t="'+esc(it.kedaluwarsa)+'">Kehapus dalam '+sisa(it.kedaluwarsa)+'</span><div class="row"><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">Buka</a><button class="btn sm" data-q>'+ic('qr')+'QR</button></div>';
-  d.querySelector('img')?.addEventListener('click',()=>open(url,'_blank'));
-  d.querySelector('[data-q]').onclick=async()=>{const full=location.origin+'/'+url;modal('<h3>Scan buat ambil fotomu</h3><img src="'+await fk.gambarQR(full)+'" alt="QR download" style="width:min(240px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Link mati dan file kehapus otomatis '+esc(sisa(it.kedaluwarsa))+' lagi.</p><div class="row jc"><button class="btn sm pri" data-close>Tutup</button></div>')};g.append(d)}}
+ g.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='it';const url='ambil?g='+encodeURIComponent(it.id);
+  d.innerHTML=(it.sampul?'<a class="gallery-thumb" href="'+url+'" aria-label="Buka hasil foto" target="_blank" rel="noopener"><img alt="" width="180" height="240" loading="lazy" src="'+esc(it.sampul)+'"></a>':'<div style="aspect-ratio:3/4;border-radius:8px;background:var(--soft)"></div>')+'<small>'+new Date(it.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+' · '+it.files.length+' file</small><span class="cd" data-t="'+esc(it.kedaluwarsa)+'">Kehapus dalam '+sisa(it.kedaluwarsa)+'</span><div class="row"><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">Buka</a><button class="btn sm" data-q>'+ic('qr')+'QR</button></div>';
+  d.querySelector('[data-q]').onclick=async()=>{const full=new URL('/'+url,location.origin).href;modal('<h3>Scan buat ambil fotomu</h3><img src="'+await fk.gambarQR(full)+'" alt="QR download" style="width:min(240px,80%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">Link mati dan file kehapus otomatis '+esc(sisa(it.kedaluwarsa))+' lagi.</p><div class="row jc"><button class="btn sm pri" data-close>Tutup</button></div>')};g.append(d)}}
 /* status paket */
 function status(){const box=$('#stIsi');
  if(!U){box.innerHTML='<div class="tamu"><div><span class="pkn">Belum login</span><h3 style="font-size:1.4rem;margin:8px 0 4px">Masuk buat buka dashboard</h3><p class="mute small" style="margin:0">Login pakai Google: foto sepuasnya, galeri cloud + QR, dan paket nempel di akunmu.</p></div><div class="row" style="justify-content:flex-end"><button class="btn pri" id="lgIn">Login pakai Google</button></div></div>';$('#lgIn').onclick=()=>import('./js/akun.js').then(m=>m.loginGoogle(location.origin+location.pathname)).catch(()=>toast('Login Google lagi bermasalah'));return}

@@ -229,8 +229,13 @@ async function cek() {
   const boleh = a === 'admin' || !!HAK.login;
   $('#st').textContent = a === 'admin' ? 'Mode developer · gratis' : HAK.login ? `Paket ${HAK.nama} · jatah bikin frame: ${jatahTeks(HAK.frame)}` : 'Belum login';
   $('#kunci').classList.toggle('hide', boleh); $('#isi').classList.toggle('hide', !boleh);
-  if (boleh) { if (HAK.login) try { await sinkronJasa(); } catch {} galeri(); if (HAK.login) riwayat(); }
+  if (boleh) {
+    if (location.hash === '#frame-ku') $('#frame-ku').scrollIntoView({ behavior: 'instant' });
+    if (HAK.login) try { await sinkronJasa(); } catch {}
+    galeri();
+    if (HAK.login) riwayat();
+  }
 }
-$('#beli').onclick = async () => { try { const { loginGoogle } = await import('./akun.js'); await loginGoogle(location.origin + (window.LDP?.lang === 'en' ? '/en' : '') + '/frame'); } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
+$('#beli').onclick = async () => { try { const { loginGoogle } = await import('./akun.js'); await loginGoogle(location.origin + (window.LDP?.lang === 'en' ? '/en' : '') + '/frame' + (location.hash === '#frame-ku' ? '#frame-ku' : '')); } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
 ke(1); cek();
 import('./sesi.js').then(({ muatSesi, pasangTimer }) => muatSesi().then(() => pasangTimer()));

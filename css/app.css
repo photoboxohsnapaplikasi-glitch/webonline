@@ -36,7 +36,7 @@ h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',sans-serif;line-height:1.12
 label.f{display:block;font-weight:700;font-size:.88rem;margin:10px 0 4px}
 /* modal + toast */
 .ov{position:fixed;inset:0;background:rgba(61,31,51,.5);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:100;padding:18px}
-.ov .box{background:var(--card);border:1.5px solid var(--bd);border-radius:22px;box-shadow:0 6px 18px rgba(232,68,127,.14);padding:26px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.ov .box{background:var(--card);border:1.5px solid var(--bd);border-radius:22px;box-shadow:0 6px 18px rgba(232,68,127,.14);padding:26px;max-width:460px;width:100%;max-height:90vh;overflow:auto;overscroll-behavior:contain}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:999px;z-index:200;font-weight:600;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw;text-align:center}
 .hide{display:none!important}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}.chip{flex:none;padding:.4em .9em;border:1.5px solid var(--bd);border-radius:999px;background:var(--card);cursor:pointer;font-weight:600;font-size:.86rem;white-space:nowrap}.chip.on{background:var(--ink);color:#fff}

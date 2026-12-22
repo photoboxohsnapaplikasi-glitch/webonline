@@ -16,12 +16,59 @@ export function toast(msg, ms = 2600) {
   toastEl = el(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.append(toastEl);
   toastT = setTimeout(() => toastEl?.remove(), ms);
 }
+const dialogStack = [];
+const dialogControls = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+
+document.addEventListener('keydown', (event) => {
+  const current = dialogStack.at(-1);
+  if (!current || event.defaultPrevented) return;
+  const { box, close, closable } = current;
+  if (event.key === 'Escape' && closable) {
+    event.preventDefault();
+    close();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const controls = $$(dialogControls, box).filter(node =>
+    node.tabIndex >= 0 && !node.matches(':disabled') &&
+    node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden'
+  );
+  const first = controls[0];
+  const last = controls.at(-1);
+  const active = document.activeElement;
+  if (!first || !controls.includes(active) || (event.shiftKey ? active === first : active === last)) {
+    event.preventDefault();
+    (event.shiftKey ? last || box : first || box).focus({ preventScroll: true });
+  }
+});
+
 export function modal(html, { closable = true } = {}) {
-  const ov = el(`<div class="ov"><div class="box" role="dialog" aria-modal="true">${html}</div></div>`);
-  const close = () => ov.remove();
+  const opener = document.activeElement;
+  const ov = el(`<div class="ov"><div class="box" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`);
+  const box = ov.firstElementChild;
+  const title = $('h1,h2,h3,h4', box)?.textContent?.trim();
+  box.setAttribute('aria-label', title || 'Dialog');
+  const dialog = { box, close, closable };
+
+  function close() {
+    const index = dialogStack.indexOf(dialog);
+    if (index < 0) return;
+    const wasTop = index === dialogStack.length - 1;
+    dialogStack.splice(index, 1);
+    ov.remove();
+    if (!wasTop) return;
+
+    const next = dialogStack.at(-1)?.box;
+    if (opener?.isConnected && (!next || next.contains(opener))) opener.focus({ preventScroll: true });
+    else next?.focus({ preventScroll: true });
+  }
+
   if (closable) ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
   ov.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
-  document.body.append(ov); return { ov, close, box: ov.firstElementChild };
+  dialogStack.push(dialog);
+  document.body.append(ov);
+  box.focus({ preventScroll: true });
+  return { ov, close, box };
 }
 export const confirmBox = (title, text, yes = 'Ya', no = 'Batal') => new Promise((res) => {
   const m = modal(`<h3>${esc(title)}</h3><p class="mute">${esc(text)}</p><div class="row jc"><button class="btn sm" id="n">${esc(no)}</button><button class="btn sm red" id="y">${esc(yes)}</button></div>`, { closable: false });
