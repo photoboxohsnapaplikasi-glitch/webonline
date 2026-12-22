@@ -27,6 +27,63 @@
 .spv{width:120px;min-height:140px;border:1.5px dashed var(--bd);border-radius:12px;display:grid;place-items:center;text-align:center;font-size:.8rem;color:var(--mute);padding:8px}.spv img{max-height:200px;border-radius:6px}
 .tamu{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:center}@media(max-width:760px){.tamu{grid-template-columns:1fr}}
 @media(max-width:900px){.dsb{grid-template-columns:1fr}.dnav{flex-direction:row;overflow-x:auto;top:60px;z-index:20;padding:6px;border-radius:999px;scrollbar-width:none}.dnav::-webkit-scrollbar{display:none}.dnav a{flex:none;padding:.45em .9em;border-radius:999px;font-size:.85rem}.dnav a .ic{display:none}}
+/* Dashboard */
+#kepala{box-shadow:none;background:#fff;padding:18px 22px}
+.dhd .who{min-width:0}
+.dhd .who h1{letter-spacing:-.035em}
+.dhd img,.dhd .ava{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--bd);margin:4px}
+.dhd a.pkn{text-decoration:none;padding:6px 13px}
+.dhd a.pkn:hover{text-decoration:underline}
+.dcol{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.dcol > :not(#buat,#custom){grid-column:1/-1}
+#sesi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;
+ align-items:center;min-height:248px;padding:clamp(24px,4vw,40px);overflow:hidden;
+ border:0;border-radius:24px;background:#2f1c2a;color:#fff;box-shadow:none}
+#sesi h2{font-size:clamp(2.15rem,4.4vw,3.6rem);letter-spacing:-.045em;margin:0 0 10px}
+#sesiL{margin:0 0 22px;color:#f0dce6;font-size:.98rem}
+.dash-actions{gap:10px}
+.dash-actions .btn.pri{background:#ffd7e5;border-color:#ffd7e5;color:#402131}
+.dash-actions .btn.pri:hover{background:white;border-color:white;color:#402131}
+.dash-actions .btn.pri:focus-visible{outline-color:#ffacd0}
+.dash-frames{color:#fff;text-underline-offset:4px;padding:9px 4px}
+.dash-frames:focus-visible{outline-color:#ffacd0}
+.dash-print{justify-self:center;position:relative;width:min(100%,340px);height:170px;display:flex;
+ align-items:center;justify-content:center;gap:12px;border-radius:90px;
+ background:radial-gradient(ellipse,#98526a70,transparent 70%);pointer-events:none}
+.dash-strip{width:84px;padding:6px 6px 18px;display:grid;gap:4px;background:#fffaf6;border-radius:3px;
+ transform:rotate(-11deg) translateY(5px);box-shadow:0 10px 22px #13091170}
+.dash-strip + .dash-strip{transform:rotate(11deg) translateY(-6px);background:#ffdce7}
+.dash-strip img{display:block;width:100%;height:54px;object-fit:cover}
+.qa.dash-shortcuts{grid-template-columns:minmax(0,1fr);gap:8px}
+#buat,#custom,#galeri{box-shadow:none}
+#buat{background:#fff8f2}
+#custom{background:#fbf8ff}
+.dash-shortcuts a,.dash-shortcuts .q{min-width:0;border-radius:12px;padding:12px 14px;
+ border:1px solid color-mix(in srgb,var(--bd),transparent 28%)}
+.dash-shortcuts a:hover{background:#fff;transform:none}
+.dash-shortcuts b .ic{box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffe7d5;color:#884621}
+#custom .dash-shortcuts b .ic{background:#eee3ff;color:#654097}
+.dash-shortcuts .q{cursor:default}
+#cK{width:0}
+#cOk{min-height:42px}
+@media(max-width:680px){
+ .dcol{grid-template-columns:minmax(0,1fr)}
+ #sesi{grid-template-columns:minmax(0,1fr) 104px;gap:6px;padding:21px;min-height:0}
+ .dash-print{height:118px;gap:4px}
+ .dash-strip{width:48px;padding:4px 4px 10px}
+ .dash-strip img{height:36px}
+ #sesi h2{font-size:2rem}
+ #sesiL{font-size:.9rem;margin-bottom:14px}
+ .dash-actions .btn{font-size:.86rem}
+ .dash-frames{font-size:.88rem}
+ #kepala{padding:14px}
+ .dhd{gap:12px}
+ .dhd img,.dhd .ava{width:42px;height:42px}
+}
+@media(max-width:359px){
+ #sesi{grid-template-columns:1fr}
+ .dash-print{display:none}
+}
 </style></head><body>
 <div id="hdr"></div>
 <main class="wrap sec" style="padding-top:34px">
@@ -41,12 +98,30 @@
 <div><label class="f" for="pHp">Nomor HP / WhatsApp</label><input class="inp" id="pHp" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" autocomplete="tel"></div><div><label class="f" for="pKt">Kota</label><input class="inp" id="pKt" maxlength="60" placeholder="mis. Cilacap" autocomplete="address-level2"></div>
 <div><label class="f" for="pLh">Tanggal lahir</label><input class="inp" id="pLh" type="date"></div><div><label class="f" for="pIg">Instagram</label><input class="inp" id="pIg" maxlength="40" placeholder="@username"></div>
 <div class="full row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri">Simpan profil</button></div></form></section>
-<section class="card dsec" id="sesi" data-v="dash"><h2>Sesi foto</h2><p class="lead2" id="sesiL">Mulai sesi baru atau lanjut pilih frame.</p>
-<div class="qa"><a href="bilik"><b data-ic="camera">Mulai sesi foto</b><small>Pilih mode solo, couple, atau squad, terus jepret.</small></a><a href="gaya"><b data-ic="frame">Langsung pilih frame</b><small>Lompat ke koleksi frame Oh Snap.</small></a></div></section>
+<section class="card dsec" id="sesi" data-v="dash" aria-labelledby="sesiH">
+  <div>
+    <h2 id="sesiH">Sesi foto</h2>
+    <p id="sesiL">Pilih mode solo, couple, atau squad, terus jepret.</p>
+    <div class="row dash-actions">
+      <a class="btn pri" href="bilik" data-ic="camera">Mulai sesi foto</a>
+      <a class="dash-frames" href="gaya">Langsung pilih frame</a>
+    </div>
+  </div>
+  <div class="dash-print" aria-hidden="true">
+    <div class="dash-strip">
+      <img src="/assets/demo/kamu-1.jpg" alt="" width="640" height="680" decoding="async">
+      <img src="/assets/demo/kamu-2.jpg" alt="" width="640" height="680" decoding="async">
+    </div>
+    <div class="dash-strip">
+      <img src="/assets/demo/doi-1.jpg" alt="" width="640" height="680" decoding="async">
+      <img src="/assets/demo/doi-2.jpg" alt="" width="640" height="680" decoding="async">
+    </div>
+  </div>
+</section>
 <section class="card dsec" id="buat" data-v="dash"><h2>Buat frame</h2><p class="lead2" id="buatL">Upload desain PNG-mu sendiri, kotak fotonya dikenali otomatis.</p>
-<div class="qa"><a href="frame"><b data-ic="frame">Upload template</b><small id="buatJ">Upload PNG, atur posisi foto, langsung pakai.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
+<div class="qa dash-shortcuts"><a href="frame"><b data-ic="frame">Upload template</b><small id="buatJ">Upload PNG, atur posisi foto, langsung pakai.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
 <section class="card dsec" id="custom" data-v="dash"><h2>Custom frame</h2><p class="lead2">Nggak sempat desain? Biar tim Oh Snap yang bikinin.</p>
-<div class="qa"><a id="cWa" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Pilih paket, isi brief, bayar QRIS. Frame jadi langsung masuk ke Frame-ku.</small></a>
+<div class="qa dash-shortcuts"><a id="cWa" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Pilih paket, isi brief, bayar QRIS. Frame jadi langsung masuk ke Frame-ku.</small></a>
 <div class="q"><b data-ic="key">Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;min-width:0;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div><div id="jsL" class="jso hide"></div></section>
 <section class="card dsec" id="galeri" data-v="dash"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0 0 4px">Gallery</h2><p class="lead2">File cloud kehapus otomatis pas hitung mundurnya habis.</p></div></div>
 <div class="tabs" role="tablist"><button class="on" data-t="cloud" role="tab" aria-selected="true">Cloud (QR)</button><button data-t="hp" role="tab" aria-selected="false">Di HP ini</button></div>
