@@ -108,28 +108,39 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   content:"";position:absolute;inset:0 6%;z-index:-1;
   background:radial-gradient(ellipse,#e585a6aa 0%,#ecc1d088 42%,transparent 72%)
 }
+.booth-machine{
+  width:100%;display:flex;flex-direction:column;align-items:center;transform-origin:50% 44%
+}
 .booth-body{
   position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
-  width:min(63%,260px);min-height:110px;gap:10px;padding:14px 20px 28px;
-  border:1px solid #cc5a86;border-top-color:#fff0f6;border-radius:23px 23px 16px 16px;
-  background:linear-gradient(157deg,#ffe4ef 0%,#ef9cbd 50%,#e67eaa 100%);
-  box-shadow:inset 0 -6px #b6497540,inset 0 2px 2px #fff9,0 9px 17px #903d6540
+  width:min(63%,260px);min-height:110px;gap:10px;padding:13px 20px 29px;
+  border:1px solid #936310;border-top-color:#fff0ac;border-radius:16px 17px 13px 13px;
+  background:
+    linear-gradient(to top,#211b20 0 21%,transparent 21%),
+    linear-gradient(113deg,#ffdd64 0 56%,#d92931 56% 64%,#ffca33 64% 100%);
+  box-shadow:inset 0 -4px #100a10a0,inset 0 2px 2px #fff9,0 11px 17px #6731474d
+}
+.booth-body::before{
+  content:"";position:absolute;top:-7px;right:20px;width:27px;height:7px;border-radius:4px 4px 0 0;
+  background:linear-gradient(#df3638,#a92028);box-shadow:0 -1px 0 #ffc2ae
 }
 .booth-body::after{
-  content:"";position:absolute;bottom:8px;left:17%;right:17%;height:6px;
-  border-radius:999px;background:#552039;box-shadow:0 1px #ffffff85
+  content:"";position:absolute;bottom:7px;left:17%;right:17%;height:6px;
+  border-radius:999px;background:#0f0c0f;box-shadow:0 1px #ffffff62
 }
 .booth-lens{
   display:block;flex:none;width:clamp(48px,6.5vw,74px);aspect-ratio:1;border-radius:50%;
-  border:4px solid #834060;
-  background:radial-gradient(circle at 37% 32%,#f5b5db 1%,#97688b 7%,transparent 18%),
-    radial-gradient(circle,#301c41 13%,#633659 24%,#211326 39%,#6b4760 45%,#251729 53%,#140c18 66%);
-  box-shadow:0 0 0 3px #ffc0d8,0 4px 7px #67264155
+  border:4px solid #242124;
+  background:
+    radial-gradient(circle at 37% 32%,#e2dbe7 1%,#797c89 7%,transparent 18%),
+    radial-gradient(circle,#231924 13%,#49434a 24%,#201b23 39%,#57535a 45%,#222026 53%,#100d13 66%);
+  box-shadow:0 0 0 3px #654526,0 4px 7px #62341f66
 }
-.booth-detail{display:grid;justify-items:end;gap:5px;color:#712845;font:800 .9rem var(--fd)}
+.booth-detail{display:grid;justify-items:end;gap:7px;color:#261b18;font:800 clamp(.95rem,2vw,1.28rem)/1 var(--fd)}
 .booth-light{
-  display:block;width:24px;height:9px;border-radius:3px;background:#fff1cf;
-  box-shadow:0 0 0 1px #b95c8470,0 0 7px #fff8
+  display:block;width:26px;height:11px;border:2px solid #292127;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#fff4d2 0 2px,#dbc99b 2px 3px);
+  box-shadow:0 1px 1px #fff8
 }
 .booth-output{width:min(35%,150px);overflow:hidden;margin-top:-7px;padding:0 3px 12px}
 .booth-output canvas{
@@ -160,11 +171,13 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
 <ul class="trust"><li>Nggak perlu install</li><li>Download gratis</li></ul></div>
 <div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><i></i><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print" aria-hidden="true">
-  <div class="booth-body">
-    <span class="booth-lens"></span>
-    <span class="booth-detail"><i class="booth-light"></i>Oh Snap</span>
+  <div class="booth-machine">
+    <div class="booth-body">
+      <span class="booth-lens"></span>
+      <span class="booth-detail"><i class="booth-light"></i>Kodak</span>
+    </div>
+    <div class="booth-output"><canvas id="art" width="600" height="750"></canvas></div>
   </div>
-  <div class="booth-output"><canvas id="art" width="600" height="750"></canvas></div>
 </div>
 <div class="samples" role="group" aria-label="Frame" hidden>
 <span>Coba frame</span>

@@ -7,10 +7,34 @@ export async function enableDemo(paper, button, light) {
     import('https://esm.sh/motion@12.23.24/mini').catch(() => null)
   ]);
   if (reducedMotion.matches) return;
+  const camera = paper.closest('.booth-machine');
+  let cameraMotion;
   let printTimeline;
+
+  if (motion) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (reducedMotion.matches || printTimeline?.isActive()) return;
+      cameraMotion = motion.animate(camera, {
+        transform: [
+          'translateY(0) rotate(0deg)',
+          'translateY(-8px) rotate(-3deg)',
+          'translateY(-4px) rotate(2deg)',
+          'translateY(0) rotate(0deg)'
+        ]
+      }, { duration: 2.1, repeat: 1, ease: 'easeInOut' });
+    }, { threshold: .4 });
+    observer.observe(camera);
+  }
+
   button.hidden = false;
   button.addEventListener('click', () => {
     if (reducedMotion.matches || printTimeline?.isActive()) return;
+    cameraMotion?.cancel();
+    cameraMotion = motion?.animate(camera, {
+      transform: ['rotate(0deg)', 'rotate(-2deg)', 'rotate(1deg)', 'rotate(0deg)']
+    }, { duration: .44, ease: 'easeOut' });
     motion?.animate(button, { transform: ['scale(1)', 'scale(.95)', 'scale(1)'] }, { duration: .25 });
     button.setAttribute('aria-disabled', 'true');
     printTimeline = gsap.timeline({ onComplete: () => button.removeAttribute('aria-disabled') });
@@ -21,7 +45,10 @@ export async function enableDemo(paper, button, light) {
   });
 
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) printTimeline?.progress(1);
+    if (reducedMotion.matches) {
+      cameraMotion?.cancel();
+      printTimeline?.progress(1);
+    }
     button.hidden = reducedMotion.matches;
   });
 }
