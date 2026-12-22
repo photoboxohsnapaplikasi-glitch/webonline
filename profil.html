@@ -36,53 +36,86 @@
 .dhd a.pkn:hover{text-decoration:underline}
 .dcol{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .dcol > :not(#buat,#custom){grid-column:1/-1}
-#sesi{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;
- align-items:center;min-height:248px;padding:clamp(24px,4vw,40px);overflow:hidden;
- border:0;border-radius:24px;background:#2f1c2a;color:#fff;box-shadow:none}
-#sesi h2{font-size:clamp(2.15rem,4.4vw,3.6rem);letter-spacing:-.045em;margin:0 0 10px}
-#sesiL{margin:0 0 22px;color:#f0dce6;font-size:.98rem}
-.dash-actions{gap:10px}
-.dash-actions .btn.pri{background:#ffd7e5;border-color:#ffd7e5;color:#402131}
-.dash-actions .btn.pri:hover{background:white;border-color:white;color:#402131}
-.dash-actions .btn.pri:focus-visible{outline-color:#ffacd0}
-.dash-frames{color:#fff;text-underline-offset:4px;padding:9px 4px}
-.dash-frames:focus-visible{outline-color:#ffacd0}
-.dash-print{justify-self:center;position:relative;width:min(100%,340px);height:170px;display:flex;
- align-items:center;justify-content:center;gap:12px;border-radius:90px;
- background:radial-gradient(ellipse,#98526a70,transparent 70%);pointer-events:none}
-.dash-strip{width:84px;padding:6px 6px 18px;display:grid;gap:4px;background:#fffaf6;border-radius:3px;
- transform:rotate(-11deg) translateY(5px);box-shadow:0 10px 22px #13091170}
-.dash-strip + .dash-strip{transform:rotate(11deg) translateY(-6px);background:#ffdce7}
-.dash-strip img{display:block;width:100%;height:54px;object-fit:cover}
+#sesi{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:stretch;
+  min-height:284px;overflow:hidden;padding:0;border-color:#efbbd1;border-radius:24px;
+  background:#ffd9e8;color:#391c30;box-shadow:none
+}
+.dash-session{align-self:center;min-width:0;padding:clamp(24px,4vw,42px)}
+#sesi h2{font-size:clamp(2.4rem,5.7vw,4.4rem);letter-spacing:-.055em;margin:0 0 8px}
+#sesiL{margin:0 0 20px;color:#62374e;font-size:1rem}
+.dash-actions{gap:8px 12px}
+.dash-actions .btn.pri{background:#a91c51;border-color:#a91c51;color:#fff}
+.dash-actions .btn.pri:hover{background:#881440;border-color:#881440}
+.dash-frames,.dash-gallery{display:inline-flex;align-items:center;gap:6px;text-underline-offset:4px;
+  min-height:44px;padding:6px 2px;color:#5b2a46;font-size:.92rem;font-weight:700}
+.dash-gallery .ic{width:17px;height:17px;flex:none}
+.dash-print{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:#cabdff;overflow:hidden;pointer-events:none
+}
+.dash-print::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:repeating-conic-gradient(#e2d9ff 0% 25%,transparent 0% 50%) 0 0/46px 46px;
+  mask-image:linear-gradient(125deg,#000,transparent 89%)
+}
+.dash-print::after{
+  content:"";position:absolute;z-index:-1;width:min(96%,325px);height:64%;border-radius:50%;
+  background:#f7de8c;transform:rotate(-18deg)
+}
+.dash-strip{
+  position:relative;width:100px;padding:7px 7px 21px;display:grid;gap:5px;background:#fffdf4;
+  border-radius:4px;transform:rotate(-13deg) translateY(6px);box-shadow:0 12px 24px #4a285f45;
+  transition:transform .3s ease
+}
+.dash-strip + .dash-strip{transform:rotate(12deg) translateY(-8px);background:#f9b9d8}
+.dash-strip::before{
+  content:"";position:absolute;top:-7px;left:31%;width:40%;height:14px;
+  background:#b5e5c8e8;transform:rotate(-8deg)
+}
+.dash-strip + .dash-strip::before{background:#ffefb5ef;transform:rotate(6deg)}
+.dash-strip img{display:block;width:100%;height:62px;object-fit:cover}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #sesi:hover .dash-strip:first-child{transform:rotate(-17deg) translate(-3px,3px)}
+ #sesi:hover .dash-strip:last-child{transform:rotate(16deg) translate(3px,-11px)}
+}
 .qa.dash-shortcuts{grid-template-columns:minmax(0,1fr);gap:8px}
 #buat,#custom,#galeri{box-shadow:none}
-#buat{background:#fff8f2}
-#custom{background:#fbf8ff}
-.dash-shortcuts a,.dash-shortcuts .q{min-width:0;border-radius:12px;padding:12px 14px;
- border:1px solid color-mix(in srgb,var(--bd),transparent 28%)}
+#buat{background:#fff1d8;border-color:#efd5a9}
+#custom{background:#eee7ff;border-color:#ded1f9}
+#galeri{background:#f0faf4;border-color:#cbe4d6}
+.dash-shortcuts a,.dash-shortcuts .q{
+  min-width:0;border-radius:12px;padding:12px 14px;background:#ffffffb8;
+  border:1px solid #3120311f
+}
 .dash-shortcuts a:hover{background:#fff;transform:none}
-.dash-shortcuts b .ic{box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffe7d5;color:#884621}
-#custom .dash-shortcuts b .ic{background:#eee3ff;color:#654097}
+.dash-shortcuts b .ic{box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffdfa5;color:#774513}
+#custom .dash-shortcuts b .ic{background:#dcd0fd;color:#563284}
 .dash-shortcuts .q{cursor:default}
+#galeri .tabs{background:#d9efe2}
+#galeri .kos{background:#ffffff9c;border-color:#a7cabb}
 #cK{width:0}
 #cOk{min-height:42px}
 @media(max-width:680px){
  .dcol{grid-template-columns:minmax(0,1fr)}
- #sesi{grid-template-columns:minmax(0,1fr) 104px;gap:6px;padding:21px;min-height:0}
- .dash-print{height:118px;gap:4px}
- .dash-strip{width:48px;padding:4px 4px 10px}
- .dash-strip img{height:36px}
- #sesi h2{font-size:2rem}
- #sesiL{font-size:.9rem;margin-bottom:14px}
+ #sesi{grid-template-columns:minmax(0,1fr) minmax(96px,31%);min-height:0}
+ .dash-session{padding:21px 14px 21px 18px}
+ .dash-print{gap:0}
+ .dash-strip{width:48px;padding:4px 4px 11px;gap:4px}
+ .dash-strip img{height:35px}
+ .dash-strip::before{height:10px;top:-5px}
+ #sesi h2{font-size:2.18rem}
+ #sesiL{font-size:.9rem;margin-bottom:12px}
+ .dash-actions{gap:3px 10px}
  .dash-actions .btn{font-size:.86rem}
- .dash-frames{font-size:.88rem}
+ .dash-frames,.dash-gallery{font-size:.85rem}
  #kepala{padding:14px}
  .dhd{gap:12px}
  .dhd img,.dhd .ava{width:42px;height:42px}
 }
 @media(max-width:359px){
  #sesi{grid-template-columns:1fr}
- .dash-print{display:none}
+ .dash-print{min-height:110px}
 }
 </style></head><body>
 <div id="hdr"></div>
@@ -99,12 +132,13 @@
 <div><label class="f" for="pLh">Tanggal lahir</label><input class="inp" id="pLh" type="date"></div><div><label class="f" for="pIg">Instagram</label><input class="inp" id="pIg" maxlength="40" placeholder="@username"></div>
 <div class="full row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri">Simpan profil</button></div></form></section>
 <section class="card dsec" id="sesi" data-v="dash" aria-labelledby="sesiH">
-  <div>
+  <div class="dash-session">
     <h2 id="sesiH">Sesi foto</h2>
     <p id="sesiL">Pilih mode solo, couple, atau squad, terus jepret.</p>
     <div class="row dash-actions">
       <a class="btn pri" href="bilik" data-ic="camera">Mulai sesi foto</a>
       <a class="dash-frames" href="gaya">Langsung pilih frame</a>
+      <a class="dash-gallery" href="#galeri" data-ic="layers">Gallery</a>
     </div>
   </div>
   <div class="dash-print" aria-hidden="true">
