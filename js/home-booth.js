@@ -1,6 +1,6 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export async function enableDemo(paper, button, light, autoButton) {
+export async function enableDemo(paper, light, toggle) {
   if (reducedMotion.matches) return;
   const [{ gsap }, motion] = await Promise.all([
     import('https://esm.sh/gsap@3.13.0'),
@@ -11,7 +11,7 @@ export async function enableDemo(paper, button, light, autoButton) {
   const stage = camera.closest('.stage');
   const stowed = -108;
   let printTimeline;
-  let buttonMotion;
+  let lightMotion;
   let timer;
   let inView = false;
   let nextPrintAt = 0;
@@ -20,7 +20,7 @@ export async function enableDemo(paper, button, light, autoButton) {
 
   function setAuto(enabled) {
     autoEnabled = enabled;
-    autoButton.setAttribute('aria-pressed', String(enabled));
+    toggle.setAttribute('aria-pressed', String(enabled));
     schedulePrint();
   }
 
@@ -40,14 +40,8 @@ export async function enableDemo(paper, button, light, autoButton) {
   function printSample({ retract = false } = {}) {
     if (reducedMotion.matches || printTimeline?.isActive()) return;
     printedOnce = true;
-    button.setAttribute('aria-disabled', 'true');
-    if (retract) {
-      buttonMotion = motion?.animate(button, {
-        transform: ['scale(1)', 'scale(.95)', 'scale(1)']
-      }, { duration: .25 });
-    }
-
-    printTimeline = gsap.timeline({ onComplete: () => button.removeAttribute('aria-disabled') });
+    lightMotion = motion?.animate(light, { transform: ['scale(1)', 'scale(1.12)', 'scale(1)'] }, { duration: .22 });
+    printTimeline = gsap.timeline();
     if (retract) printTimeline.to(paper, { yPercent: stowed, duration: .7, ease: 'sine.inOut' });
     else printTimeline.set(paper, { yPercent: stowed });
     printTimeline
@@ -56,8 +50,7 @@ export async function enableDemo(paper, button, light, autoButton) {
       .to(paper, { yPercent: 0, duration: .4, ease: 'power1.out', clearProps: 'transform' }, '+=.1');
   }
 
-  button.hidden = false;
-  autoButton.hidden = false;
+  toggle.hidden = false;
   setAuto(true);
   const observer = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
@@ -66,13 +59,7 @@ export async function enableDemo(paper, button, light, autoButton) {
   observer.observe(camera);
   document.addEventListener('visibilitychange', () => schedulePrint());
 
-  button.addEventListener('click', () => {
-    if (printTimeline?.isActive()) return;
-    printSample({ retract: printedOnce });
-    nextPrintAt = performance.now() + 5000;
-    schedulePrint();
-  });
-  autoButton.addEventListener('click', () => {
+  toggle.addEventListener('click', () => {
     if (autoEnabled) {
       setAuto(false);
       printTimeline?.progress(1);
@@ -85,11 +72,10 @@ export async function enableDemo(paper, button, light, autoButton) {
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
       setAuto(false);
-      buttonMotion?.cancel();
+      lightMotion?.cancel();
       printTimeline?.progress(1);
     }
-    button.hidden = reducedMotion.matches;
-    autoButton.hidden = reducedMotion.matches;
+    toggle.hidden = reducedMotion.matches;
   });
 }
 

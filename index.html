@@ -117,21 +117,35 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 .hero .lead{max-width:26em;line-height:1.55}
 .hero .btn.pri{box-shadow:0 6px 16px #af194525}
 .hero .btn[href="#alur"]{border-color:transparent;text-decoration:underline;text-underline-offset:5px}
-.stage{--acc2:#ffdae3;background:var(--acc2);max-height:none;box-shadow:inset 0 0 0 1px #af194510}
-.stage:before{background:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px);background-size:28px 28px;transform:rotate(-8deg) scale(1.25)}
+.stage{
+  --acc2:#ffdae7;max-height:none;border:1px solid #edc0d2;
+  background:radial-gradient(ellipse at 48% 54%,#fff1f6 0%,#ffdeeb 55%,#f5bfd3 100%);
+  box-shadow:0 15px 40px #74263e12,inset 0 1px #fff9
+}
+.stage:before{
+  background:radial-gradient(#b84e7b45 1px,transparent 1.5px) 0 0/15px 15px;
+  mask-image:linear-gradient(135deg,#0007,transparent 52%,#0007);pointer-events:none
+}
+.route{top:8%;align-items:center}
+.pin{
+  min-width:64px;padding:6px 10px;border:1px solid #fff9;border-radius:10px;background:#fff8;
+  box-shadow:0 2px 6px #7c385110
+}
+.line b{background:#ffecf4;border-radius:99px;padding:2px 6px;top:-1.4em}
 .hero-print{
-  position:absolute;inset:18% 0 16%;display:flex;flex-direction:column;
+  position:absolute;inset:22% 0 6%;display:flex;flex-direction:column;
   align-items:center;justify-content:center;isolation:isolate;pointer-events:none
 }
 .hero-print::before{
-  content:"";position:absolute;inset:0 6%;z-index:-1;
-  background:radial-gradient(ellipse,#e585a6aa 0%,#ecc1d088 42%,transparent 72%)
+  content:"";position:absolute;z-index:-1;width:81%;height:69%;
+  border:1px solid #fff9;border-radius:50%;box-shadow:0 0 0 12px #fff3;
+  background:radial-gradient(ellipse,#e888af66,transparent 72%);transform:rotate(-10deg)
 }
 .booth-machine{
   width:100%;display:flex;flex-direction:column;align-items:center;transform-origin:50% 44%
 }
 .booth-body{
-  position:relative;z-index:1;width:min(64%,264px);height:clamp(94px,13vw,119px);
+  position:relative;z-index:1;width:min(68%,293px);height:clamp(99px,13vw,127px);
   border:1px solid #b25780;border-top-color:#fff4f9;border-radius:15px 15px 11px 11px;
   background:linear-gradient(to bottom,#ffe1ee 0 27%,#efa6c6 27% 79%,#6e2d4f 79% 100%);
   box-shadow:inset 0 -4px #38122766,inset 0 2px 2px #fff9,0 11px 17px #6731474d
@@ -166,38 +180,28 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   position:absolute;right:8%;bottom:26%;width:18%;height:17%;border-radius:4px;
   background:repeating-linear-gradient(90deg,#9c4371 0 1px,#a95780 1px 4px)
 }
-.booth-output{position:relative;z-index:2;width:min(35%,150px);overflow:hidden;margin-top:-10px;padding:0 3px 12px}
+.booth-output{position:relative;z-index:2;width:min(40%,172px);overflow:hidden;margin-top:-10px;padding:0 3px 12px}
 .booth-output canvas{
   display:block;width:100%;height:auto;border-radius:0 0 5px 5px;
   background:#fffdf8;box-shadow:0 4px 8px #7d1d4930
 }
-.booth-demo{
-  border:1px solid #d28ba5;border-radius:999px;background:#fff5f9;color:#822346;
-  min-height:44px;padding:6px 12px;font:750 .8rem var(--ft);cursor:pointer;white-space:nowrap
+.booth-toggle{
+  position:absolute;inset:0;z-index:3;width:100%;border:0;border-radius:inherit;
+  padding:0;background:transparent;pointer-events:auto;cursor:pointer;touch-action:manipulation
 }
-.booth-demo:hover,.booth-auto:hover{background:#fff}
-.booth-auto{
-  width:44px;height:44px;flex:none;border:1px solid #d28ba5;border-radius:50%;background:#fff5f9;
-  color:#822346;cursor:pointer;vertical-align:middle
-}
-.booth-auto::before{content:"";display:inline-block;width:0;height:0;border:6px solid transparent;border-left:9px solid currentColor;transform:translateX(3px)}
-.booth-auto[aria-pressed="true"]::before{width:10px;height:12px;border:0;border-inline:3px solid currentColor;transform:none}
-.samples button{touch-action:manipulation}
-.samples .swatch:hover::before{box-shadow:0 0 0 2px #822346}
+.booth-toggle:focus-visible{outline:3px solid #8142ac;outline-offset:4px}
 #alur{scroll-margin-top:75px}
-.booth-demo[aria-disabled="true"]{cursor:progress}
-.samples[hidden]{display:none}
-.samples{position:absolute;bottom:3%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.92rem;font-weight:700}
-.samples span{margin-right:8px}
-.samples .swatch{border:0;cursor:pointer;background:transparent;padding:0;width:44px;height:44px;flex:none;display:grid;place-items:center}
-.samples .swatch:before{content:"";display:block;width:64%;aspect-ratio:1;background:var(--swatch);border-radius:50%;border:1px solid #291b2620}
-.samples .swatch[aria-pressed=true]:before{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:1023px){.hero{max-width:680px}.hero h1{font-size:clamp(2.2rem,11.6vw,4.6rem)}.hero .lead{max-width:34em}}
-@media(max-width:540px){.hero .lead{font-size:1rem;margin-bottom:18px}.hero .trust{margin-top:14px;font-size:.8rem;gap:5px 12px}.hero .row .btn{font-size:.93rem;padding:.8em}.hero h1 .kick{font-size:.69rem;margin-bottom:14px}.samples{bottom:1%}.hero .stage{aspect-ratio:1;min-height:365px}.samples span{display:none}.samples .swatch{width:36px}.booth-body{height:94px}.hero-print{inset:17% 0 17%}}
-@media(max-width:360px){
- .hero .stage{min-height:400px}
- .hero-print{inset:17% 0 25%}
- .samples{flex-wrap:wrap;max-width:232px;margin-inline:auto}
+@media(max-width:540px){
+ .hero .lead{font-size:1rem;margin-bottom:18px}
+ .hero .trust{margin-top:14px;font-size:.8rem;gap:5px 12px}
+ .hero .row .btn{font-size:.93rem;padding:.8em}
+ .hero h1 .kick{font-size:.69rem;margin-bottom:14px}
+ .hero .stage{aspect-ratio:1;min-height:344px}
+ .route{gap:7px}
+ .pin{min-width:0;padding:5px 8px}
+ .hero-print{inset:23% 0 5%}
+ .booth-body{height:97px}
 }
 @media(prefers-reduced-motion:reduce){.stage *{animation:none!important;transition:none!important}}
 
@@ -208,26 +212,19 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <p class="lead">Buka bilik, kirim kode ke teman, lalu pose bareng dari kota masing-masing. Hias fotonya dan unduh gratis.</p>
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
 <ul class="trust"><li>Nggak perlu install</li><li>Download gratis</li></ul></div>
-<div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><span class="train-track" aria-hidden="true"><span class="train-travel"><span class="route-train"></span></span></span><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print" aria-hidden="true">
+<div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><span class="train-track" aria-hidden="true"><span class="train-travel"><span class="route-train"></span></span></span><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print">
   <div class="booth-machine">
     <div class="booth-body">
-      <span class="booth-finder"></span>
-      <span class="booth-lens"></span>
-      <span class="booth-detail"><i class="booth-light"></i></span>
-      <span class="booth-grip"></span>
+      <span class="booth-finder" aria-hidden="true"></span>
+      <span class="booth-lens" aria-hidden="true"></span>
+      <span class="booth-detail" aria-hidden="true"><i class="booth-light"></i></span>
+      <span class="booth-grip" aria-hidden="true"></span>
+      <button type="button" class="booth-toggle" aria-label="Animasi otomatis" title="Animasi otomatis" aria-pressed="false" hidden></button>
     </div>
-    <div class="booth-output"><canvas id="art" width="600" height="750"></canvas></div>
+    <div class="booth-output"><canvas id="art" role="img" aria-label="Contoh hasil foto photobox" width="600" height="750"></canvas></div>
   </div>
 </div>
-<div class="samples" role="group" aria-label="Frame" hidden>
-<span>Coba frame</span>
-<button type="button" class="swatch" aria-label="Classic" aria-pressed="true" style="--swatch:#fffdf8"></button>
-<button type="button" class="swatch" aria-label="Picnic" aria-pressed="false" style="--swatch:repeating-conic-gradient(#eb6e8b 0 25%,white 0 50%) 0/12px 12px"></button>
-<button type="button" class="swatch" aria-label="Mono" aria-pressed="false" style="--swatch:#282329"></button>
-<button type="button" class="swatch" aria-label="Flora" aria-pressed="false" style="--swatch:#c3cfff"></button>
- <button type="button" class="booth-demo" hidden>Cetak contoh</button>
- <button type="button" class="booth-auto" aria-label="Animasi otomatis" aria-pressed="false" hidden></button>
-</div></div></section>
+</div></section>
 
 <section class="film" id="alur"><div class="wrap"><div class="shd"><h2>6 step doang, <span class="hand">kelar.</span></h2></div>
 <ol class="alur5"><li><h3>Mode</h3><p>Sendirian, couple, atau satu geng. Ajak doi pakai kode.</p></li><li><h3>Ritme</h3><p>Foto langsung pakai kamera atau upload dari galeri.</p></li><li><h3>Frame</h3><p>Pilih frame yang paling kamu banget, atau bawa frame sendiri.</p></li><li><h3>Foto</h3><p>Mirror on/off, terus pose sampai semua kotak keisi.</p></li><li><h3>Edit</h3><p>Tempel stiker, coret-coret, ganti efek biar makin estetik.</p></li><li><h3>Simpan</h3><p>Save ke HP, ambil lewat QR, atau cetak di booth.</p></li></ol></div></section>
@@ -278,22 +275,11 @@ const fit=im=>{const W=im.naturalWidth,H=im.naturalHeight;if(W===640&&H===680)re
 const muat=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>ok(fit(im));im.onerror=no;im.src=src});
 const foto=async(n,i)=>{const s=await Promise.race([setP,new Promise(r=>setTimeout(()=>r({}),1500))]),u=Array.isArray(s.contoh)&&s.contoh[i],def='/assets/demo/'+n+'.jpg';try{return await muat(u||def)}catch{}if(u)try{return await muat(def)}catch{}return shot(i)};
 Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map(foto)]).then(([,...shots]) => {
-  const samples = $('.samples');
-  const swatches = [...samples.querySelectorAll('.swatch')];
-  const looks = [{}, { bg: '#ed889f', pattern: 'piknik' }, { bg: '#282329', filter: 'hitamputih' }, { bg: '#c3cfff', pattern: 'bunga' }];
-  const paint = index => {
-    const frame = renderInstant('kolase', shots, { scale: .5, ...looks[index] });
-    art.getContext('2d').drawImage(frame, 0, 0, art.width, art.height);
-    swatches.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-  };
-  paint(0);
-  samples.hidden = false;
-  const demo = $('.booth-demo', samples);
-  swatches.forEach((button, i) => button.onclick = () => {
-    paint(i);
-    if (!demo.hidden) demo.click();
-  });
-  import('./js/home-booth.js').then(({ enableDemo }) => enableDemo(art, demo, $('.booth-light'), $('.booth-auto'))).catch(() => {});
+  const frame = renderInstant('kolase', shots, { scale: .5 });
+  art.getContext('2d').drawImage(frame, 0, 0, art.width, art.height);
+  import('./js/home-booth.js')
+    .then(({ enableDemo }) => enableDemo(art, $('.booth-light'), $('.booth-toggle')))
+    .catch(() => {});
 const reel=$('#reel'),reelShots=[0,1,2,3].map(n=>{const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');g.drawImage(shots[n],0,100,640,480,0,0,640,480);return c});for(const s of STRIPS.slice(0,12)){const d=document.createElement('a');d.href='gaya';d.className='ri';const cv=renderStrip(s.id,reelShots,{scale:.4});cv.setAttribute('role','img');cv.setAttribute('aria-label','Frame '+s.name);d.append(cv);d.insertAdjacentHTML('beforeend','<b>'+s.name+'</b>');reel.append(d)}});
 setP.then(c=>{import('./js/frameku.js').then(fk=>{const q=fk.paketCfg(c),h=[q.premium,q.eksklusif].map(x=>+x.harga).filter(x=>x>0);if(h.length){$('#hrgp').textContent=fk.rupiah(Math.min(...h));$('#hrgpk').textContent='mulai dari, aktif '+q.hari+' hari'}}).catch(()=>{});if(+c.hargaCetak>0)$('#hrg').textContent='Rp'+(+c.hargaCetak).toLocaleString('id-ID');if(c.ukuranCetak)$('#hrgk').textContent='per lembar '+c.ukuranCetak+', ambil di cabang'}).catch(()=>{});
 (async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>

@@ -4,9 +4,8 @@ window.LDP_EN={"Foto":"Photo","Frame":"Frame","Paket":"Plans","Pojok Seru":"Fun 
 Object.assign(window.LDP_EN, {
   "Photobox online gratis": "Free online photo booth",
   "Buka bilik, kirim kode ke teman, lalu pose bareng dari kota masing-masing. Hias fotonya dan unduh gratis.": "Open a booth, send a friend the code, and pose together from different cities. Decorate your photos and download them for free.",
-  "Coba frame": "Try a frame",
-  "Cetak contoh": "Print a sample",
-  "Animasi otomatis": "Automatic animation"
+  "Animasi otomatis": "Automatic animation",
+  "Contoh hasil foto photobox": "Sample photobox print"
 });
 
 Object.assign(window.LDP_EN, {
