@@ -19,6 +19,11 @@
 }
 .pin{display:grid;font:700 .95rem/1.1 var(--fd);color:var(--ink)}.pin small{font:600 .8rem var(--ft);color:var(--mute);overflow-wrap:anywhere}.pin.b{text-align:right}
 .line{position:relative;height:38px;--train-width:clamp(45px,14vw,76px)}
+.route-distance{
+  position:absolute;bottom:calc(100% + 1px);left:50%;translate:-50% 0;
+  padding:2px 7px;border-radius:9px;background:#fff0f6;color:var(--ink);
+  font:750 .75rem/1.3 var(--ft);font-variant-numeric:tabular-nums;white-space:nowrap
+}
 .line::before{
   content:"";position:absolute;inset:auto 0 4px;height:7px;
   border-block:1px solid #976078;border-radius:2px;
@@ -213,7 +218,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <div class="stage" data-enter="2">
 <div class="route" id="branchRoute">
   <span class="pin">Kamu<small data-branch>Cilacap</small></span>
-  <span class="line" aria-hidden="true"><span class="train-track"><span class="train-travel">
+  <span class="line"><span class="route-distance" id="branchDistance" hidden></span><span class="train-track" aria-hidden="true"><span class="train-travel">
     <svg class="route-train" viewBox="0 0 82 32" width="82" height="32" aria-hidden="true">
       <path d="M33 22h9M52 26h17" fill="none" stroke="#4b253c" stroke-width="3" stroke-linecap="round"/>
       <rect x="2" y="10" width="33" height="15" rx="3" fill="currentColor"/>
@@ -306,6 +311,32 @@ const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'
 const branchRoute = $('#branchRoute');
 const branchLabels = [...branchRoute.querySelectorAll('[data-branch]')];
 const trainTravel = $('.train-travel', branchRoute);
+const branchDistance = $('#branchDistance');
+// Koordinat pusat kota dari GeoNames, melalui Open-Meteo Geocoding.
+const branchCoordinates = new Map([
+  ['cilacap', [-7.72639, 109.00944]],
+  ['majenang', [-7.2975, 108.7642]],
+  ['pekalongan', [-6.8886, 109.6753]],
+  ['pemalang', [-6.89193, 109.38263]],
+  ['kediri', [-7.81667, 112.01667]]
+]);
+const distanceLabel = window.LDP?.lang === 'en'
+  ? 'Approximate straight-line distance between city centers'
+  : 'Perkiraan jarak garis lurus antarpusat kota';
+branchDistance.title = distanceLabel;
+function updateBranchDistance() {
+  const [from, to] = branchLabels.map(label => branchCoordinates.get(label.textContent.toLowerCase()));
+  branchDistance.hidden = !from || !to;
+  if (!from || !to) return;
+
+  const radians = degrees => degrees * Math.PI / 180;
+  const [fromLat, fromLng] = from.map(radians);
+  const [toLat, toLng] = to.map(radians);
+  const haversine = Math.sin((toLat - fromLat) / 2) ** 2
+    + Math.cos(fromLat) * Math.cos(toLat) * Math.sin((toLng - fromLng) / 2) ** 2;
+  const distance = Math.round(2 * 6371 * Math.asin(Math.sqrt(Math.min(1, haversine))));
+  branchDistance.textContent = `≈ ${distance} km`;
+}
 const branchNames = branches => [...new Set(branches
   .map(branch => (typeof branch === 'string' ? branch : branch?.nama))
   .filter(name => typeof name === 'string' && name.trim())
@@ -316,6 +347,7 @@ function selectBranchPair() {
   const first = chooseBranch(branches);
   branchLabels[0].textContent = first;
   branchLabels[1].textContent = chooseBranch(branches.filter(name => name !== first));
+  updateBranchDistance();
 }
 selectBranchPair();
 setP.then(settings => {
@@ -331,7 +363,10 @@ trainTravel.addEventListener('animationiteration', () => {
   if (!branches.includes(arrival.textContent)) return selectBranchPair();
   // Ganti tujuan setelah tiba, sambil mempertahankan nama cabang keberangkatan.
   const remaining = branches.filter(name => name !== arrival.textContent && name !== destination.textContent);
-  if (remaining.length) destination.textContent = chooseBranch(remaining);
+  if (remaining.length) {
+    destination.textContent = chooseBranch(remaining);
+    updateBranchDistance();
+  }
 });
 const fit=im=>{const W=im.naturalWidth,H=im.naturalHeight;if(W===640&&H===680)return im;const c=document.createElement('canvas');c.width=640;c.height=680;const k=Math.max(640/W,680/H),w=W*k,h=H*k;c.getContext('2d').drawImage(im,(640-w)/2,(680-h)/2,w,h);return c};
 const muat=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>ok(fit(im));im.onerror=no;im.src=src});
