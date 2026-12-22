@@ -8,12 +8,12 @@ export async function enableDemo(paper, button, light, autoButton) {
   ]);
   if (reducedMotion.matches) return;
   const camera = paper.closest('.booth-machine');
+  const stage = camera.closest('.stage');
   const stowed = -108;
   let printTimeline;
   let buttonMotion;
   let timer;
   let inView = false;
-  let printsLeft = 3;
   let nextPrintAt = 0;
   let printedOnce = false;
   let autoEnabled = true;
@@ -21,24 +21,19 @@ export async function enableDemo(paper, button, light, autoButton) {
   function setAuto(enabled) {
     autoEnabled = enabled;
     autoButton.setAttribute('aria-pressed', String(enabled));
-    if (!enabled) clearTimeout(timer);
+    schedulePrint();
   }
 
   function schedulePrint() {
     clearTimeout(timer);
-    if (!autoEnabled || !inView || document.hidden || reducedMotion.matches) return;
-    timer = setTimeout(() => {
-      if (printTimeline?.isActive()) {
-        nextPrintAt = performance.now() + 5000;
-        schedulePrint();
-        return;
-      }
+    const playing = autoEnabled && inView && !document.hidden && !reducedMotion.matches;
+    stage.toggleAttribute('data-demo-playing', playing);
+    if (!playing) return;
 
+    timer = setTimeout(() => {
       printSample({ retract: printedOnce });
-      printsLeft--;
       nextPrintAt = performance.now() + 5000;
-      if (printsLeft > 0) schedulePrint();
-      else setAuto(false);
+      schedulePrint();
     }, Math.max(0, nextPrintAt - performance.now()));
   }
 
@@ -53,7 +48,7 @@ export async function enableDemo(paper, button, light, autoButton) {
     }
 
     printTimeline = gsap.timeline({ onComplete: () => button.removeAttribute('aria-disabled') });
-    if (retract) printTimeline.to(paper, { yPercent: stowed, duration: .28, ease: 'power2.in' });
+    if (retract) printTimeline.to(paper, { yPercent: stowed, duration: .7, ease: 'sine.inOut' });
     else printTimeline.set(paper, { yPercent: stowed });
     printTimeline
       .fromTo(light, { opacity: .5 }, { opacity: 1, duration: .16 })
@@ -72,8 +67,10 @@ export async function enableDemo(paper, button, light, autoButton) {
   document.addEventListener('visibilitychange', () => schedulePrint());
 
   button.addEventListener('click', () => {
-    setAuto(false);
-    printSample({ retract: true });
+    if (printTimeline?.isActive()) return;
+    printSample({ retract: printedOnce });
+    nextPrintAt = performance.now() + 5000;
+    schedulePrint();
   });
   autoButton.addEventListener('click', () => {
     if (autoEnabled) {
@@ -82,10 +79,8 @@ export async function enableDemo(paper, button, light, autoButton) {
       return;
     }
 
-    printsLeft = 3;
     nextPrintAt = 0;
     setAuto(true);
-    schedulePrint();
   });
   reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {

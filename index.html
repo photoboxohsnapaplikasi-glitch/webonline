@@ -16,7 +16,26 @@
 .pin{display:grid;font:700 .95rem/1.1 var(--fd);color:var(--ink)}.pin small{font:600 .8rem var(--ft);color:var(--mute);letter-spacing:.02em}.pin.b{text-align:right}
 .line{position:relative;height:18px}.line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .line path{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 6;fill:none}
-.line i{position:absolute;top:50%;left:70%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(204,44,100,.2)}
+.train-track{position:absolute;inset:0 14px;pointer-events:none}
+.train-travel{
+  display:block;width:100%;height:100%;
+  animation:train-trip 5s ease-in-out infinite alternate paused
+}
+.stage[data-demo-playing] .train-travel{animation-play-state:running}
+@keyframes train-trip{to{transform:translateX(100%)}}
+.route-train{
+  position:absolute;left:0;top:50%;width:28px;height:11px;transform:translate(-50%,-75%);
+  border:1px solid #983457;border-radius:5px 5px 3px 3px;background:#b91c53;
+  box-shadow:0 0 0 2px var(--acc2)
+}
+.route-train::before{
+  content:"";position:absolute;inset:2px 4px auto;height:4px;border-radius:1px;
+  background:repeating-linear-gradient(90deg,#fff0f5 0 4px,transparent 4px 6px)
+}
+.route-train::after{
+  content:"";position:absolute;left:4px;bottom:-4px;width:4px;height:4px;
+  border-radius:50%;background:#56283e;box-shadow:14px 0 #56283e
+}
 .line b{position:absolute;left:50%;top:-1.55em;translate:-50% 0;font:700 .8rem var(--ft);color:var(--ink);background:var(--acc2);padding:0 .5em;white-space:nowrap}
 
 .tagl,.tagr{position:absolute;bottom:4.5%;font:700 .8rem var(--ft);color:var(--ink);background:#fff;padding:.35em .75em;border-radius:99px;z-index:3}.tagl{left:7%}.tagr{right:7%}
@@ -91,7 +110,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
  .plans{grid-template-columns:1fr}.plan{padding:24px}
  .ri canvas,.ri img{height:210px}.tiles5{grid-template-columns:1fr 1fr}.tile5{min-height:170px;padding:18px}.tile5 b{font-size:1.1rem;margin-top:18px}.tiles5>:last-child{grid-column:1/-1;min-height:130px}
  .seo{grid-template-columns:1fr;gap:28px}.band{padding:72px 0 80px}.band .wrap{grid-template-columns:1fr}.band .btn{justify-self:start}}
-@media(prefers-reduced-motion:reduce){[data-enter],.line path,.line i{animation:none}}
+@media(prefers-reduced-motion:reduce){[data-enter],.train-travel{animation:none}}
 
 .hero h1{font-size:clamp(3rem,5.6vw,4.85rem);line-height:1.03}
 .hero h1 .kick{font:750 .79rem var(--ft);text-transform:uppercase;letter-spacing:.13em;margin-bottom:22px}
@@ -137,13 +156,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   position:absolute;top:10%;left:39%;width:14%;height:13%;border:2px solid #5f3450;border-radius:3px;
   background:linear-gradient(145deg,#824866,#291924 65%)
 }
-.booth-brand{
-  position:absolute;top:10%;left:7%;color:#822346;font:800 clamp(.65rem,1.25vw,.95rem)/1 var(--fd)
-}
-.booth-detail{
-  position:absolute;top:11%;right:8%;display:grid;justify-items:end;gap:7px;
-  color:#582340;font:750 clamp(.6rem,1.2vw,.79rem)/1 var(--ft)
-}
+.booth-detail{position:absolute;top:11%;right:8%}
 .booth-light{
   display:block;width:clamp(28px,4vw,43px);height:16px;border:2px solid #9a5477;border-radius:3px;
   background:repeating-linear-gradient(90deg,#fff6f8 0 3px,#e2c0cc 3px 4px);
@@ -180,7 +193,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 .samples .swatch:before{content:"";display:block;width:64%;aspect-ratio:1;background:var(--swatch);border-radius:50%;border:1px solid #291b2620}
 .samples .swatch[aria-pressed=true]:before{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:1023px){.hero{max-width:680px}.hero h1{font-size:clamp(2.2rem,11.6vw,4.6rem)}.hero .lead{max-width:34em}}
-@media(max-width:540px){.hero .lead{font-size:1rem;margin-bottom:18px}.hero .trust{margin-top:14px;font-size:.8rem;gap:5px 12px}.hero .row .btn{font-size:.93rem;padding:.8em}.hero h1 .kick{font-size:.69rem;margin-bottom:14px}.samples{bottom:1%}.hero .stage{aspect-ratio:1;min-height:365px}.samples span{display:none}.samples .swatch{width:36px;padding:7px}.booth-body{height:94px}.hero-print{inset:17% 0 17%}}
+@media(max-width:540px){.hero .lead{font-size:1rem;margin-bottom:18px}.hero .trust{margin-top:14px;font-size:.8rem;gap:5px 12px}.hero .row .btn{font-size:.93rem;padding:.8em}.hero h1 .kick{font-size:.69rem;margin-bottom:14px}.samples{bottom:1%}.hero .stage{aspect-ratio:1;min-height:365px}.samples span{display:none}.samples .swatch{width:36px}.booth-body{height:94px}.hero-print{inset:17% 0 17%}}
 @media(max-width:360px){
  .hero .stage{min-height:400px}
  .hero-print{inset:17% 0 25%}
@@ -195,13 +208,12 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <p class="lead">Buka bilik, kirim kode ke teman, lalu pose bareng dari kota masing-masing. Hias fotonya dan unduh gratis.</p>
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
 <ul class="trust"><li>Nggak perlu install</li><li>Download gratis</li></ul></div>
-<div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><i></i><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print" aria-hidden="true">
+<div class="stage" data-enter="2"><div class="route"><span class="pin">Kamu<small>Cilacap</small></span><span class="line"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="M0 9H100"/></svg><span class="train-track" aria-hidden="true"><span class="train-travel"><span class="route-train"></span></span></span><b>±330 km</b></span><span class="pin b">Doi<small>Kediri</small></span></div><div class="hero-print" aria-hidden="true">
   <div class="booth-machine">
     <div class="booth-body">
-      <span class="booth-brand" translate="no">Kodak</span>
       <span class="booth-finder"></span>
       <span class="booth-lens"></span>
-      <span class="booth-detail"><i class="booth-light"></i><span translate="no">PURE 35</span></span>
+      <span class="booth-detail"><i class="booth-light"></i></span>
       <span class="booth-grip"></span>
     </div>
     <div class="booth-output"><canvas id="art" width="600" height="750"></canvas></div>
@@ -214,7 +226,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <button type="button" class="swatch" aria-label="Mono" aria-pressed="false" style="--swatch:#282329"></button>
 <button type="button" class="swatch" aria-label="Flora" aria-pressed="false" style="--swatch:#c3cfff"></button>
  <button type="button" class="booth-demo" hidden>Cetak contoh</button>
- <button type="button" class="booth-auto" aria-label="Cetak otomatis" aria-pressed="false" hidden></button>
+ <button type="button" class="booth-auto" aria-label="Animasi otomatis" aria-pressed="false" hidden></button>
 </div></div></section>
 
 <section class="film" id="alur"><div class="wrap"><div class="shd"><h2>6 step doang, <span class="hand">kelar.</span></h2></div>
