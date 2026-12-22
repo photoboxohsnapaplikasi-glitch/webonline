@@ -14,9 +14,6 @@
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .pf{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}@media(max-width:620px){.pf{grid-template-columns:1fr}}.pf .full{grid-column:1/-1}
 .pfp{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--mute);margin-bottom:10px}.pfp .hbar{flex:1;margin:0;height:6px}
-.qa{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:620px){.qa{grid-template-columns:1fr}}
-.qa a,.qa button,.qa .q{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border:1.5px solid var(--bd);border-radius:16px;background:#fff;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
-.qa a:hover,.qa button:hover{border-color:var(--acc);transform:translateY(-2px)}.qa b{display:flex;align-items:center;gap:8px;font-size:1rem}.qa b .ic{color:var(--acc)}.qa small{color:var(--mute);font-size:.84rem}
 .tabs{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border-radius:999px;margin-bottom:14px}.tabs button{border:0;background:none;padding:.45em 1em;border-radius:999px;font-weight:700;font-size:.86rem;cursor:pointer;color:var(--mute)}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(232,68,127,.15)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}.gal .it{background:#fff;border:1.5px solid #f6d3df;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .gal .it img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--soft)}.gal .it small{font-size:.76rem;color:var(--mute)}.gal .it .row{gap:4px}.gal .it .btn{padding:.3em .6em;font-size:.78rem}
@@ -34,8 +31,6 @@
 .dhd img,.dhd .ava{box-shadow:0 0 0 3px #fff,0 0 0 4px var(--bd);margin:4px}
 .dhd a.pkn{text-decoration:none;padding:6px 13px}
 .dhd a.pkn:hover{text-decoration:underline}
-.dcol{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.dcol > :not(#buat,#custom){grid-column:1/-1}
 #sesi{
   display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:stretch;
   min-height:284px;overflow:hidden;padding:0;border-color:#efbbd1;border-radius:24px;
@@ -79,25 +74,26 @@
  #sesi:hover .dash-strip:first-child{transform:rotate(-17deg) translate(-3px,3px)}
  #sesi:hover .dash-strip:last-child{transform:rotate(16deg) translate(3px,-11px)}
 }
-.qa.dash-shortcuts{grid-template-columns:minmax(0,1fr);gap:8px}
-#buat,#custom,#galeri{box-shadow:none}
-#buat{background:#fff1d8;border-color:#efd5a9}
-#custom{background:#eee7ff;border-color:#ded1f9}
-#galeri{background:#f0faf4;border-color:#cbe4d6}
-.dash-shortcuts a,.dash-shortcuts .q{
-  min-width:0;border-radius:12px;padding:12px 14px;background:#ffffffb8;
-  border:1px solid #3120311f
+#buat{background:#fff0f5;border-color:#edccd9;box-shadow:none}
+.dash-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dash-shortcuts a{
+  display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px;
+  border:1px solid #efd5df;border-radius:14px;background:#fff;text-decoration:none
 }
-.dash-shortcuts a:hover{background:#fff;transform:none}
-.dash-shortcuts b .ic{box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffdfa5;color:#774513}
-#custom .dash-shortcuts b .ic{background:#dcd0fd;color:#563284}
-.dash-shortcuts .q{cursor:default}
+.dash-shortcuts a:hover{border-color:var(--acc)}
+.dash-shortcuts b{display:flex;align-items:center;gap:8px;font-size:1rem}
+.dash-shortcuts b .ic{
+  box-sizing:content-box;flex:none;padding:7px;border-radius:9px;background:#ffe2ed;color:#97264e
+}
+.dash-shortcuts small{color:var(--mute);font-size:.84rem}
+.dash-shortcuts .dash-service{background:#ffe0eb;border-color:#eeb8cd;scroll-margin-top:90px}
+.dash-shortcuts .dash-service:hover{border-color:var(--acc)}
+.dash-shortcuts .dash-service b .ic{background:#a91c51;color:white}
+#galeri{box-shadow:none;background:#f0faf4;border-color:#cbe4d6}
 #galeri .tabs{background:#d9efe2}
 #galeri .kos{background:#ffffff9c;border-color:#a7cabb}
-#cK{width:0}
-#cOk{min-height:42px}
+@media(max-width:680px){.dash-shortcuts{grid-template-columns:1fr}}
 @media(max-width:680px){
- .dcol{grid-template-columns:minmax(0,1fr)}
  #sesi{grid-template-columns:minmax(0,1fr) minmax(96px,31%);min-height:0}
  .dash-session{padding:21px 14px 21px 18px}
  .dash-print{gap:0}
@@ -152,11 +148,25 @@
     </div>
   </div>
 </section>
-<section class="card dsec" id="buat" data-v="dash"><h2>Buat frame</h2><p class="lead2" id="buatL">Upload desain PNG-mu sendiri, kotak fotonya dikenali otomatis.</p>
-<div class="qa dash-shortcuts"><a href="frame"><b data-ic="frame">Upload template</b><small id="buatJ">Upload PNG, atur posisi foto, langsung pakai.</small></a><a href="frame"><b data-ic="layers">Frame-ku</b><small>Lihat dan pakai frame yang udah kamu upload.</small></a></div></section>
-<section class="card dsec" id="custom" data-v="dash"><h2>Custom frame</h2><p class="lead2">Nggak sempat desain? Biar tim Oh Snap yang bikinin.</p>
-<div class="qa dash-shortcuts"><a id="cWa" href="hubungi"><b data-ic="edit">Jasa custom frame</b><small>Pilih paket, isi brief, bayar QRIS. Frame jadi langsung masuk ke Frame-ku.</small></a>
-<div class="q"><b data-ic="key">Punya kode?</b><small>Masukin kode dari admin atau dari email.</small><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="inp" id="cK" placeholder="KB-XXXXXXXX" style="flex:1;min-width:0;text-transform:uppercase" aria-label="Kode custom frame"><button class="btn sm pri" id="cOk">Pakai</button></div></div></div><div id="jsL" class="jso hide"></div></section>
+<section class="card dsec" id="buat" data-v="dash" aria-labelledby="buatH">
+  <h2 id="buatH">Frame</h2>
+  <p class="lead2">Upload desainmu sendiri atau pesan frame dari tim Oh Snap.</p>
+  <div class="dash-shortcuts">
+    <a href="frame">
+      <b data-ic="frame">Upload template</b>
+      <small id="buatJ">Upload PNG, atur posisi foto, langsung pakai.</small>
+    </a>
+    <a href="frame">
+      <b data-ic="layers">Frame-ku</b>
+      <small>Lihat dan pakai frame yang udah kamu upload.</small>
+    </a>
+    <a id="cWa" class="dash-service" href="hubungi">
+      <b data-ic="edit">Jasa custom frame</b>
+      <small>Frame yang sudah jadi langsung masuk ke Frame-ku di akunmu.</small>
+    </a>
+  </div>
+  <div id="jsL" class="jso hide"></div>
+</section>
 <section class="card dsec" id="galeri" data-v="dash"><div class="row between" style="align-items:flex-start"><div><h2 style="margin:0 0 4px">Gallery</h2><p class="lead2">File cloud kehapus otomatis pas hitung mundurnya habis.</p></div></div>
 <div class="tabs" role="tablist"><button class="on" data-t="cloud" role="tab" aria-selected="true">Cloud (QR)</button><button data-t="hp" role="tab" aria-selected="false">Di HP ini</button></div>
 <div class="gal" id="gCloud"></div><div class="gal hide" id="gHp"></div><div class="row hide" id="gHpA" style="justify-content:flex-end;margin-top:10px"><button class="btn sm flat" id="clr">Hapus semua di HP ini</button></div></section>
@@ -226,12 +236,11 @@ async function mulai(){fk=await fkP;const {muatSetelan}=await import('./js/setel
  $('#cWa').onclick=e=>{e.preventDefault();fk.pesanJasa().catch(()=>toast('Gagal membuka jasa custom frame'))};
  try{U=await (await import('./js/akun.js')).sinkron()}catch{U=null}await muatAkun()}
 mulai();galHp();
-$('#cOk').onclick=async()=>{try{if(await fk.pakaiKode($('#cK').value)){toast('Kodenya aktif');location.href='frame'}else toast('Kodenya salah atau udah dipakai di HP lain')}catch{toast('Kodenya gagal dicek, coba lagi')}};
 /* masukan */
 let rate=0;for(let i=1;i<=5;i++){const b=document.createElement('button');b.className='chip';b.innerHTML=ic('star');b.setAttribute('aria-label',i+' bintang');b.onclick=()=>{rate=i;$$('#rate button').forEach((x,j)=>x.classList.toggle('on',j<i))};$('#rate').append(b)}
 $('#fbs').onclick=async()=>{const t=$('#fb').value.trim();if(!t&&!rate)return toast('Tulis masukan atau kasih bintang dulu');try{notifWA(await putItem('masukan',{pesan:t,bintang:rate,nama:localStorage.kb_nama||'',hal:'profil'}));$('#fb').value='';toast('Masukanmu udah terkirim. Makasih!')}catch{toast('Gagal kirim. Coba lagi, ya')}};
 /* tampilan: dashboard (sesi foto, buat frame, custom frame) atau menu dari dropdown akun */
 const VW={status:'status',tambah:'status',profil:'profil',masukan:'masukan',lain:'masukan'};
 function tampil(){const h=decodeURIComponent(location.hash.slice(1)),v=VW[h]||'dash';$$('[data-v]').forEach(x=>x.hidden=x.dataset.v!==v);$('#vbk').classList.toggle('hide',v==='dash');
- const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),250);else scrollTo({top:0})}
+ const t=v==='dash'&&h&&h!=='dashboard'&&document.getElementById(h === 'custom' ? 'cWa' : h);if(t)setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),250);else scrollTo({top:0})}
 addEventListener('hashchange',tampil);tampil();</script><script type="module" src="js/teks.js"></script></body></html>

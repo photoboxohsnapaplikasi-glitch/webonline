@@ -6,3 +6,8 @@ Object.assign(window.LDP_EN, {
   "Buka bilik, kirim kode ke teman, lalu pose bareng dari kota masing-masing. Hias fotonya dan unduh gratis.": "Open a booth, send a friend the code, and pose together from different cities. Decorate your photos and download them for free.",
   "Coba frame": "Try a frame"
 });
+
+Object.assign(window.LDP_EN, {
+  "Upload desainmu sendiri atau pesan frame dari tim Oh Snap.": "Upload your own design or order a frame from the Oh Snap team.",
+  "Frame yang sudah jadi langsung masuk ke Frame-ku di akunmu.": "Your finished frame goes straight to My Frames in your account."
+});
