@@ -6,6 +6,7 @@ import { muatSetelan } from './setelan.js';
 import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
 import { upload, putItem } from './awan.js';
 import { ic } from './ikon.js';
+import { showFreeAd } from './adsense.js';
 muatSetelan();
 
 let sess = JSON.parse(sessionStorage.getItem('kb_sess') || 'null') || { mode: 'solo' };
@@ -418,6 +419,7 @@ async function previewLive(box) {
 }
 
 function menuSimpan() {
+  if ($('#downloadAd').childElementCount) showFreeAd($('#downloadAd')).catch(() => {});
   const live = klip.some(Boolean) && !!window.MediaRecorder;
   const t = dlText;
   const lg = sudahLogin();
@@ -552,7 +554,17 @@ function buildTools() {
 }
 
 /* ---------- cetak ---------- */
-const toCetak = (on) => { if (on) { qrLink = null; qrHd = false; } $('#editV').classList.toggle('hide', on); $('#cetakV').classList.toggle('hide', !on); if (on) $('#pv2').src = hasilAkhir().toDataURL('image/jpeg', .9); langkah(on ? 6 : 5); window.scrollTo(0, 0); };
+const toCetak = (on) => {
+  if (on) { qrLink = null; qrHd = false; }
+  $('#editV').classList.toggle('hide', on);
+  $('#cetakV').classList.toggle('hide', !on);
+  if (on) {
+    $('#pv2').src = hasilAkhir().toDataURL('image/jpeg', .9);
+    if (!proSesi) showFreeAd($('#downloadAd')).catch(() => {});
+  }
+  langkah(on ? 6 : 5);
+  window.scrollTo(0, 0);
+};
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
 let lewatIklan = false;
 // Download standar (gratis): nonton iklan singkat dulu. Premium & developer langsung.
@@ -649,6 +661,7 @@ async function buatLive() {
 }
 const extVideo = (b) => (b.type.includes('mp4') ? 'mp4' : 'webm');
 function menuPremium() {
+  $('#downloadAd').replaceChildren();
   const t = dlText;
   const live = klip.some(Boolean) && !!window.MediaRecorder;
   const gif = S.shots.length > 1;
