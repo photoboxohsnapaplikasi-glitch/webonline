@@ -187,7 +187,8 @@ export const TEMA_HARI_BESAR = [
 export function pilihanTema(id, variasi=0) {
  const h=TEMA_HARI_BESAR.find(t=>t.id===id);
  if(!h?.variasi)return null;
- const n=Math.max(0,Math.min(2,Number(variasi)||0)), v=h.variasi[n];
+ const n = [0, 1, 2].includes(Number(variasi)) ? Number(variasi) : 0;
+ const v = h.variasi[n];
  return {id:h.id,nama:h.nama,variasi:n,judul:v[0],sub:v[1],warna:v[2],latar:v[3],motion:v[4],simbol:v[5]};
 }
 export function temaTerpilih(data={}) {
@@ -202,12 +203,67 @@ export function dekorTema(t) {
  return '<div class="tema-art" aria-hidden="true" data-motion="'+t.motion+'">'+Array.from({length:12},(_,i)=>'<i class="tema-symbol '+(['ketupat','lantern','flag'].includes(t.simbol)?t.simbol:'')+'" style="--i:'+i+';--x:'+((i*37+9)%95)+'%;--y:'+((i*23+7)%85)+'%;--delay:-'+(i*.67)+'s">'+(['ketupat','lantern','flag'].includes(t.simbol)?'':t.simbol)+'</i>').join('')+'</div>';
 }
 export function terapkanTema(settings) {
- const t=temaTerpilih(settings), b=document.getElementById('seasonBanner');
- if(!b)return;
- if(!t){delete document.body.dataset.tema;b.classList.add('hide');return;}
- document.body.dataset.tema=t.id;
- b.style.setProperty('--tema-accent',t.warna);b.style.setProperty('--tema-bg',t.latar);
- b.className='wrap season-banner tema-scene';
- b.innerHTML=dekorTema(t)+'<div class="tema-copy"><small>'+t.nama+'</small><h2>'+t.judul+'</h2><p>'+t.sub+'</p></div><button type="button" class="tema-pause" aria-pressed="false">Jeda animasi</button>';
- b.querySelector('button').onclick=e=>{const paused=b.classList.toggle('tema-paused');e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Putar animasi':'Jeda animasi';};
+ const preview = /^#tema-preview=([a-z]+):([0-2])$/.exec(location.hash);
+ const theme = preview ? pilihanTema(preview[1], preview[2]) : temaTerpilih(settings);
+ const hero = document.querySelector('.hero');
+ const stage = hero?.querySelector('.stage');
+ if (!theme || !stage) return;
+ const en = document.documentElement.lang === 'en';
+ const body = document.body;
+ body.dataset.tema = theme.id;
+ body.dataset.temaVariant = theme.variasi;
+ body.style.setProperty('--season-color', theme.warna);
+ body.style.setProperty('--season-scene', theme.latar);
+
+ const trim = document.createElement('div');
+ trim.className = 'season-trim';
+ trim.setAttribute('aria-hidden', 'true');
+ trim.innerHTML = '<div class="season-garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+ hero.prepend(trim);
+
+ const scene = document.createElement('div');
+ scene.className = 'season-scenery';
+ scene.setAttribute('aria-hidden', 'true');
+ scene.innerHTML = dekorTema(theme) +
+   '<div class="season-print season-print-left"></div><div class="season-print season-print-right"></div>' +
+   '<div class="season-ornament season-ornament-left"></div><div class="season-ornament season-ornament-right"></div>';
+ stage.prepend(scene);
+ if (theme.id === 'nataru') {
+   const train = document.createElement('span');
+   train.className = 'season-santa-train';
+   train.innerHTML = '<img src="/assets/tema/santa-express.webp" alt="" width="600" height="300"><i></i>';
+   scene.append(train);
+   if ('IntersectionObserver' in window) {
+     const observer = new IntersectionObserver(([entry]) => {
+       if (!entry.isIntersecting) return;
+       train.classList.add('season-train-playing');
+       observer.disconnect();
+     }, {threshold: .85});
+     observer.observe(train);
+   } else {
+     train.classList.add('season-train-playing');
+   }
+ }
+
+ const control = document.createElement('div');
+ control.className = 'season-controls';
+ const label = document.createElement('span');
+ label.textContent = theme.judul;
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.setAttribute('aria-pressed', 'false');
+ button.textContent = en ? 'Pause seasonal motion' : 'Jeda animasi tema';
+ button.onclick = () => {
+   const paused = hero.classList.toggle('tema-paused');
+   button.setAttribute('aria-pressed', String(paused));
+ };
+ if (preview) {
+   const exit = document.createElement('a');
+   exit.href = location.pathname;
+   exit.textContent = en ? 'Exit preview' : 'Keluar dari pratinjau';
+   label.textContent = (en ? 'Preview · ' : 'Pratinjau · ') + theme.judul;
+   control.append(exit);
+ }
+ control.prepend(label, button);
+ hero.querySelector('.trust').after(control);
 }

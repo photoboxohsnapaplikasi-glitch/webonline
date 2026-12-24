@@ -220,9 +220,9 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 }
 @media(prefers-reduced-motion:reduce){.stage *{animation:none!important;transition:none!important}}
 
-</style><style>body[data-tema="nataru"]{--acc:#b83d4d;--acc2:#f5e6df}body[data-tema="ramadan"]{--acc:#2f765c;--acc2:#e6f1e8}body[data-tema="lebaran"]{--acc:#287c63;--acc2:#e8f3ea}body[data-tema="kemerdekaan"]{--acc:#d7384b;--acc2:#fde8e8}body[data-tema="imlek"]{--acc:#c43a32;--acc2:#fff0dc}body[data-tema="valentine"]{--acc:#e34e84;--acc2:#ffedf5}.season-banner{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:14px auto 0;border:1px solid color-mix(in srgb,var(--acc),transparent 55%);border-radius:16px;background:var(--acc2);font-weight:700}.season-banner small{display:block;color:var(--mute);font-weight:500;margin-top:2px}.season-banner .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}</style></head><body>
+</style><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/tema-beranda.css"></head><body>
 <div id="hdr"></div>
-<link rel="stylesheet" href="css/tema.css"><main id="main"><aside id="seasonBanner" class="wrap season-banner hide" aria-live="polite"></aside>
+<main id="main">
 <section class="wrap hero"><div data-enter><h1><span class="kick">Photobox online gratis</span>Jauh di mata,<br><span class="hand">tetap satu frame.</span></h1>
 <p class="lead">Photobox online dari HP atau laptop. Foto sendiri atau ajak teman beda kota, pilih frame, lalu unduh hasil standar gratis.</p>
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
@@ -333,7 +333,9 @@ const dx=[[0,-30],[40,10]][k][me?0:1];g.fillStyle='rgba(43,18,32,.4)';g.beginPat
 const lk=g.createRadialGradient(me?640:0,0,0,me?640:0,0,420);lk.addColorStop(0,'rgba(255,255,255,.5)');lk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lk;g.fillRect(0,0,640,680);return c}
 const art = $('#art');
 const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'null');if(c&&c.d&&Date.now()-c.t<3e5)return c.d}catch{}try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/kb_setelan_publik',{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return {};const d=await r.json()||{};try{sessionStorage.setItem('kb_set',JSON.stringify({t:Date.now(),d}))}catch{}return d}catch{return {}}})();
-setP.then(async settings=>{const {terapkanTema}=await import('./js/tema.js');terapkanTema(settings);}).catch(()=>{});
+import('./js/tema.js').then(async ({terapkanTema}) => {
+  terapkanTema(location.hash.startsWith('#tema-preview=') ? {} : await setP);
+}).catch(() => {});
 const branchRoute = $('#branchRoute');
 const branchLabels = [...branchRoute.querySelectorAll('[data-branch]')];
 const trainTravel = $('.train-travel', branchRoute);

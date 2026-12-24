@@ -1,0 +1,192 @@
+body[data-tema] {
+  --season-ink: #263a33;
+  --bg: color-mix(in srgb, var(--season-color) 7%, #fffcf3);
+  --card: color-mix(in srgb, var(--season-color) 4%, white);
+  --ink: var(--season-ink);
+  --mute: color-mix(in srgb, var(--ink) 76%, white);
+  --acc: color-mix(in srgb, var(--season-color) 40%, var(--ink));
+  --acc2: color-mix(in srgb, var(--season-color) 22%, #fff9ea);
+  --soft: color-mix(in srgb, var(--season-color) 12%, #fff9ea);
+  --bd: color-mix(in srgb, var(--acc) 24%, var(--bg));
+  --hair: var(--bd);
+  background: var(--bg);
+}
+body[data-tema="kemerdekaan"], body[data-tema="imlek"], body[data-tema="nataru"] { --season-ink: #3b2325 }
+body[data-tema="valentine"] { --season-ink: #43243b }
+body[data-tema] .hdr { background: color-mix(in srgb, var(--bg) 94%, transparent) }
+body[data-tema] .hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(72px, 8vw, 108px);
+  padding-bottom: 48px;
+}
+body[data-tema] .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at 78% 42%, var(--acc2), transparent 65%);
+}
+body[data-tema] .hero h1 .kick {
+  background: var(--soft);
+  padding: .6em .9em;
+  width: fit-content;
+  border-radius: 100px;
+  letter-spacing: .09em;
+}
+body[data-tema] .stage {
+  --acc2: var(--soft);
+  border-color: color-mix(in srgb, var(--season-color) 48%, var(--season-scene));
+  background: radial-gradient(ellipse at 50% 45%, var(--soft), var(--season-scene) 78%);
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--ink) 13%, transparent);
+}
+body[data-tema] .stage::before {
+  background: radial-gradient(var(--season-color) 1px, transparent 1.5px) 0 0 / 20px 20px;
+  opacity: .22;
+}
+body[data-tema] .booth-body {
+  border-color: var(--acc);
+  background: linear-gradient(var(--soft) 0 27%, var(--season-color) 27% 79%, var(--acc) 79%);
+}
+body[data-tema] .hero-print::before {
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--season-color) 50%, transparent), transparent 72%);
+}
+body[data-tema] .route-distance { background: var(--card) }
+body[data-tema] .line::before { border-color: var(--acc); background: repeating-linear-gradient(90deg,var(--acc) 0 2px,transparent 2px 7px) }
+body[data-tema] .route-train { color: var(--acc) }
+body[data-tema] .film .hand,
+body[data-tema] .alur5 li::before,
+body[data-tema] .ftr :is(.mark, h4, .logo i) { color: var(--acc2) }
+body[data-tema] .ftr .btn.pri { background: var(--acc2); border-color: var(--acc2) }
+body[data-tema] .plan.hot { background: var(--ink) }
+
+.season-trim {
+  position: absolute;
+  top: 3px;
+  left: 20px;
+  right: 20px;
+  height: 62px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.season-garland {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  width: min(92%, 680px);
+  height: 42px;
+  border-bottom: 2px solid var(--acc);
+  border-radius: 0 0 50% 50%;
+  transform: rotate(-2deg) translateY(-24px);
+}
+.season-garland i {
+  margin-top: 37px;
+  width: 13px;
+  height: 17px;
+  border-radius: 4px 4px 55% 55%;
+  background: radial-gradient(circle at 35% 30%, #fff8d7, var(--season-color) 75%);
+  box-shadow: 0 2px 9px color-mix(in srgb, var(--season-color) 50%, transparent);
+}
+.season-garland i:is(:first-child,:last-child) { margin-top: 27px }
+.season-garland i:is(:nth-child(2),:nth-last-child(2)) { margin-top: 33px }
+[data-tema="nataru"] .season-garland i:nth-child(odd) { background: radial-gradient(circle at 35% 30%, #fff7bc, #e5ad42 80%) }
+[data-tema="kemerdekaan"] .season-garland i { border-radius: 1px; background: linear-gradient(#c32c37 50%,#fff 50%); width: 25px }
+[data-tema="ramadan"] .season-garland i { border-radius: 50% 50% 2px 2px; height: 23px }
+[data-tema="lebaran"] .season-garland i { rotate: 45deg; border-radius: 2px; background: repeating-linear-gradient(45deg,#557b4a 0 3px,#c0ca79 3px 6px) }
+[data-tema="imlek"] .season-garland i { width: 22px; border-radius: 50%; border-block: 2px solid #dfad57 }
+[data-tema="valentine"] .season-garland i { clip-path: polygon(50% 23%,72% 0,100% 17%,100% 48%,50% 100%,0 48%,0 17%,28% 0) }
+
+.season-scenery { position: absolute; inset: 0; pointer-events: none; color: var(--season-color) }
+.season-scenery .tema-art { opacity: .7 }
+.season-scenery .tema-symbol { animation-iteration-count: 2; animation-fill-mode: backwards; will-change: auto }
+.season-scenery .tema-symbol:nth-child(n+7) { animation: none }
+.season-print {
+  position: absolute;
+  top: 37%;
+  width: 23%;
+  aspect-ratio: 3/4;
+  border: 7px solid #fff8ec;
+  border-bottom-width: 17px;
+  border-radius: 3px;
+  box-shadow: 0 6px 20px #20110e35;
+  background: center / cover no-repeat;
+}
+.season-print-left { left: 10%; rotate: -13deg; background-image: url('/assets/demo/kamu-2.jpg') }
+.season-print-right { right: 10%; top: 47%; rotate: 13deg; background-image: url('/assets/demo/doi-2.jpg') }
+.season-ornament {
+  position: absolute;
+  bottom: 7%;
+  width: clamp(44px, 8vw, 96px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 32% 25%, var(--acc2), var(--season-color) 75%);
+  border-radius: 48%;
+  opacity: .85;
+}
+.season-ornament-left { left: 5%; rotate: -12deg }
+.season-ornament-right { right: 5%; rotate: 14deg; scale: .8 }
+[data-tema="nataru"] .season-ornament {
+  bottom: 9%;
+  background: repeating-linear-gradient(25deg,#225546 0 12px,#397053 12px 22px);
+  clip-path: polygon(50% 0,74% 35%,64% 35%,87% 62%,72% 62%,100% 90%,56% 90%,56% 100%,44% 100%,44% 90%,0 90%,28% 62%,13% 62%,36% 35%,26% 35%);
+}
+[data-tema="ramadan"] .season-ornament { background: transparent; box-shadow: inset 12px -9px #dfa752; rotate: -18deg }
+[data-tema="lebaran"] .season-ornament { border-radius: 6%; scale: .67; rotate: 45deg; background: repeating-conic-gradient(#526e41 0 25%,#b8c580 0 50%) 0 0 / 18px 18px }
+[data-tema="kemerdekaan"] .season-ornament { aspect-ratio: 3/2; border-radius: 2px 16px 3px 12px; background: linear-gradient(#be2c40 50%,#fff 50%); box-shadow: 0 3px 8px #39191a20 }
+[data-tema="imlek"] .season-ornament { border-block: 6px solid #dfad58; background: repeating-linear-gradient(90deg,#8f232d 0 5px,#c03942 5px 13px) }
+[data-tema="valentine"] .season-ornament { clip-path: polygon(50% 23%,72% 0,100% 17%,100% 48%,50% 100%,0 48%,0 17%,28% 0) }
+.season-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 17px; font-size: .8rem; color: var(--mute) }
+.season-controls span { font-weight: 750 }
+.season-controls button { padding: 4px 9px; border: 1px solid var(--bd); border-radius: 6px; background: var(--card); cursor: pointer }
+.season-controls button[aria-pressed="true"] { background: var(--acc2); border-color: var(--acc) }
+.season-santa-train {
+  position: absolute;
+  z-index: 3;
+  bottom: 2%;
+  left: 0;
+  width: 100%;
+  transform: translateX(5%);
+}
+.season-train-playing { animation: santa-route 9s cubic-bezier(.4,0,.2,1) 1 both }
+[data-tema="nataru"] .route-train { visibility: hidden }
+[data-tema="nataru"] .season-scenery::after {
+  content: "";
+  position: absolute;
+  bottom: 2%;
+  left: 4%;
+  right: 4%;
+  height: 7px;
+  border-block: 1px solid var(--acc);
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg,var(--acc) 0 2px,transparent 2px 8px);
+  opacity: .55;
+}
+.season-santa-train img { display: block; width: clamp(116px, 34%, 200px); height: auto; filter: drop-shadow(0 5px 4px #3b232538) }
+.season-santa-train i {
+  position: absolute; top: 20%; left: clamp(88px, 26%, 152px); width: 12px; aspect-ratio: 1;
+  border-radius: 50%; background: #fffbec;
+  opacity: 0;
+}
+.season-train-playing i { animation: santa-steam 1.4s ease-out 4 1s both }
+@keyframes santa-route {
+  0%, 8% { transform: translate(5%,0) }
+  28% { transform: translate(21%,-3px) }
+  48% { transform: translate(36%,0) }
+  68% { transform: translate(49%,-3px) }
+  85%, 100% { transform: translate(60%,0) }
+}
+@keyframes santa-steam {
+  from { opacity: .5; transform: translate(0,0) scale(.5) }
+  to { opacity: 0; transform: translate(-17px,-21px) scale(1.7) }
+}
+.tema-paused :is(.season-santa-train,.season-santa-train i,.train-travel) { animation-play-state: paused !important }
+@media (max-width:540px) {
+  body[data-tema] .hero { padding-top: 53px; padding-bottom: 30px }
+  .season-trim { height: 48px }
+  .season-print { border-width: 4px; border-bottom-width: 10px }
+  .season-scenery .tema-symbol:nth-child(n+5) { animation: none }
+}
+@media (prefers-reduced-motion:reduce) {
+  .season-santa-train { transform: translateX(60%); animation: none }
+  .season-santa-train i, .season-controls button { display: none }
+}
