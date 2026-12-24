@@ -37,9 +37,11 @@ export function pasangNatal(hero, animasiAktif) {
     <div class="natal-partikel-statis">${titik.map(([x,y]) =>
       `<img alt="" src="${asset}partikel.webp" style="--x:${x}%;--y:${y}%">`).join('')}</div>
     <div id="natal-partikel" class="natal-partikel"></div>
-    <div class="natal-gantungan">${gambar('atas', 'natal-atas')}</div>
+    <div class="natal-gantungan">${Array.from({length: 5}, (_, i) => gambar('atas', `natal-atas natal-atas-${i + 1}`)).join('')}</div>
     ${gambar('kiri', 'natal-kiri')}
-    ${gambar('kanan', 'natal-kanan')}`;
+    ${gambar('kanan', 'natal-kanan')}
+    ${gambar('kiri', 'natal-kiri natal-kiri-lapis')}
+    ${gambar('kanan', 'natal-kanan natal-kanan-lapis')}`;
   area.prepend(dekorasi);
   const tombol = hero.querySelector('.row .btn.pri');
   if (tombol) tombol.insertAdjacentHTML('beforeend', gambar('partikel', 'natal-aksen'));
