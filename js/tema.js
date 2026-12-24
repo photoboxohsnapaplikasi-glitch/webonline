@@ -182,6 +182,38 @@ export const TEMA_HARI_BESAR = [
         "♡"
       ]
     ]
+  }, {
+    id: 'nyepi',
+    nama: 'Nyepi',
+    variasi: [
+      ['Langit Hening', 'Bintang berpendar perlahan.', '#7779a8', '#e5e7f9', 'twinkle', '✦'],
+      ['Bulan Caka', 'Bulan sabit melayang pelan.', '#865cab', '#ebdff4', 'float', '☾'],
+      ['Siluet Fajar', 'Siluet gunung muncul perlahan.', '#527887', '#c1dbe1', 'unfold', 'mountain'],
+    ],
+  }, {
+    id: 'waisak',
+    nama: 'Waisak',
+    variasi: [
+      ['Teratai Mekar', 'Kelopak teratai terbuka perlahan.', '#a95686', '#f4cfe0', 'unfold', 'lotus'],
+      ['Cahaya Lentera', 'Lentera kecil berayun lembut.', '#ae7430', '#f5dda4', 'sway', 'lantern'],
+      ['Embun Pagi', 'Titik cahaya berpendar di sekitar teratai.', '#7770a7', '#e9def7', 'twinkle', '✧'],
+    ],
+  }, {
+    id: 'iduladha',
+    nama: 'Iduladha',
+    variasi: [
+      ['Bulan Zulhijah', 'Bulan sabit melayang di atas perbukitan.', '#7f622b', '#f3dfaa', 'float', '☾'],
+      ['Bukit Fajar', 'Siluet bukit muncul saat fajar.', '#4f8062', '#c9dfc0', 'unfold', 'mountain'],
+      ['Cahaya Takbir', 'Kilau lembut di sela ornamen geometris.', '#438377', '#c3e3d5', 'twinkle', '✦'],
+    ],
+  }, {
+    id: 'batik',
+    nama: 'Hari Batik Nasional',
+    variasi: [
+      ['Kawung Sogan', 'Ornamen kawung terbuka perlahan.', '#985832', '#ecd0a2', 'unfold', 'kawung'],
+      ['Kawung Pesisir', 'Motif melayang pelan di tepi foto.', '#267481', '#c5ebe3', 'float', 'kawung'],
+      ['Kawung Senja', 'Pola kawung berpendar bergantian.', '#a34d62', '#efc0d1', 'twinkle', 'kawung'],
+    ],
   }
 ];
 export function pilihanTema(id, variasi=0) {
@@ -200,7 +232,13 @@ export function temaTerpilih(data={}) {
  return pilihanTema(t.id,t.variasi);
 }
 export function dekorTema(t) {
- return '<div class="tema-art" aria-hidden="true" data-motion="'+t.motion+'">'+Array.from({length:12},(_,i)=>'<i class="tema-symbol '+(['ketupat','lantern','flag'].includes(t.simbol)?t.simbol:'')+'" style="--i:'+i+';--x:'+((i*37+9)%95)+'%;--y:'+((i*23+7)%85)+'%;--delay:-'+(i*.67)+'s">'+(['ketupat','lantern','flag'].includes(t.simbol)?'':t.simbol)+'</i>').join('')+'</div>';
+ const shape = ['ketupat', 'lantern', 'flag', 'mountain', 'lotus', 'kawung'].includes(t.simbol);
+ const symbols = Array.from({length:12}, (_, i) => {
+   const x = (i * 37 + 9) % 95;
+   const y = (i * 23 + 7) % 85;
+   return `<i class="tema-symbol ${shape ? t.simbol : ''}" style="--x:${x}%;--y:${y}%;--delay:${i * -.67}s">${shape ? '' : t.simbol}</i>`;
+ });
+ return `<div class="tema-art" aria-hidden="true" data-motion="${t.motion}">${symbols.join('')}</div>`;
 }
 export function terapkanTema(settings) {
  const preview = /^#tema-preview=([a-z]+):([0-2])$/.exec(location.hash);
@@ -212,8 +250,6 @@ export function terapkanTema(settings) {
  const body = document.body;
  body.dataset.tema = theme.id;
  body.dataset.temaVariant = theme.variasi;
- body.style.setProperty('--season-color', theme.warna);
- body.style.setProperty('--season-scene', theme.latar);
 
  const trim = document.createElement('div');
  trim.className = 'season-trim';
@@ -224,6 +260,10 @@ export function terapkanTema(settings) {
  const scene = document.createElement('div');
  scene.className = 'season-scenery';
  scene.setAttribute('aria-hidden', 'true');
+ for (const decoration of [trim, scene]) {
+   decoration.style.setProperty('--season-color', theme.warna);
+   decoration.style.setProperty('--season-highlight', theme.latar);
+ }
  scene.innerHTML = dekorTema(theme) +
    '<div class="season-print season-print-left"></div><div class="season-print season-print-right"></div>' +
    '<div class="season-ornament season-ornament-left"></div><div class="season-ornament season-ornament-right"></div>';
