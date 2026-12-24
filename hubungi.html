@@ -8,7 +8,37 @@
 <div class="grid g2" style="margin-top:20px"><div class="card"><h2 class="h3">Email</h2><a id="em">Email Oh Snap</a></div><div class="card"><h2 class="h3">Instagram</h2><a id="ig" target="_blank" rel="noopener">@ohsnap_photobox</a></div></div></div></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
+import { gerak, getarInput, hapusIsian } from './js/motion-ui.js';
 import {$,toast,CFG} from './js/common.js';import {putItem,notifWA} from './js/awan.js';import {muatSetelan} from './js/setelan.js';await muatSetelan();
 $('#em').textContent=CFG.email;$('#em').href='mailto:'+CFG.email;$('#ig').textContent='@'+CFG.instagram;$('#ig').href='https://instagram.com/'+CFG.instagram;
 $('#n').value=localStorage.kb_nama||'';
-$('#fm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{notifWA(await putItem('masukan',{nama:$('#n').value,kontak:$('#e').value,topik:$('#t').value,pesan:$('#m').value,hal:'hubungi'}));$('#m').value='';toast('Terkirim. Makasih!')}catch{toast('Gagal kirim. Coba lagi, ya')}b.disabled=false};</script><script type="module" src="js/teks.js"></script></body></html>
+const form = $('#fm');
+form.addEventListener('invalid', event => getarInput(event.target), true);
+form.onsubmit = async event => {
+  event.preventDefault();
+  const button = form.querySelector('button[type="submit"], button:not([type])');
+  if (button.disabled) return;
+  const pesan = $('#m');
+  const nilai = pesan.value;
+  const label = button.textContent;
+  const en = document.documentElement.lang === 'en';
+  const setLabel = (text) => {
+    button.textContent = text;
+    gerak(button, [{opacity: .7, translate: '0 2px'}, {opacity: 1, translate: '0'}], 160);
+  };
+  button.disabled = true;
+  setLabel(en ? 'Sending…' : 'Mengirim…');
+  try {
+    const id = await putItem('masukan', {nama: $('#n').value, kontak: $('#e').value, topik: $('#t').value, pesan: nilai, hal: 'hubungi'});
+    notifWA(id);
+    await hapusIsian(pesan, nilai);
+    toast(en ? 'Message sent. Thanks!' : 'Terkirim. Makasih!', 2600, {sukses: true});
+  } catch {
+    getarInput(button);
+    toast(en ? 'Could not send your message. Try again.' : 'Gagal kirim. Coba lagi, ya');
+  } finally {
+    button.disabled = false;
+    setLabel(label);
+  }
+};
+</script><script type="module" src="js/teks.js"></script></body></html>

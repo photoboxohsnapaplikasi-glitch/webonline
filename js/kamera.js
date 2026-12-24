@@ -855,7 +855,7 @@ async function bukaHd() {
     download(png, fname('png'));
     localStorage.setItem(HD_TRIAL, '1');
     catat('unduh_pro');
-    toast(dlText('Unduhan HD gratis dimulai', 'Your free HD download has started'));
+    toast(dlText('Unduhan HD gratis dimulai', 'Your free HD download has started'), 2600, {sukses: true, konfeti: true});
     return true;
   };
   try {

@@ -1,4 +1,5 @@
 import { CFG } from './config.js';
+import { gerak, taburKonfeti } from './motion-ui.js';
 export { CFG };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,10 +12,20 @@ export const fmtDate = (d = new Date()) => d.toLocaleDateString('id-ID', { day: 
 export const fmtTime = (s) => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 let toastEl, toastT;
-export function toast(msg, ms = 2600) {
+export function toast(msg, ms = 2600, {sukses = false, konfeti = false} = {}) {
   toastEl?.remove(); clearTimeout(toastT);
-  toastEl = el(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.append(toastEl);
-  toastT = setTimeout(() => toastEl?.remove(), ms);
+  const check = sukses ? '<span class="toast-check" aria-hidden="true">✓</span>' : '';
+  const pesan = el(`<div class="toast" role="status">${check}${esc(msg)}</div>`);
+  toastEl = pesan;
+  document.body.append(pesan);
+  gerak(pesan, [{opacity: 0, translate: '0 10px', scale: '.97'}, {opacity: 1, translate: '0', scale: '1'}], 220);
+  if (sukses) gerak(pesan.firstElementChild, [{scale: '.6'}, {scale: '1.12'}, {scale: '1'}], 270);
+  if (konfeti) taburKonfeti(pesan);
+  toastT = setTimeout(() => {
+    const keluar = gerak(pesan, [{opacity: 1, translate: '0'}, {opacity: 0, translate: '0 7px'}], 140);
+    if (keluar) keluar.finished.then(() => pesan.remove(), () => pesan.remove());
+    else pesan.remove();
+  }, ms);
 }
 const dialogStack = [];
 const dialogControls = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
@@ -142,9 +153,26 @@ function hdrHTML(flow = false) {
 let navSiap = false;
 function pasangNav() {
   if (navSiap) return; navSiap = true;
-  const setNav = (o) => { const nav = $('#nav'), bg = $('#bg'); if (!nav || !bg) return; nav.classList.toggle('open', o); bg.setAttribute('aria-expanded', String(o)); };
-  document.addEventListener('click', (e) => { if (e.target.closest?.('#bg')) setNav(!$('#nav')?.classList.contains('open')); });
+  const ringkas = matchMedia('(max-width:860px)');
+  const setNav = (o) => {
+    const nav = $('.hdr #nav'), bg = $('#bg');
+    if (!nav || !bg) return;
+    nav.classList.toggle('open', o);
+    nav.inert = ringkas.matches && !o;
+    bg.setAttribute('aria-expanded', String(o));
+  };
+  document.addEventListener('click', (e) => {
+    const nav = $('.hdr #nav');
+    if (e.target.closest?.('#bg')) setNav(!nav?.classList.contains('open'));
+    else if (nav?.classList.contains('open') && !nav.contains(e.target)) setNav(false);
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#nav')?.classList.contains('open')) { setNav(false); $('#bg')?.focus(); } });
+  ringkas.addEventListener('change', () => setNav(false));
+  setNav(false);
+  const bayanganHeader = () => $('.hdr')?.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', bayanganHeader, {passive: true});
+  addEventListener('pageshow', bayanganHeader);
+  bayanganHeader();
 }
 export function shell() {
   document.documentElement.classList.add('js');

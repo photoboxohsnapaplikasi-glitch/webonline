@@ -220,6 +220,82 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 }
 @media(prefers-reduced-motion:reduce){.stage *{animation:none!important;transition:none!important}}
 
+/* Use small changes in depth so the gallery and pricing remain easy to scan. */
+.plan .pr { font-variant-numeric: tabular-nums }
+.plan-chip, .reel-skeleton { position: relative; overflow: hidden }
+.plan-chip::after, .reel-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 28%, #fff8 50%, transparent 72%);
+  transform: translateX(-105%);
+  pointer-events: none;
+}
+.reel-skeleton {
+  flex: 0 0 132px;
+  height: 280px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.reel-skeleton::after { animation: reel-sheen 1.3s ease-in-out 3 }
+@keyframes reel-sheen { to { transform: translateX(105%) } }
+.reel-print { display: block; position: relative; isolation: isolate; margin-bottom: 12px }
+.ri .reel-print canvas { margin-bottom: 0 }
+.reel-print::before, .reel-print::after {
+  content: "";
+  position: absolute;
+  inset: 2px 5px 4px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  z-index: -1;
+  transition: transform .3s var(--ease);
+}
+.ri:focus-visible .reel-print::after { transform: rotate(4deg) translateX(3px) }
+.faqg details.faq summary::after, .faqg details.faq[open] summary::after {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-top: 0;
+  color: var(--acc);
+  background: var(--soft);
+  border: 0;
+  border-radius: 42% 54% 46% 57%;
+  rotate: 0deg;
+  translate: none;
+  transition: rotate .24s var(--ease), border-radius .28s var(--ease);
+}
+.faqg details.faq[open] summary::after { rotate: 45deg; border-radius: 50% }
+.faqg details.faq[open] > p { animation: faq-reveal .24s var(--ease) both }
+@keyframes faq-reveal { from { opacity: 0; translate: 0 -4px } }
+.faqg details.faq summary:focus-visible::after { outline: 2px solid var(--acc) }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .plan { transition: transform .28s var(--ease), box-shadow .3s var(--ease) }
+  .plan:hover { transform: perspective(850px) translateY(-4px) rotateX(2deg) rotateY(-2deg); box-shadow: var(--sh) }
+  .plan:hover .plan-chip::after { animation: reel-sheen .8s var(--ease) both }
+  .ri:hover .reel-print::before { transform: rotate(-4deg) translateX(-4px) }
+  .ri:hover .reel-print::after { transform: rotate(5deg) translateX(4px) }
+  .hero .btn[href="#alur"] { transition: text-underline-offset .2s var(--ease), color .2s var(--ease) }
+  .hero .btn[href="#alur"]:hover { text-underline-offset: 8px; color: var(--acc) }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  @supports (background-clip:text) {
+    .plan.hot:hover .pr {
+      background: linear-gradient(110deg, #fff 36%, #ffc3d7 50%, #fff 64%) 100% 0 / 230% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: price-glint .8s var(--ease) both;
+    }
+    @keyframes price-glint { to { background-position: 0 0 } }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .reel-skeleton::after, .faqg details.faq[open] > p { animation: none }
+  .faqg details.faq summary::after, .reel-print::before, .reel-print::after { transition: none }
+  .ri:focus-visible .reel-print::after, a.ri:hover canvas { transform: none; translate: none; rotate: none; transition: none }
+}
 </style><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/tema-beranda.css"></head><body>
 <div id="hdr"></div>
 <main id="main">
@@ -325,6 +401,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <section class="band"><div class="wrap"><div><h2>Kangen? Foto dulu aja.</h2><p>Ajak dia join, pose bareng, save kenangannya.</p></div><a class="btn lt" href="bilik">Gas foto <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></section></main>
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
+import { gerak } from './js/motion-ui.js';
 import {$,loadImg} from './js/common.js';import {CFG} from './js/config.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';
 function shot(i){const c=document.createElement('canvas');c.width=640;c.height=680;const g=c.getContext('2d'),me=i%2===0,k=i>>1;
 const P=me?[['#ffc2d4','#ff8fb1'],['#ffd6c2','#ffab8a']][k]:[['#c9dcff','#97b8f5'],['#c8f0e0','#8fd6bb']][k];
@@ -332,6 +409,23 @@ const gr=g.createLinearGradient(0,0,0,680);gr.addColorStop(0,P[0]);gr.addColorSt
 const dx=[[0,-30],[40,10]][k][me?0:1];g.fillStyle='rgba(43,18,32,.4)';g.beginPath();g.arc(320+dx,280,92,0,7);g.fill();g.beginPath();g.ellipse(320+dx,690,210,190,0,Math.PI,0);g.fill();
 const lk=g.createRadialGradient(me?640:0,0,0,me?640:0,0,420);lk.addColorStop(0,'rgba(255,255,255,.5)');lk.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lk;g.fillRect(0,0,640,680);return c}
 const art = $('#art');
+const reel = $('#reel');
+reel.setAttribute('aria-busy', 'true');
+reel.innerHTML = '<span class="reel-skeleton" aria-hidden="true"></span>'.repeat(4);
+const tampilkanHarga = (price) => gerak(price, [
+  {opacity: .65, translate: '0 5px', scale: '.985'},
+  {opacity: 1, translate: '0', scale: '1'},
+], 260);
+if ('IntersectionObserver' in window) {
+  const hargaObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      tampilkanHarga(entry.target);
+      hargaObserver.unobserve(entry.target);
+    }
+  }, {threshold: .5});
+  document.querySelectorAll('.plan .pr').forEach(price => hargaObserver.observe(price));
+}
 const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'null');if(c&&c.d&&Date.now()-c.t<3e5)return c.d}catch{}try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/kb_setelan_publik',{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return {};const d=await r.json()||{};try{sessionStorage.setItem('kb_set',JSON.stringify({t:Date.now(),d}))}catch{}return d}catch{return {}}})();
 import('./js/tema.js').then(async ({terapkanTema}) => {
   terapkanTema(location.hash.startsWith('#tema-preview=') ? {} : await setP);
@@ -449,7 +543,6 @@ const fotoReel = loadImg('/assets/demo/couple-of-the-year-rp.webp').then(photo =
 });
 Promise.all([document.fonts.ready, fotoReel]).then(([, reelShots]) => {
   gambarHero(reelShots);
-  const reel = $('#reel');
   const cards = STRIPS.slice(0, 12).map(frame => {
     const link = document.createElement('a');
     link.href = 'gaya';
@@ -458,10 +551,18 @@ Promise.all([document.fonts.ready, fotoReel]).then(([, reelShots]) => {
     canvas.setAttribute('aria-hidden', 'true');
     const label = document.createElement('b');
     label.textContent = frame.name;
-    link.append(canvas, label);
+    const print = document.createElement('span');
+    print.className = 'reel-print';
+    print.append(canvas);
+    link.append(print, label);
     return link;
   });
   reel.replaceChildren(...cards);
+  gerak(reel, [{opacity: .65, translate: '0 6px'}, {opacity: 1, translate: '0'}], 260);
+}).catch(() => {
+  reel.replaceChildren();
+}).finally(() => {
+  reel.removeAttribute('aria-busy');
 });
 document.querySelectorAll('[data-buy]').forEach(button => {
   button.onclick = async () => {
