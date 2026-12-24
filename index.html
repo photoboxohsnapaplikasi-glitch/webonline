@@ -299,6 +299,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 </style><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/tema-beranda.css"></head><body>
 <div id="hdr"></div>
 <main id="main">
+<div class="hero-area">
 <section class="wrap hero"><div data-enter><h1><span class="kick">Photobox online gratis</span>Jauh di mata,<br><span class="hand">tetap satu frame.</span></h1>
 <p class="lead">Photobox online dari HP atau laptop. Foto sendiri atau ajak teman beda kota, pilih frame, lalu unduh hasil standar gratis.</p>
 <div class="row"><a class="btn pri" href="bilik">Gas foto sekarang <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="#alur">Spill caranya</a></div>
@@ -336,6 +337,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   </div>
 </div>
 </div></section>
+</div>
 
 <section class="film" id="alur"><div class="wrap"><div class="shd"><h2>6 step doang, <span class="hand">kelar.</span></h2></div>
 <ol class="alur5"><li><h3>Mode</h3><p>Sendirian, couple, atau satu geng. Ajak doi pakai kode.</p></li><li><h3>Ritme</h3><p>Foto langsung pakai kamera atau upload dari galeri.</p></li><li><h3>Frame</h3><p>Pilih frame yang paling kamu banget, atau bawa frame sendiri.</p></li><li><h3>Foto</h3><p>Mirror on/off, terus pose sampai semua kotak keisi.</p></li><li><h3>Edit</h3><p>Tempel stiker, coret-coret, ganti efek biar makin estetik.</p></li><li><h3>Simpan</h3><p>Save ke HP, ambil lewat QR, atau cetak di booth.</p></li></ol></div></section>
@@ -428,7 +430,7 @@ if ('IntersectionObserver' in window) {
 }
 const setP=(async()=>{try{const c=JSON.parse(sessionStorage.getItem('kb_set')||'null');if(c&&c.d&&Date.now()-c.t<3e5)return c.d}catch{}try{const r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/kb_setelan_publik',{method:'POST',headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json'},body:'{}'});if(!r.ok)return {};const d=await r.json()||{};try{sessionStorage.setItem('kb_set',JSON.stringify({t:Date.now(),d}))}catch{}return d}catch{return {}}})();
 import('./js/tema.js').then(async ({terapkanTema}) => {
-  terapkanTema(location.hash.startsWith('#tema-preview=') ? {} : await setP);
+  await terapkanTema(location.hash.startsWith('#tema-preview=') ? {} : await setP);
 }).catch(() => {});
 const branchRoute = $('#branchRoute');
 const branchLabels = [...branchRoute.querySelectorAll('[data-branch]')];

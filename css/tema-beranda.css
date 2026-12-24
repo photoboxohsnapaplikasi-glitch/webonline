@@ -226,3 +226,93 @@
   .season-prop { animation: none }
   .season-action-effect, .season-controls { display: none }
 }
+
+.hero-area:has(> .natal-dekorasi) {
+  position: relative;
+  isolation: isolate;
+}
+.natal-dekorasi {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+.natal-dekorasi picture { position: absolute; display: block }
+.natal-dekorasi picture img { display: block; width: 100%; height: 100% }
+.natal-gantungan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(clamp(82px, 11vw, 157px), var(--ruang-gantungan, 78px));
+  overflow: clip;
+}
+.natal-atas {
+  inset: 0;
+  transform-origin: 50% 0;
+}
+.natal-atas img {
+  object-fit: fill;
+  filter: drop-shadow(0 5px 8px #2b181a1f);
+}
+.natal-kiri, .natal-kanan {
+  bottom: 0;
+  width: min(24vw, max(108px, calc((100% - 1060px) / 2)));
+  height: clamp(250px, 22vw, 350px);
+}
+.natal-kiri { left: 0 }
+.natal-kanan { right: 0 }
+.natal-kiri img, .natal-kanan img {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 10px #432b3325);
+}
+.natal-partikel, .natal-partikel-statis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg,#000 6%,#0009 16%,transparent 29% 71%,#0009 84%,#000 94%);
+}
+.natal-partikel canvas { pointer-events: none }
+.natal-partikel-statis img {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(8px, 1.1vw, 19px);
+  opacity: .38;
+}
+.natal-keping-aktif .natal-partikel-statis { display: none }
+.natal-aksen {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  top: 5px;
+  right: 9px;
+  pointer-events: none;
+  opacity: .83;
+  z-index: 1;
+}
+.natal-aksen img { display: block; width: 100%; height: 100% }
+.natal-bergerak .natal-atas { animation: natal-ayun 7.8s ease-in-out infinite }
+.natal-bergerak .natal-kiri { animation: natal-apung 6.2s ease-in-out -.85s infinite }
+.natal-bergerak .natal-kanan { animation: natal-apung 7.1s ease-in-out -2s infinite }
+.natal-dekorasi.natal-dijeda picture { animation-play-state: paused }
+@keyframes natal-ayun {
+  0%, 100% { transform: rotate(-3deg) }
+  50% { transform: rotate(4deg) }
+}
+@keyframes natal-apung {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-7px) }
+}
+@media (max-width:600px) {
+  .natal-gantungan { opacity: .78 }
+  .natal-kiri, .natal-kanan { width: min(23vw, 94px); height: clamp(48px, 20vw, 99px) }
+  .natal-partikel, .natal-partikel-statis {
+    mask-image: linear-gradient(90deg, #000, transparent 19% 81%, #000);
+  }
+  .natal-partikel-statis img:nth-child(even) { display: none }
+}
+@media (prefers-reduced-motion:reduce) {
+  .natal-bergerak :is(.natal-atas, .natal-kiri, .natal-kanan) { animation: none }
+}

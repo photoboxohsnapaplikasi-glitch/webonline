@@ -14,6 +14,7 @@ export function pasangTema({cur,simpan}) {
      </div>
      <label class="f" for="tmI">Hari besar</label>
      <select class="inp" id="tmI">${TEMA_HARI_BESAR.map(t => `<option value="${t.id}">${esc(t.nama)}</option>`).join('')}</select>
+     <label class="chk hide" id="tmMotionLabel"><input type="checkbox" role="switch" id="tmMotion" checked> Animasi dekorasi Natal</label>
      <div class="tema-grid" id="tmChoices"></div>
      <div class="g2">
        <div><label class="f" for="tmM">Tanggal mulai (opsional)</label><input class="inp" type="date" id="tmM"></div>
@@ -31,14 +32,15 @@ export function pasangTema({cur,simpan}) {
  const syncPreview = () => {
    const id = $('#tmI').value;
    preview.classList.toggle('hide', id === 'normal');
-   preview.href = '/#tema-preview=' + id + ':' + variasi;
+   $('#tmMotionLabel').classList.toggle('hide', id !== 'nataru');
+   preview.href = '/#tema-preview=' + id + ':' + variasi + (id === 'nataru' && !$('#tmMotion').checked ? ':diam' : '');
  };
  let variasi=0,dirty=false;
  const draw=()=>{const id=$('#tmI').value;$('#tmChoices').innerHTML=id==='normal'?'<p class="mute">Tampilan utama tanpa dekorasi musiman.</p>':[0,1,2].map(n=>{const t=pilihanTema(id,n);return '<button type="button" class="tema-choice" data-variant="'+n+'" aria-pressed="'+(n===variasi)+'"><div class="tema-scene" style="--tema-accent:#421e35;--tema-bg:#fffaf6;--season-color:'+t.warna+';--season-highlight:'+t.latar+'">'+dekorTema(t)+'<div class="tema-copy"><small>'+t.nama+'</small><h3>'+t.judul+'</h3></div></div><span><b>'+t.judul+'</b><small>'+t.sub+'</small><small>'+(n===variasi?'✓ Dipilih':'Pilih desain ini')+'</small></span></button>'}).join('');};
- const load=()=>{if(dirty)return;const t=cur().tema||{};$('#tmI').value=t.id||'normal';variasi=t.variasi||0;$('#tmA').checked=!!t.aktif;$('#tmM').value=t.mulai||'';$('#tmE').value=t.selesai||'';draw();};
+ const load=()=>{if(dirty)return;const t=cur().tema||{};$('#tmI').value=t.id||'normal';variasi=t.variasi||0;$('#tmA').checked=!!t.aktif;$('#tmMotion').checked=t.animasiNatal!==false;$('#tmM').value=t.mulai||'';$('#tmE').value=t.selesai||'';draw();};
  $('#tmI').onchange=()=>{dirty=true;variasi=0;draw();};
  $('#tmChoices').onclick=e=>{const b=e.target.closest('[data-variant]');if(b){dirty=true;variasi=+b.dataset.variant;draw();$('#tmChoices [data-variant="'+variasi+'"]').focus();}};
- ['tmA','tmM','tmE'].forEach(id=>$('#'+id).onchange=()=>{dirty=true;});
+ ['tmA','tmM','tmE','tmMotion'].forEach(id=>$('#'+id).onchange=()=>{dirty=true;});
  $('#tmPause').onclick=e=>{const paused=host.classList.toggle('tema-paused');e.currentTarget.setAttribute('aria-pressed',String(paused));e.currentTarget.textContent=paused?'Putar animasi':'Jeda animasi';};
  host.addEventListener('change', syncPreview);
  $('#tmChoices').addEventListener('click', syncPreview);
@@ -47,6 +49,7 @@ export function pasangTema({cur,simpan}) {
    const tema = {
      id: $('#tmI').value,
      aktif: $('#tmA').checked && $('#tmI').value !== 'normal',
+     animasiNatal: $('#tmMotion').checked,
      variasi,
      mulai: $('#tmM').value,
      selesai: $('#tmE').value,
