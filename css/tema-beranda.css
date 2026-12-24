@@ -1,68 +1,181 @@
 body[data-tema] .hero {
   position: relative;
   isolation: isolate;
-  padding-top: clamp(72px, 8vw, 108px);
+  padding-top: clamp(100px, 10vw, 138px);
   padding-bottom: 48px;
+  gap: clamp(24px, 4vw, 56px);
 }
 
 .season-trim {
   position: absolute;
-  top: 3px;
-  left: 20px;
-  right: 20px;
-  height: 62px;
-  overflow: hidden;
+  inset: 0 20px auto;
+  height: 127px;
   pointer-events: none;
 }
 .season-garland {
+  position: relative;
+  width: min(90%, 610px);
+  height: 116px;
+}
+.season-cord {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-around;
-  width: min(92%, 680px);
-  height: 42px;
-  border-bottom: 2px solid var(--acc);
-  border-radius: 0 0 50% 50%;
-  transform: rotate(-2deg) translateY(-24px);
+  position: absolute;
+  top: -23px;
+  width: 100%;
+  height: 55px;
+  border-bottom: 2px solid color-mix(in srgb, var(--season-color) 65%, #584133);
+  border-radius: 0 0 52% 32%;
+  transform: rotate(-3deg);
 }
-.season-garland i {
-  margin-top: 37px;
-  width: 13px;
-  height: 17px;
-  border-radius: 4px 4px 55% 55%;
-  background: radial-gradient(circle at 35% 30%, #fff8d7, var(--season-color) 75%);
-  box-shadow: 0 2px 9px color-mix(in srgb, var(--season-color) 50%, transparent);
+.season-cord i {
+  flex: none;
+  width: clamp(6px, 1.3vw, 12px);
+  height: clamp(8px, 1.5vw, 15px);
+  border-radius: 30% 30% 56% 56%;
+  background: radial-gradient(circle at 40% 30%, #fff9e2, var(--season-color) 92%);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--season-color) 48%, transparent);
+  transform: translateY(10px);
 }
-.season-garland i:is(:first-child,:last-child) { margin-top: 27px }
-.season-garland i:is(:nth-child(2),:nth-last-child(2)) { margin-top: 33px }
-[data-tema="nataru"] .season-garland i:nth-child(odd) { background: radial-gradient(circle at 35% 30%, #fff7bc, #e5ad42 80%) }
-[data-tema="kemerdekaan"] .season-garland i { border-radius: 1px; background: linear-gradient(#c32c37 50%,#fff 50%); width: 25px }
-[data-tema="ramadan"] .season-garland i { border-radius: 50% 50% 2px 2px; height: 23px }
-[data-tema="lebaran"] .season-garland i { rotate: 45deg; border-radius: 2px; background: repeating-linear-gradient(45deg,#557b4a 0 3px,#c0ca79 3px 6px) }
-[data-tema="imlek"] .season-garland i { width: 22px; border-radius: 50%; border-block: 2px solid #dfad57 }
-[data-tema="valentine"] .season-garland i { clip-path: polygon(50% 23%,72% 0,100% 17%,100% 48%,50% 100%,0 48%,0 17%,28% 0) }
-[data-tema="nyepi"] .season-garland { border-color: transparent }
-[data-tema="nyepi"] .season-garland i { border-radius: 50%; width: 6px; height: 6px }
-[data-tema="waisak"] .season-garland i { border-radius: 40%; height: 23px; border-block: 2px solid var(--season-color) }
-[data-tema="iduladha"] .season-garland i { rotate: 45deg; border-radius: 2px; width: 13px; height: 13px }
-[data-tema="batik"] .season-garland i { rotate: 45deg; border-radius: 30% 70% 30% 70% }
+.season-cord i:is(:first-child,:last-child) { transform: translateY(2px) }
+.season-cord i:is(:nth-child(2),:nth-last-child(2)) { transform: translateY(6px) }
+[data-tema="nataru"] .season-cord i { background: radial-gradient(circle at 40% 30%, #fff7ca, #df9d31 90%) }
+[data-tema="kemerdekaan"] .season-cord i { border-radius: 1px; background: linear-gradient(#c32c37 50%, white 50%) }
+[data-tema="nyepi"] .season-cord { border-color: transparent }
+
+.season-prop { position: absolute; pointer-events: none; display: grid; place-items: center }
+.season-prop img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px #3b253225) }
+.season-hanging {
+  top: var(--hanger-y, 32px);
+  left: var(--hanger-x);
+  width: clamp(38px, 6.4vw, 75px);
+  height: clamp(50px, 7.6vw, 89px);
+  padding-top: 8px;
+  transform-origin: 50% 0;
+  animation: festoon-sway 3.75s ease-in-out var(--prop-delay, 0s) 3 both;
+}
+.season-hanging::before {
+  content: "";
+  position: absolute;
+  height: 13px;
+  width: 1px;
+  top: -4px;
+  background: var(--season-color);
+}
+.season-hanging-first { --hanger-x: 15% }
+.season-hanging-second { --hanger-x: 42%; --hanger-y: 29px; --prop-delay: .16s }
+.season-hanging-third { --hanger-x: 71%; --hanger-y: 18px; --prop-delay: .32s }
+[data-tema="nyepi"] .season-hanging { animation-name: festoon-drift }
+[data-tema="nyepi"] .season-hanging::before { display: none }
+@keyframes festoon-sway {
+  0%, 100% { transform: rotate(0) }
+  27% { transform: rotate(8deg) }
+  72% { transform: rotate(-7deg) }
+}
+@keyframes festoon-drift {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-6px) }
+}
+
+body[data-tema] .hero .stage {
+  background: radial-gradient(ellipse at 56% 51%, var(--acc2), transparent 71%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  aspect-ratio: 1.1;
+  overflow: visible;
+  isolation: isolate;
+}
+body[data-tema] .stage::before { content: none }
+body[data-tema] :is(.booth-body, .stage .route) { display: none }
+body[data-tema] .hero-print {
+  inset: 16% 6% 11%;
+  z-index: 1;
+}
+body[data-tema] .hero-print::before { content: none }
+body[data-tema] .booth-output {
+  width: 51%;
+  padding: 0;
+  margin: 0;
+  border-radius: 5px;
+  overflow: visible;
+  box-shadow: 0 13px 22px #3b243b38;
+  transform: rotate(-7deg) translate(-5%, -3%);
+}
+body[data-tema] .booth-output canvas { border-radius: 5px }
 
 .season-scenery { position: absolute; inset: 0; pointer-events: none; color: var(--season-color) }
-.season-scenery .tema-art { opacity: .7 }
+.season-scenery .tema-art { opacity: .73 }
 .season-scenery .tema-symbol { animation-iteration-count: 2; animation-fill-mode: backwards; will-change: auto }
-.season-scenery .tema-symbol:nth-child(n+7) { animation: none }
-.season-print {
+.season-collage { position: absolute; inset: 0 }
+.season-strip {
   position: absolute;
-  top: 37%;
-  width: 23%;
-  aspect-ratio: 3/4;
-  border: 7px solid #fff8ec;
-  border-bottom-width: 17px;
-  border-radius: 3px;
-  box-shadow: 0 6px 20px #20110e35;
-  background: center / cover no-repeat;
+  left: var(--strip-x);
+  top: var(--strip-y);
+  width: var(--strip-w, 24%);
+  padding: 5px 5px 13px;
+  display: grid;
+  gap: 4px;
+  border: 1px solid #67445c2b;
+  border-radius: 4px;
+  background: var(--paper, #fdf6e8);
+  transform: rotate(var(--strip-angle));
+  box-shadow: 0 8px 20px #49324130;
+  animation: strip-settle .55s cubic-bezier(.2,.75,.3,1) var(--strip-delay, 0s) both;
 }
-.season-print-left { left: 10%; rotate: -13deg; background-image: url('/assets/demo/kamu-2.jpg') }
-.season-print-right { right: 10%; top: 47%; rotate: 13deg; background-image: url('/assets/demo/doi-2.jpg') }
+.season-strip-1 { --strip-x: 7%; --strip-y: 17%; --strip-angle: -18deg; --paper: #fff8f2 }
+.season-strip-2 { --strip-x: 32%; --strip-y: 6%; --strip-angle: -8deg; --strip-w: 18%; --paper: #3b2835; --strip-delay: .08s }
+.season-strip-3 { --strip-x: 65%; --strip-y: 14%; --strip-angle: 14deg; --paper: var(--season-highlight); --strip-delay: .16s }
+.season-strip-4 { --strip-x: 42%; --strip-y: 48%; --strip-angle: 10deg; --paper: var(--season-color); --strip-delay: .24s }
+.season-pose {
+  width: 100%;
+  aspect-ratio: 1.32;
+  border-radius: 1px;
+  background: url('/assets/demo/couple-of-the-year-rp.webp') var(--pose-x) var(--pose-y) / 200% 200%;
+}
+.season-pose-0 { --pose-x: 0%; --pose-y: 0% }
+.season-pose-1 { --pose-x: 100%; --pose-y: 0% }
+.season-pose-2 { --pose-x: 0%; --pose-y: 100% }
+.season-pose-3 { --pose-x: 100%; --pose-y: 100% }
+.season-strip-1 .season-pose, .season-strip-4 .season-pose {
+  background-image: url('/assets/tema/pose-kolase.webp');
+}
+.season-strip-2 .season-pose { filter: grayscale(1) }
+@keyframes strip-settle {
+  from { opacity: 0; transform: translateY(13px) rotate(calc(var(--strip-angle) - 4deg)) }
+  to { opacity: 1; transform: translateY(0) rotate(var(--strip-angle)) }
+}
+.season-corner {
+  width: 24%;
+  height: 27%;
+  right: 3%;
+  top: 1%;
+  z-index: 2;
+  rotate: 12deg;
+  animation: festoon-drift 4.3s ease-in-out .22s 3 both;
+}
+.season-floor {
+  width: 20%;
+  height: 26%;
+  left: 1%;
+  bottom: 0;
+  z-index: 2;
+  rotate: -9deg;
+}
+.season-float {
+  width: 12%;
+  height: 14%;
+  top: 2%;
+  left: 10%;
+  rotate: -13deg;
+  animation: festoon-drift 3.6s ease-in-out .4s 3 both;
+}
+[data-tema="nataru"] .season-corner { width: 31%; height: 30%; right: 0; top: 0 }
+[data-tema="nataru"] .season-floor { height: 31%; width: 25% }
+[data-tema="nyepi"] .season-corner { rotate: 0deg; animation: none }
+[data-tema="waisak"] .season-corner { rotate: 0deg }
+[data-tema="imlek"] .season-corner { rotate: 4deg }
 .season-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 17px; font-size: .8rem; color: var(--mute) }
 .season-controls span { font-weight: 750 }
 .season-controls button { padding: 4px 9px; border: 1px solid var(--bd); border-radius: 6px; background: var(--card); cursor: pointer }
@@ -73,6 +186,8 @@ body[data-tema] .hero {
   height: clamp(90px, 28%, 156px);
   z-index: 3;
   pointer-events: none;
+  overflow: clip;
+  overflow-clip-margin: 12px;
   --scene-ease: cubic-bezier(.38, .05, .24, 1);
 }
 .season-actor {
@@ -212,13 +327,21 @@ body[data-tema] .hero {
   35% { opacity: .86 }
   100% { opacity: 0; transform: translate(8px,-16px) scale(1.3) }
 }
-.tema-paused :is(.season-actor,.season-action-effect,.train-travel) { animation-play-state: paused !important }
+.tema-paused :is(.season-actor,.season-action-effect,.season-prop,.season-strip) { animation-play-state: paused !important }
+@media (min-width:1024px) {
+  body[data-tema] .hero h1 { font-size: clamp(3rem, 5.2vw, 4.35rem) }
+}
 @media (max-width:540px) {
-  body[data-tema] .hero { padding-top: 53px; padding-bottom: 30px }
-  .season-trim { height: 48px }
-  .season-print { border-width: 4px; border-bottom-width: 10px }
-  .season-scenery .tema-symbol:nth-child(n+5) { animation: none }
+  body[data-tema] .hero { padding-top: 88px; padding-bottom: 24px; gap: 18px }
+  body[data-tema] .hero .stage { min-height: 0 }
+  .season-trim { height: 79px }
+  .season-garland { width: 91%; height: 79px }
+  .season-hanging { width: 37px; height: 52px }
+  .season-hanging-third { --hanger-y: 22px }
+  .season-strip { padding: 4px 4px 9px; gap: 3px }
+  .season-scenery .tema-symbol:nth-child(n+3) { animation: none }
 }
 @media (prefers-reduced-motion:reduce) {
   .season-action-effect, .season-controls button { display: none }
+  body[data-tema] .hero :is(.season-prop, .season-strip) { animation: none }
 }

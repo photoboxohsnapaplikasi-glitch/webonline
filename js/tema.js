@@ -1,4 +1,5 @@
 import { buatAdegan } from './tema-adegan.js';
+import { buatGantungan, buatKolase } from './tema-hero.js';
 
 export const TEMA_HARI_BESAR = [
   {
@@ -256,7 +257,7 @@ export function terapkanTema(settings) {
  const trim = document.createElement('div');
  trim.className = 'season-trim';
  trim.setAttribute('aria-hidden', 'true');
- trim.innerHTML = '<div class="season-garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+ trim.innerHTML = buatGantungan(theme.id);
  hero.prepend(trim);
 
  const scene = document.createElement('div');
@@ -266,8 +267,7 @@ export function terapkanTema(settings) {
    decoration.style.setProperty('--season-color', theme.warna);
    decoration.style.setProperty('--season-highlight', theme.latar);
  }
- scene.innerHTML = dekorTema(theme, 6) +
-   '<div class="season-print season-print-left"></div><div class="season-print season-print-right"></div>';
+ scene.innerHTML = dekorTema(theme, 4) + buatKolase(theme.id);
  stage.prepend(scene);
  const action = buatAdegan(theme, stage, scene);
 
