@@ -1,3 +1,5 @@
+import { buatAdegan } from './tema-adegan.js';
+
 export const TEMA_HARI_BESAR = [
   {
     "id": "normal",
@@ -231,9 +233,9 @@ export function temaTerpilih(data={}) {
  if(t.selesai&&new Date(t.selesai+'T23:59:59')<now)return null;
  return pilihanTema(t.id,t.variasi);
 }
-export function dekorTema(t) {
+export function dekorTema(t, jumlah = 12) {
  const shape = ['ketupat', 'lantern', 'flag', 'mountain', 'lotus', 'kawung'].includes(t.simbol);
- const symbols = Array.from({length:12}, (_, i) => {
+ const symbols = Array.from({length: jumlah}, (_, i) => {
    const x = (i * 37 + 9) % 95;
    const y = (i * 23 + 7) % 85;
    return `<i class="tema-symbol ${shape ? t.simbol : ''}" style="--x:${x}%;--y:${y}%;--delay:${i * -.67}s">${shape ? '' : t.simbol}</i>`;
@@ -264,31 +266,15 @@ export function terapkanTema(settings) {
    decoration.style.setProperty('--season-color', theme.warna);
    decoration.style.setProperty('--season-highlight', theme.latar);
  }
- scene.innerHTML = dekorTema(theme) +
-   '<div class="season-print season-print-left"></div><div class="season-print season-print-right"></div>' +
-   '<div class="season-ornament season-ornament-left"></div><div class="season-ornament season-ornament-right"></div>';
+ scene.innerHTML = dekorTema(theme, 6) +
+   '<div class="season-print season-print-left"></div><div class="season-print season-print-right"></div>';
  stage.prepend(scene);
- if (theme.id === 'nataru') {
-   const train = document.createElement('span');
-   train.className = 'season-santa-train';
-   train.innerHTML = '<img src="/assets/tema/santa-express.webp" alt="" width="600" height="300"><i></i>';
-   scene.append(train);
-   if ('IntersectionObserver' in window) {
-     const observer = new IntersectionObserver(([entry]) => {
-       if (!entry.isIntersecting) return;
-       train.classList.add('season-train-playing');
-       observer.disconnect();
-     }, {threshold: .85});
-     observer.observe(train);
-   } else {
-     train.classList.add('season-train-playing');
-   }
- }
+ const action = buatAdegan(theme, stage, scene);
 
  const control = document.createElement('div');
  control.className = 'season-controls';
  const label = document.createElement('span');
- label.textContent = theme.judul;
+ label.textContent = `${theme.nama} · ${theme.judul}`;
  const button = document.createElement('button');
  button.type = 'button';
  button.setAttribute('aria-pressed', 'false');
@@ -297,13 +283,23 @@ export function terapkanTema(settings) {
    const paused = hero.classList.toggle('tema-paused');
    button.setAttribute('aria-pressed', String(paused));
  };
+ const replay = document.createElement('button');
+ replay.type = 'button';
+ replay.className = 'season-replay';
+ replay.textContent = en ? 'Replay scene' : 'Putar ulang adegan';
+ replay.addEventListener('click', () => {
+   hero.classList.remove('tema-paused');
+   button.setAttribute('aria-pressed', 'false');
+   action.replay();
+ });
+ replay.setAttribute('aria-label', `${replay.textContent} · ${en ? action.en : action.name}`);
  if (preview) {
    const exit = document.createElement('a');
    exit.href = location.pathname;
    exit.textContent = en ? 'Exit preview' : 'Keluar dari pratinjau';
-   label.textContent = (en ? 'Preview · ' : 'Pratinjau · ') + theme.judul;
+   label.textContent = (en ? 'Preview · ' : 'Pratinjau · ') + label.textContent;
    control.append(exit);
  }
- control.prepend(label, button);
+ control.prepend(label, button, replay);
  hero.querySelector('.trust').after(control);
 }
