@@ -52,7 +52,7 @@ function gambar(){const ids=['free','premium','eksklusif'];$$('.hr').forEach(e=>
  const a=P.addon[0];$('#adb').classList.toggle('hide',!a);if(a)$('#adb').innerHTML='<div><b>Addon '+esc(a.nama)+' · '+fk.rupiah(a.harga)+'</b><div class="small mute">Jatah Live & GIF Premium habis? Tambah '+(+a.livegif||0)+'x tanpa ganti paket.</div></div><a class="btn sm" href="profil#status">Tambah di dashboard</a>';
  const y='<span class="y">Ada</span>',n='<span class="n">Nggak</span>',jl=v=>+v<0?'Unlimited':+v>0?v+'x':n,R=[
   ['Harga',q=>+q.harga?fk.rupiah(q.harga):'Rp0'],['Kualitas foto',q=>q.hd?'HD penuh':'Standar'+(+q.maksMB?' · maks '+q.maksMB+' MB':'')],['Live mode + GIF',q=>jl(q.livegif)],['Masa download QR',q=>fk.masaTeks(q.unduh)],
-  ['Iklan',q=>q.iklan?'Ada':'<span class="y">Bebas iklan</span>'],['Bikin frame sendiri',q=>+q.frame<0?'Unlimited':q.frame+'x/bulan'],['Frame premium',q=>q.framePremium?y:n],['Upload frame',()=>y],['Galeri cloud + QR',()=>y]];
+  ['Iklan',q=>q.iklan?'Ada':'<span class="y">Bebas iklan</span>'],['Bikin frame sendiri',q=>+q.frame<0?'Unlimited':q.frame+'x/bulan'],['Frame premium',q=>q.framePremium?y:n],['Galeri cloud + QR',()=>y]];
  ['h1','h2','h3'].forEach((h,i)=>$('#'+h).textContent=P[ids[i]].nama);
  $('#cmpT').innerHTML=R.map(([l,f])=>'<tr><th scope="row">'+l+'</th>'+ids.map(id=>'<td>'+f(P[id])+'</td>').join('')+'</tr>').join('');
  $$('[data-beli]').forEach(b=>b.onclick=async()=>{if(await fk.beliPaket(b.dataset.beli))location.href='profil#status'})}

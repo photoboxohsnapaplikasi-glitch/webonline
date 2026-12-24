@@ -18,7 +18,7 @@ export async function joinRoom(name, opts = {}) {
   function pcFor(pid) {
     if (pcs.has(pid)) return pcs.get(pid);
     const pc = new RTCPeerConnection({ iceServers: CFG.iceServers });
-    const st = { pc, polite: id > pid, making: false, ignore: false, remote: new MediaStream() };
+    const st = { pc, polite: id > pid, making: false, ignore: false, pendingIce: [], incoming: Promise.resolve(), remote: new MediaStream() };
     pcs.set(pid, st);
     if (stream) stream.getTracks().forEach((t) => pc.addTrack(t, stream));
     pc.onnegotiationneeded = async () => { try { st.making = true; await pc.setLocalDescription(); send({ to: pid, rtc: { d: pc.localDescription } }); } catch (e) { console.warn(e); } finally { st.making = false; } };
@@ -28,16 +28,24 @@ export async function joinRoom(name, opts = {}) {
     if (!st.polite && !stream) { /* tanpa media: buka kanal data agar koneksi tetap terbentuk */ pc.createDataChannel('k'); }
     return st;
   }
-  async function onRtc(pid, { d, c }) {
+  function onRtc(pid, { d, c }) {
     const st = pcFor(pid), pc = st.pc;
-    try {
+    st.incoming = st.incoming.then(async () => {
+      if (left || pc.signalingState === 'closed') return;
       if (d) {
         const collide = d.type === 'offer' && (st.making || pc.signalingState !== 'stable');
-        st.ignore = !st.polite && collide; if (st.ignore) return;
+        st.ignore = !st.polite && collide;
+        if (st.ignore) { st.pendingIce.length = 0; return; }
         await pc.setRemoteDescription(d);
+        for (const candidate of st.pendingIce.splice(0)) {
+          await pc.addIceCandidate(candidate).catch(console.warn);
+        }
         if (d.type === 'offer') { await pc.setLocalDescription(); send({ to: pid, rtc: { d: pc.localDescription } }); }
-      } else if (c) { try { await pc.addIceCandidate(c); } catch (e) { if (!st.ignore) throw e; } }
-    } catch (e) { console.warn('rtc', e); }
+      } else if (c && !st.ignore) {
+        if (!pc.remoteDescription) st.pendingIce.push(c);
+        else await pc.addIceCandidate(c);
+      }
+    }).catch(e => console.warn('rtc', e));
   }
   function syncPeers() {
     const s = ch.presenceState(); const list = Object.entries(s).map(([k, v]) => ({ id: k, ...v[0] })).sort((a, b) => (a.at - b.at) || (a.id < b.id ? -1 : 1));

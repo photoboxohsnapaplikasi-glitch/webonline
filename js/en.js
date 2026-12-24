@@ -17,6 +17,26 @@ Object.assign(window.LDP_EN, {
 
 Object.assign(window.LDP_EN, {
   "Upload desainmu sendiri atau pesan frame dari tim Oh Snap.": "Upload your own design or order a frame from the Oh Snap team.",
+  "Buat Frame Sendiri": "Make Your Own Frame",
+  "Upload background": "Upload background",
+  "Template background": "Background templates",
+  "Bentuk foto": "Photo shape",
+  "Sudut bulat": "Rounded corners",
+  "Lingkaran": "Circle",
+  "Oval": "Oval",
+  "Hati": "Heart",
+  "Beli Eksklusif": "Buy Exclusive",
+  "Beli Premium": "Buy Premium",
+  "Undang teman ke sesi foto": "Invite friends to your photo session",
+  "Lanjut ke kamera": "Continue to the camera",
+  "Pilih cara edit": "Choose how to edit",
+  "Edit bareng": "Edit together",
+  "Edit sendiri": "Edit on your own",
+  "Edit bareng aktif": "Editing together",
+  "Menyiapkan foto bersama…": "Loading shared photos…",
+  "Ulang sesi foto?": "Restart the photo session?",
+  "Ulang sesi": "Restart session",
+  "Tetap edit": "Keep editing",
   "Frame yang sudah jadi langsung masuk ke Frame-ku di akunmu.": "Your finished frame goes straight to My Frames in your account."
 });
 

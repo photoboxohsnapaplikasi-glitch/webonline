@@ -106,7 +106,19 @@ export function drawCover(c, img, x, y, w, h, mirror = false) {
   c.save(); if (mirror) { c.translate(x + w, y); c.scale(-1, 1); c.drawImage(img, sx, sy, sw, sh, 0, 0, w, h); } else c.drawImage(img, sx, sy, sw, sh, x, y, w, h); c.restore();
 }
 let grainC;
-function grainCanvas() { if (grainC) return grainC; grainC = document.createElement('canvas'); grainC.width = grainC.height = 256; const g = grainC.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return grainC; }
+function grainCanvas() {
+  if (grainC) return grainC;
+  grainC = document.createElement('canvas');
+  grainC.width = grainC.height = 256;
+  const g = grainC.getContext('2d'), d = g.createImageData(256, 256), random = rng(7);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const tone = random() * 255;
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = tone;
+    d.data[i + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  return grainC;
+}
 function manualCss(t, css) { // cadangan untuk peramban tanpa ctx.filter (grayscale / sepia saja)
   const g = /grayscale\(([\d.]+)\)/.exec(css), s = /sepia\(([\d.]+)\)/.exec(css); if (!g && !s) return;
   const d = t.getImageData(0, 0, t.canvas.width, t.canvas.height), p = d.data, ga = g ? +g[1] : 0, sa = s ? +s[1] : 0;
@@ -131,7 +143,7 @@ export const skalaMaks = (w, h, maks = 3) => Math.max(1, Math.min(maks, Math.flo
 export const stamp = (d = new Date()) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
 // Strip vertikal. shots: array kanvas/gambar (boleh kosong untuk pratinjau).
-export function renderStrip(styleId, shots = [], { filter = 'none', date = new Date(), scale = 1 } = {}) {
+export function renderStrip(styleId, shots = [], { filter = 'none', date = new Date(), dateText, scale = 1 } = {}) {
   // Ukuran tetap 2×6 (2R, 1:3) supaya pas dicetak dobel di lembar 4R.
   const st = stripById(styleId), W = 600, H = 1800, px = st.px || 40, sw = W - px * 2, gap = 22, n = st.n;
   let top = 96, sh = Math.round(sw * .75), foot = 118;
@@ -150,7 +162,7 @@ export function renderStrip(styleId, shots = [], { filter = 'none', date = new D
     if (shots[i]) drawPhoto(c, shots[i], px, y, sw, sh, fl, r);
     else { c.save(); rr(c, px, y, sw, sh, r); c.clip(); c.fillStyle = ['#cfd4e6', '#d9cfe6', '#cfe6dc', '#e6dccf'][i % 4]; c.fillRect(px, y, sw, sh); c.fillStyle = 'rgba(22,27,51,.25)'; c.beginPath(); c.arc(W / 2, y + sh * .42, sh * .2, 0, 7); c.fill(); c.beginPath(); c.ellipse(W / 2, y + sh * 1.02, sh * .42, sh * .32, 0, 0, 7); c.fill(); c.restore(); }
   }
-  c.fillStyle = st.ink2 || st.ink; c.font = `600 20px ${font}`; c.fillText(stamp(date), W / 2, H - foot / 2 + 4);
+  c.fillStyle = st.ink2 || st.ink; c.font = `600 20px ${font}`; c.fillText(dateText ?? stamp(date), W / 2, H - foot / 2 + 4);
   return cv;
 }
 
@@ -177,7 +189,7 @@ export function renderInstant(layoutId, shots = [], opt = {}) {
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink;
   if (pat?.f && (opt.caption || opt.showDate !== false)) { c.save(); c.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.8)'; rr(c, 80, 1215, 1040, 240, 24); c.fill(); c.restore(); c.fillStyle = ink; }
   if (opt.caption) { c.font = "64px 'Gochi Hand',cursive"; wrapText(c, opt.caption, W / 2, 1300, 980, 70); }
-  const sub = [opt.showDate !== false ? stamp(opt.date || new Date()) : '', opt.loc ? '📍 ' + opt.loc : ''].filter(Boolean).join('   ·   ');
+  const sub = [opt.showDate !== false ? (opt.dateText ?? stamp(opt.date || new Date())) : '', opt.loc ? '📍 ' + opt.loc : ''].filter(Boolean).join('   ·   ');
   c.font = "600 30px 'Plus Jakarta Sans',sans-serif"; c.fillText(sub || '', W / 2, opt.caption ? 1420 : 1330);
   c.font = "800 26px 'Plus Jakarta Sans',sans-serif"; c.globalAlpha = .55; if (!opt.caption) c.fillText(CFG.brand, W / 2, 1400); c.globalAlpha = 1;
   for (const s of opt.strokes || []) { c.strokeStyle = s.c; c.lineWidth = s.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); s.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }

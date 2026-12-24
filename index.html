@@ -75,6 +75,8 @@ main .sec{padding-top:88px;padding-bottom:88px}
 .plan ul{list-style:none;padding:0;margin:18px 0 26px;flex:1;display:grid;gap:8px;align-content:start}.plan li{padding-left:1.4em;position:relative}.plan li:before{content:'';position:absolute;left:.2em;top:.62em;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
 .plan.big{background:var(--soft);border:0}.plan.big .pr{color:var(--acc)}.plan.big .pr small{color:var(--mute);opacity:1}
 .plan.hot{background:var(--ink);color:#fff;border:0}.plan.hot .k{color:#ff9dbc}.plan.hot li{color:#f1d9e3}
+.plan.hot{background:linear-gradient(155deg,#741138,var(--ink) 75%);box-shadow:0 12px 28px #74113830}
+.plan.hot .btn{background:#ffd2e2;color:#431029;border-color:transparent}
 .plan .btn{align-self:flex-start;max-width:100%;white-space:normal;text-align:left}
 #pilihan-paket .shd .btn{min-height:44px}
 /* 4. reel */
@@ -262,16 +264,18 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   <div class="plans" data-rv>
     <article class="card plan big" data-plan="free">
       <h3 class="k">Free</h3><div class="pr">Rp0</div>
-      <ul><li>Foto kualitas standar (maks 6 MB)</li><li>Salinan unduhan disimpan di IDrive</li><li>Link download aktif 1x24 jam</li><li>Ada iklan sebelum download</li><li>Bikin frame sendiri 1x/bulan</li><li>Upload frame sendiri</li></ul>
+      <ul><li>Foto kualitas standar (maks 6 MB)</li><li>Salinan unduhan disimpan di IDrive</li><li>Link download aktif 1x24 jam</li><li>Ada iklan sebelum download</li><li>Bikin frame sendiri 1x/bulan</li></ul>
       <a class="btn" href="bilik">Mulai foto</a>
-    </article>
-    <article class="card plan" data-plan="premium">
-      <h3 class="k">Premium</h3><div class="pr">Rp14.999</div>
-      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF 10x</li><li>Link download aktif 7 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
     </article>
     <article class="card plan hot" data-plan="eksklusif">
       <h3 class="k">Eksklusif</h3><div class="pr">Rp19.999</div>
-      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF unlimited</li><li>Link download aktif 30 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li><li>Upload frame sendiri</li></ul>
+      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF unlimited</li><li>Link download aktif 30 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li></ul>
+      <button type="button" class="btn" data-buy="eksklusif">Beli Eksklusif</button>
+    </article>
+    <article class="card plan" data-plan="premium">
+      <h3 class="k">Premium</h3><div class="pr">Rp14.999</div>
+      <ul><li>Foto kualitas HD penuh</li><li>Live mode + GIF 10x</li><li>Link download aktif 7 hari</li><li>Bebas iklan</li><li>Bikin frame sendiri unlimited</li><li>Akses frame premium</li></ul>
+      <button type="button" class="btn" data-buy="premium">Beli Premium</button>
     </article>
   </div>
 </section>
@@ -370,12 +374,11 @@ trainTravel.addEventListener('animationiteration', () => {
 });
 const fit=im=>{const W=im.naturalWidth,H=im.naturalHeight;if(W===640&&H===680)return im;const c=document.createElement('canvas');c.width=640;c.height=680;const k=Math.max(640/W,680/H),w=W*k,h=H*k;c.getContext('2d').drawImage(im,(640-w)/2,(680-h)/2,w,h);return c};
 const muat=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';im.onload=()=>ok(fit(im));im.onerror=no;im.src=src});
-const foto=async(n,i)=>{const s=await Promise.race([setP,new Promise(r=>setTimeout(()=>r({}),1500))]),u=Array.isArray(s.contoh)&&s.contoh[i],def='/assets/demo/'+n+'.jpg';try{return await muat(u||def)}catch{}if(u)try{return await muat(def)}catch{}return shot(i)};
 const katalogP = Promise.race([
   import('./js/frameku.js').then(({ frameDaftar }) => frameDaftar()).catch(() => null),
   new Promise(resolve => setTimeout(() => resolve(null), 3600))
 ]);
-Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map(foto)]).then(([,...shots]) => {
+function gambarHero(shots) {
   const pertama = renderInstant('kolase', shots, { scale: .5 });
   art.getContext('2d').drawImage(pertama, 0, 0, art.width, art.height);
   Promise.all([
@@ -393,8 +396,8 @@ Promise.all([document.fonts.ready, ...['kamu-1', 'doi-1', 'kamu-2', 'doi-2'].map
       paint();
     });
   }).catch(() => {});
-});
-// Ambil empat pose dari lembar foto 2 × 2 untuk galeri frame.
+}
+// Gunakan empat pose yang sama untuk hero dan galeri frame.
 const fotoReel = loadImg('/assets/demo/couple-of-the-year-rp.webp').then(photo => {
   const tileWidth = photo.naturalWidth / 2;
   const tileHeight = photo.naturalHeight / 2;
@@ -421,6 +424,7 @@ const fotoReel = loadImg('/assets/demo/couple-of-the-year-rp.webp').then(photo =
   });
 });
 Promise.all([document.fonts.ready, fotoReel]).then(([, reelShots]) => {
+  gambarHero(reelShots);
   const reel = $('#reel');
   const cards = STRIPS.slice(0, 12).map(frame => {
     const link = document.createElement('a');
@@ -434,6 +438,17 @@ Promise.all([document.fonts.ready, fotoReel]).then(([, reelShots]) => {
     return link;
   });
   reel.replaceChildren(...cards);
+});
+document.querySelectorAll('[data-buy]').forEach(button => {
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const { beliPaket } = await import('./js/frameku.js');
+      if (await beliPaket(button.dataset.buy)) location.href = 'profil#status';
+    } catch {
+      location.href = 'paket';
+    } finally { button.disabled = false; }
+  };
 });
 setP.then(async settings => {
   if (!settings?.paket) return;

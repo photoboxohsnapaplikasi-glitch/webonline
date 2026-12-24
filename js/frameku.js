@@ -243,7 +243,6 @@ export function fiturPaket(q) {
     q.iklan ? 'Ada iklan sebelum download' : 'Bebas iklan',
     +q.frame < 0 ? 'Bikin frame sendiri unlimited' : `Bikin frame sendiri ${q.frame}x/bulan`,
     q.framePremium ? 'Akses frame premium' : null,
-    'Upload frame sendiri',
   ].filter(Boolean);
 }
 async function tokenAkun() { const sb = await supa(); return (await sb.auth.getSession()).data.session?.access_token || null; }

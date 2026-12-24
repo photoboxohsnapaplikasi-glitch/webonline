@@ -1,5 +1,5 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, shareSheet, download, flowHeader, LANGKAH, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, sementara, pageUrl, CFG } from './common.js';
-import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks } from './frames.js';
+import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks, stamp } from './frames.js';
 import { muat, renderKustom, akses, hakSaya, pakaiJatah as pakaiPaket, tawarPaket, beliAddon, paketCfg, setelanPublik, masaTeks, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite, gambarLatar } from './latar.js';
 import { muatSetelan } from './setelan.js';
@@ -18,6 +18,7 @@ const hitung = () => SESI.hitungAwal || SESI.hitung[0] || 3;
 const multi = sess.mode !== 'solo';
 const gantian = () => multi && sess.couple === 'gantian';
 const S = { mirror: true, zoom: 1, filter: 'none', latar: 'none', flash: true, shots: [], busy: false, opt: { bg: '#fffafc', pattern: 'none', caption: '', showDate: true, loc: '', stickers: [], strokes: [] }, date: new Date() };
+let sharedDateText;
 let fimg = null; const muatFrame = async () => { if (sess.kind === 'kustom' && sess.frame) try { fimg = await muat(sess.frame); } catch { toast('Frame gagal dimuat'); } try { panel(); } catch { } };
 muatFrame();
 $('#flow').outerHTML = flowHeader(4, 'gaya');
@@ -46,12 +47,15 @@ function jepretHD() { // jepretan langsung dari kamera di resolusi asli (maks. 1
   if (S.latar === 'none') return r;
   const c = document.createElement('canvas'); c.width = W; c.height = H; composite(c.getContext('2d'), r, S.latar, performance.now()); return c;
 }
+let lastFrame = 0;
 function loop(t) {
-  if (camOn && vid.readyState >= 2) {
+  if (camOn && vid.readyState >= 2 && t - lastFrame >= 32) {
+    lastFrame = t;
     bingkai(rctx, PW, PH);
     if (S.latar === 'none') mctx.drawImage(raw, 0, 0); else composite(mctx, raw, S.latar, t);
   }
-  (vid.requestVideoFrameCallback && !document.hidden) ? requestAnimationFrame(loop) : setTimeout(() => loop(performance.now()), 40);
+  if (document.hidden) setTimeout(() => loop(performance.now()), 40);
+  else requestAnimationFrame(loop);
 }
 async function startCam() {
   try {
@@ -100,6 +104,8 @@ const badge = (ulang = null) => {
   if (gantian() && room && room.peers.length > 1 && (ulang != null || !lengkap())) t += room.peers[k % room.peers.length]?.id === room.id ? ' · giliran kamu' : ' · giliran temanmu';
   $('#badge').textContent = t;
 };
+const mediaReady = () => !multi || (room?.peers.length >= 2 && room.peers.every(p =>
+  p.id === room.id ? camOn : (remoteVids.get(p.id)?.readyState || 0) >= 2));
 function tombol() {
   const full = lengkap(), sh = $('#shoot');
   sh.classList.toggle('hide', full); sh.disabled = S.busy || (!camOn && sess.src !== 'upload');
@@ -108,8 +114,8 @@ function tombol() {
 // Frame di panel kiri, terisi tiap jepret. Nomor di bawahnya buat milih foto yang mau di-retake.
 function gambarFrame(shots, scale, filter = S.filter) {
   if (sess.kind === 'kustom') return fimg ? renderKustom(sess.frame, fimg, shots, { filter, scale }) : null;
-  if (sess.kind === 'strip') return renderStrip(sess.style, shots, { filter, date: S.date, scale });
-  return renderInstant(sess.style, shots, { ...S.opt, stickers: [], strokes: [], filter, date: S.date, scale });
+  if (sess.kind === 'strip') return renderStrip(sess.style, shots, { filter, date: S.date, dateText: sharedDateText, scale });
+  return renderInstant(sess.style, shots, { ...S.opt, stickers: [], strokes: [], filter, date: S.date, dateText: sharedDateText, scale });
 }
 function dobel(c) { // strip 2R -> pratinjau lembar 4R (2 strip berdampingan)
   const d = document.createElement('canvas'); d.width = c.width * 2; d.height = c.height; const g = d.getContext('2d');
@@ -134,13 +140,8 @@ function chips(box, items, cur, on) { box.innerHTML = ''; for (const it of items
 const pakaiLatar = async (id) => { if (id !== 'none') { toast('Nyiapin latar…'); try { await Promise.all([loadSegmenter(), siapLatar(id)]); } catch { toast('Latar ini belum bisa dipakai di browser ini'); return false; } } S.latar = id; isiKontrol(); return true; };
 /* ---------- background: preview hasil tiap latar pakai kamera sekarang ---------- */
 const latarNama = (id) => (BACKDROPS.find((b) => b.id === id) || BACKDROPS[0] || { name: 'Tanpa' }).name;
-function gambarPreview(cv, id, segOk, kamera = true) {
+function gambarPreview(cv, id) {
   const g = cv.getContext('2d'), W = cv.width, H = cv.height;
-  if (camOn && kamera) {
-    const src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').drawImage(raw, 0, 0, W, H);
-    if (id === 'none' || !segOk) { g.drawImage(src, 0, 0); if (id !== 'none' && !segOk) { g.globalAlpha = .55; gambarLatar(g, id, W, H); g.globalAlpha = 1; } return; }
-    composite(g, src, id, performance.now()); return;
-  }
   g.fillStyle = '#f3e3ea'; g.fillRect(0, 0, W, H);
   if (id === 'blur') { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#d9c4cf'); gr.addColorStop(1, '#f6e7ee'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.filter = 'blur(6px)'; }
   else gambarLatar(g, id, W, H);
@@ -148,26 +149,45 @@ function gambarPreview(cv, id, segOk, kamera = true) {
 }
 function isiKontrol() {
   const nm = $('#lNm'); if (nm) nm.textContent = latarNama(S.latar);
-  const sw = $('#lSw'); if (sw) gambarPreview(sw, S.latar, false, false);
+  const sw = $('#lSw'); if (sw) gambarPreview(sw, S.latar);
 }
 async function bukaLatar() {
-  const m = modal(`<div class="lhd"><div><h3>Background</h3><p class="mute small">Geser ke samping, lihat hasil fotomu kalau pakai tiap background, terus tap yang paling cocok.</p></div><div class="lnav"><button type="button" data-g="-1" aria-label="Geser ke kiri">&#8249;</button><button type="button" data-g="1" aria-label="Geser ke kanan">&#8250;</button></div></div>
-<p class="small mute lnote" id="lNote">${camOn ? 'Nyiapin preview…' : 'Nyalain kamera dulu biar preview-nya pakai wajahmu.'}</p><div class="lpv" id="lpv" role="listbox" aria-label="Pilihan background"></div><div class="row jc" style="margin-top:6px"><button class="btn pri" data-close>Selesai</button></div>`);
+  const m = modal(`<div class="lhd"><div><h3>Background</h3><p class="mute small">Pilih background untuk melihat hasilnya di kamera.</p></div><div class="lnav"><button type="button" data-g="-1" aria-label="Geser ke kiri">&#8249;</button><button type="button" data-g="1" aria-label="Geser ke kanan">&#8250;</button></div></div>
+<div class="lpv" id="lpv" role="listbox" aria-label="Pilihan background"></div><div class="row jc" style="margin-top:6px"><button class="btn pri" data-close>Selesai</button></div>`);
   m.box.classList.add('lbox');
   const box = $('#lpv', m.box), cards = [];
+  let selecting = false;
   for (const b of BACKDROPS) {
     const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="240" height="180"></canvas><span>${esc(b.name)}${b.id === S.latar ? '<em>Dipakai</em>' : ''}</span></button>`);
-    c.onclick = async () => { if (!(await pakaiLatar(b.id))) return; cards.forEach(([x, bb]) => { const on = bb.id === b.id; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); x.querySelector('span').innerHTML = esc(bb.name) + (on ? '<em>Dipakai</em>' : ''); }); };
+    c.onclick = async () => {
+      if (selecting || b.id === S.latar) return;
+      selecting = true;
+      try {
+        if (!(await pakaiLatar(b.id))) return;
+        cards.forEach(([x, bb]) => {
+          const on = bb.id === b.id;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-selected', on);
+          x.querySelector('span').innerHTML = esc(bb.name) + (on ? '<em>Dipakai</em>' : '');
+          if (!on) gambarPreview(x.querySelector('canvas'), bb.id);
+        });
+        selectedFrame();
+      } finally { selecting = false; }
+    };
     box.append(c); cards.push([c, b]);
+    gambarPreview(c.querySelector('canvas'), b.id);
+    if (b.url) siapLatar(b.id).then(() => {
+      if (c.isConnected && S.latar !== b.id) gambarPreview(c.querySelector('canvas'), b.id);
+    }).catch(() => {});
   }
   $$('[data-g]', m.box).forEach((b) => b.onclick = () => box.scrollBy({ left: +b.dataset.g * box.clientWidth * .8, behavior: 'smooth' }));
-  let segOk = false;
-  await Promise.all(BACKDROPS.map((b) => siapLatar(b.id).catch(() => {})));
-  const gambarSemua = () => cards.forEach(([c, b]) => gambarPreview(c.querySelector('canvas'), b.id, segOk));
-  gambarSemua();
-  if (camOn) { try { await loadSegmenter(); segOk = true; } catch {} const n = $('#lNote', m.box); if (n) n.textContent = segOk ? 'Preview pakai kamera kamu sekarang, ke-update tiap detik.' : 'Browser ini belum bisa misahin badan dari latar, jadi preview-nya cuma perkiraan.'; }
-  const t = setInterval(() => { if (!m.box.isConnected) return clearInterval(t); if (camOn) gambarSemua(); }, 1000);
-  gambarSemua();
+  function selectedFrame() {
+    if (!camOn) return;
+    const cv = $('.lpc.on canvas', box);
+    cv?.getContext('2d').drawImage(me, 0, 0, cv.width, cv.height);
+  }
+  selectedFrame();
+  const t = setInterval(() => { if (!m.box.isConnected) return clearInterval(t); selectedFrame(); }, 200);
 }
 isiKontrol(); muatSesi().then(isiKontrol);
 /* ---------- timer sesi (dari pilih frame sampai foto kelar) ---------- */
@@ -192,7 +212,10 @@ $('#file').onchange = async (e) => {
 };
 $('.flow a.sq').onclick = async (e) => {
   e.preventDefault();
-  if (!$('#resView').classList.contains('hide')) { if (!$('#cetakV').classList.contains('hide')) return toCetak(false); if (multi && room) room.send({ t: 'retake' }); return backToCam(); }
+  if (!$('#resView').classList.contains('hide')) {
+    if (!$('#cetakV').classList.contains('hide')) return toCetak(false);
+    return confirmRetake();
+  }
   if (S.shots.length || multi) { if (!(await confirmBox('Yakin mau udahan?', 'Foto yang belum di-download bakal hilang, lho.', 'Udahan', 'Lanjut foto'))) return; }
   await room?.leave(); location.href = 'gaya';
 };
@@ -249,12 +272,26 @@ const klipStop = () => new Promise((res) => {
   r.onstop = () => res(kc.length ? new Blob(kc, { type: r.mimeType || 'video/webm' }) : null); try { r.stop(); } catch { res(null); }
 });
 async function jepret(i, timer) {
-  for (let k = timer; k > 0; k--) { $('#count').textContent = k; sebut(k); if (k === Math.min(timer, 2)) klipMulai(); await sleep(1000); }
+  const epoch = photoEpoch;
+  for (let k = timer; k > 0 && epoch === photoEpoch; k--) { $('#count').textContent = k; sebut(k); if (k === Math.min(timer, 2)) klipMulai(); await sleep(1000); }
+  if (epoch !== photoEpoch) { $('#count').textContent = ''; await klipStop(); return false; }
   klipMulai(); $('#count').textContent = '';
   if (S.flash) { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   cekrek(); await sleep(60);
-  S.shots[i] = grab(i); S.ulang = null; panel();
-  await sleep(450); klip[i] = await klipStop();
+  if (epoch !== photoEpoch) { await klipStop(); return false; }
+  const captured = mediaReady();
+  if (captured) S.shots[i] = grab(i);
+  else toast('Video teman terputus. Tunggu tersambung lalu coba lagi.');
+  S.ulang = null; panel();
+  await sleep(450);
+  const clip = await klipStop();
+  if (epoch !== photoEpoch) return false;
+  if (captured) klip[i] = clip;
+  if (sess.host && lengkap()) {
+    for (const [peer, request] of pendingPhotoPeers) sendSharedPhotos(peer, request);
+    pendingPhotoPeers.clear();
+  }
+  return captured;
 }
 let dihitung = false, proSesi = false;
 // one = true: satu foto per tekan (ritme manual)
@@ -262,7 +299,11 @@ async function runSession(timer, one = false) {
   if (S.busy) return; S.busy = true;
   if (!one || lengkap()) { S.shots = []; klip = []; S.ulang = null; dihitung = false; proSesi = false; panel(); }
   tombol(); S.date = new Date();
-  do { badge(); await jepret(S.shots.length, timer); await sleep(350); } while (!one && !lengkap());
+  do {
+    badge();
+    if (!(await jepret(S.shots.length, timer))) break;
+    await sleep(350);
+  } while (!one && !lengkap());
   S.busy = false; badge(); tombol(); panel();
   if (lengkap()) toast('Fotonya lengkap. Retake yang kurang sreg, atau tekan Selesai');
 }
@@ -272,11 +313,12 @@ async function ulangFoto(i, timer) {
 }
 $('#shoot').onclick = () => {
   audioSiap(); const timer = hitung(), one = !sess.auto;
-  if (multi) { if (!room) return; if (room.peers.length < 2) return toast('Tunggu temanmu join dulu, ya'); room.send({ t: 'go', timer, one }); }
+  if (multi) { if (!mediaReady()) return toast('Tunggu sampai video teman tersambung'); room.send({ t: 'go', timer, one }); }
   runSession(timer, one);
 };
 $('#retakeOne').onclick = () => {
   audioSiap(); const i = pilihan(), timer = hitung();
+  if (multi && !mediaReady()) return toast('Tunggu sampai video teman tersambung');
   if (multi && room) room.send({ t: 'ulang', i, timer });
   ulangFoto(i, timer);
 };
@@ -284,6 +326,183 @@ $('#done').onclick = () => { if (lengkap() && !S.busy) showResult(); };
 
 /* ---------- hasil ---------- */
 let outCanvas, base, raf = 0;
+let editMode = null, editChoice = null, sharedEdit = null, sharedPhotos = null;
+let editTimer = 0, editSignature = '', editRevision = 0;
+let photoRequest = null, photoRetry = 0, photoEpoch = 0;
+const pendingPhotoPeers = new Map();
+const editShots = () => editMode === 'shared' && sharedPhotos ? sharedPhotos : S.shots;
+
+function resetSharedEdit() {
+  clearTimeout(editTimer);
+  clearTimeout(photoRetry);
+  editChoice?.close();
+  editChoice = null;
+  editMode = sharedEdit = sharedPhotos = photoRequest = null;
+  sharedDateText = undefined;
+  editSignature = '';
+  editRevision = 0;
+  photoEpoch++;
+  pendingPhotoPeers.clear();
+}
+
+function chooseEdit() {
+  editChoice = modal(`<h3>Pilih cara edit</h3><p class="mute">Edit bareng agar perubahan terlihat oleh teman yang ikut, atau buat versi fotomu sendiri.</p>
+<div class="row jc"><button class="btn pri" id="editTogether">Edit bareng</button><button class="btn" id="editAlone">Edit sendiri</button></div>`, { closable: false });
+  const choose = mode => {
+    editChoice.close();
+    editChoice = null;
+    editMode = mode;
+    if (mode === 'shared') S.filter = 'none';
+    showResult();
+  };
+  $('#editTogether', editChoice.box).onclick = () => choose('shared');
+  $('#editAlone', editChoice.box).onclick = () => choose('solo');
+}
+
+function packEdit() {
+  const { stickers, ...options } = S.opt;
+  return { filter: S.filter, options: { ...options, stickers: stickers.map(({ img, ...sticker }) => sticker) } };
+}
+
+function shareEdit() {
+  if (editMode !== 'shared' || !sharedPhotos || !room) return;
+  const data = packEdit();
+  const signature = JSON.stringify(data);
+  if (signature === editSignature) return;
+  editSignature = signature;
+  sharedEdit = { t: 'edit-state', rev: ++editRevision, from: room.id, data };
+  clearTimeout(editTimer);
+  editTimer = setTimeout(() => room.send(sharedEdit), 120);
+}
+
+async function applySharedEdit(update) {
+  if (editMode !== 'shared' || !sharedPhotos || !outCanvas || !update) return;
+  const { filter, options } = update.data;
+  const stickers = await Promise.all(options.stickers.map(async sticker => {
+    if (!sticker.url || !SESI.stiker.some(group => group.gambar.includes(sticker.url))) return sticker;
+    return { ...sticker, img: await muatGambar(sticker.url).catch(() => null) };
+  }));
+  if (update !== sharedEdit || editMode !== 'shared') return;
+  const { bg, pattern, caption, showDate, loc, strokes } = options;
+  Object.assign(S.opt, { bg, pattern, caption, showDate, loc, strokes, stickers });
+  S.filter = filter;
+  S.sel = txEdit = null;
+  editSignature = JSON.stringify(packEdit());
+  render();
+  $$('#rF [data-f]').forEach(button => {
+    const selected = button.dataset.f === S.filter;
+    button.classList.toggle('on', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  for (const [selector, value] of [['#cap', caption], ['#loc', loc]]) {
+    const field = $(selector);
+    if (field && document.activeElement !== field) field.value = value;
+  }
+  if ($('#sd')) $('#sd').checked = showDate;
+}
+
+function receiveEdit(message) {
+  const { rev, from, data } = message;
+  if (!Number.isSafeInteger(rev) || rev < 1 || !FILTERS.some(filter => filter.id === data?.filter) ||
+      !Array.isArray(data.options?.stickers) || !Array.isArray(data.options.strokes)) return;
+  if (sharedEdit && (rev < sharedEdit.rev || (rev === sharedEdit.rev && from <= sharedEdit.from))) return;
+  clearTimeout(editTimer);
+  editRevision = Math.max(rev, editRevision);
+  sharedEdit = message;
+  applySharedEdit(message);
+}
+
+// Host supplies the same stills to all shared editors. Photos stay within the live room.
+const PHOTO_CHUNK = 48_000;
+async function sendSharedPhotos(to, request) {
+  if (!lengkap()) { pendingPhotoPeers.set(to, request); return; }
+  const epoch = photoEpoch;
+  const dateText = stamp(S.date);
+  for (const [index, shot] of S.shots.entries()) {
+    if (epoch !== photoEpoch) return;
+    const jpeg = shot.toDataURL('image/jpeg', .86);
+    const total = Math.ceil(jpeg.length / PHOTO_CHUNK);
+    for (let part = 0; part < total; part++) {
+      if (epoch !== photoEpoch) return;
+      const status = await room.send({ t: 'edit-photo', to, request, index, part, total, dateText, jpeg: jpeg.slice(part * PHOTO_CHUNK, (part + 1) * PHOTO_CHUNK) });
+      if (status !== 'ok') return;
+    }
+  }
+  if (sharedEdit) room.send({ ...sharedEdit, to });
+}
+
+async function receivePhoto(message) {
+  const request = photoRequest;
+  const { index, part, total, dateText, jpeg } = message;
+  if (!request || request.id !== message.request || !Number.isInteger(index) || index < 0 || index >= need() ||
+      !Number.isInteger(total) || total < 1 || total > 150 || !Number.isInteger(part) || part < 0 || part >= total ||
+      typeof jpeg !== 'string' || jpeg.length > PHOTO_CHUNK || typeof dateText !== 'string' || dateText.length > 80) return;
+  const pieces = request.chunks[index] ||= new Map();
+  pieces.set(part, jpeg);
+  if (pieces.size !== total || request.photos[index]) return;
+  const src = Array.from({ length: total }, (_, i) => pieces.get(i)).join('');
+  if (!/^data:image\/jpeg;base64,/.test(src)) return;
+  const img = await loadImg(src).catch(() => null);
+  if (!img || request !== photoRequest) return;
+  request.photos[index] = img;
+  if (request.photos.filter(Boolean).length !== need()) return;
+  clearTimeout(photoRetry);
+  sharedPhotos = request.photos;
+  photoRequest = null;
+  sharedDateText = dateText;
+  editSignature = JSON.stringify(packEdit());
+  $('#sharedStatus').textContent = 'Edit bareng aktif';
+  $('#tools').inert = false;
+  $('#next').disabled = false;
+  render();
+  await applySharedEdit(sharedEdit);
+}
+
+async function startSharedEdit() {
+  const status = $('#sharedStatus');
+  $('#tools').inert = true;
+  $('#next').disabled = true;
+  if (sess.host) {
+    const epoch = photoEpoch;
+    const photos = await Promise.all(S.shots.map(shot => loadImg(shot.toDataURL('image/jpeg', .86)))).catch(() => null);
+    if (epoch !== photoEpoch || editMode !== 'shared') return;
+    if (photos) {
+      sharedPhotos = photos;
+      sharedDateText = stamp(S.date);
+      editSignature = JSON.stringify(packEdit());
+      status.textContent = 'Edit bareng aktif';
+      $('#tools').inert = false;
+      $('#next').disabled = false;
+      render();
+      await applySharedEdit(sharedEdit);
+      return;
+    }
+  } else {
+    photoRequest = { id: crypto.randomUUID(), chunks: [], photos: [] };
+    const host = room.peers.find(p => p.host);
+    if (host) room.send({ t: 'edit-request', to: host.id, request: photoRequest.id });
+    photoRetry = setTimeout(editFallback, 25_000);
+    return;
+  }
+  editFallback();
+}
+
+function editFallback() {
+  if (editMode !== 'shared' || sharedPhotos) return;
+  photoRequest = null;
+  $('#sharedStatus').textContent = 'Foto bersama belum diterima.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn sm';
+  button.textContent = 'Edit sendiri';
+  button.onclick = () => {
+    editMode = 'solo';
+    $('#tools').inert = false;
+    $('#next').disabled = false;
+    $('#sharedStatus').remove();
+  };
+  $('#sharedStatus').append(' ', button);
+}
 const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const TFONT = [{ id: 'Bricolage Grotesque', name: 'Tegas', w: '800' }, { id: 'Kalam', name: 'Tulisan tangan', w: '700' }, { id: 'Gochi Hand', name: 'Santai', w: '400' }, { id: 'Newsreader', name: 'Klasik', w: 'italic 400' }, { id: 'Shadows Into Light', name: 'Tipis', w: '400' }, { id: 'Indie Flower', name: 'Imut', w: '400' }];
 const TF = (id) => TFONT.find((f) => f.id === id) || TFONT[0];
@@ -291,7 +510,7 @@ const fontTx = (k, s = k.s) => `${TF(k.f).w} ${s}px "${k.f}", sans-serif`;
 const gelap = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) < 140; };
 let txEdit = null;
 function render() {
-  base = gambarFrame(S.shots, sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
+  base = gambarFrame(editShots(), sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
   if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
     outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
     bindCanvas(outCanvas);
@@ -304,6 +523,7 @@ function compose() { // foto dasar + coretan + stiker
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   lapisan(c);
   outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
+  shareEdit();
 }
 function lapisan(c, k = 1) {
   c.save(); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -325,13 +545,41 @@ function daftarTx() {
 }
 let savedOnce = false;
 async function showResult() {
+  if (multi && room && !editMode) {
+    tmr.stop();
+    if (!editChoice) chooseEdit();
+    return;
+  }
   $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; langkah(5);
   if (!dihitung) { dihitung = true; catat('sesi'); if (localStorage.getItem('kb_login') === '1') { import('./akun.js').then((m) => m.sinkron(true)).catch(() => {}); } else pakaiJatah(); }
   if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  if (editMode === 'shared') {
+    $('#tools').before(el('<p class="small mute" id="sharedStatus" role="status">Menyiapkan foto bersama…</p>'));
+    startSharedEdit();
+  }
   try { await gallery.add(await canvasBlob(outCanvas), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
-function backToCam() { lgSesi = false; mulaiSesi(true); tmr.ulang(); toCetak(false); S.opt.stickers = []; S.opt.strokes = []; S.ulang = null; $('#resView').classList.add('hide'); $('#camView').classList.remove('hide'); langkah(4); badge(); tombol(); panel(); window.scrollTo(0, 0); }
-$('#retake').onclick = () => { if (multi && room) room.send({ t: 'retake' }); backToCam(); };
+function backToCam(keepShots = false) {
+  $('#sharedStatus')?.remove();
+  $('#tools').inert = false;
+  $('#next').disabled = false;
+  lgSesi = false; proSesi = false; dihitung = false;
+  if (!keepShots) { S.shots = []; klip = []; }
+  S.sel = null; txEdit = null;
+  S.filter = 'none';
+  Object.assign(S.opt, { bg: '#fffafc', pattern: 'none', caption: '', showDate: true, loc: '', stickers: [], strokes: [] });
+  applyFx();
+  resetSharedEdit();
+  mulaiSesi(true); tmr.ulang(); toCetak(false); S.ulang = null;
+  $('#resView').classList.add('hide'); $('#camView').classList.remove('hide');
+  langkah(4); badge(); tombol(); panel(); window.scrollTo(0, 0);
+}
+async function confirmRetake() {
+  if (!(await confirmBox('Ulang sesi foto?', 'Foto dan editan sesi ini akan terhapus. Kamu akan mulai memotret dari awal.', 'Ulang sesi', 'Tetap edit'))) return;
+  if (multi && room) room.send({ t: 'retake' });
+  backToCam();
+}
+$('#retake').onclick = confirmRetake;
 const fname = (ext = 'png') => `ohsnap-photobox-${Date.now()}.${ext}`;
 const hasilAkhir = () => (sess.kind === 'strip' ? lembar4R(outCanvas) : outCanvas);
 // Standar mulai dari JPEG 80%. Turunkan kualitas dan ukuran hanya jika melampaui batas transfer.
@@ -371,9 +619,9 @@ const dlText = (id, en) => window.LDP?.lang === 'en' ? en : id;
 
 // Render a small preview locally. Only the existing export flow spends quota.
 async function previewLive(box) {
-  const cv = $('#liveSample', box), btn = $('#liveToggle', box);
+  const cv = $('#liveSample', box);
   const ctx = cv.getContext('2d');
-  const ref = gambarFrame(S.shots, 1);
+  const ref = gambarFrame(editShots(), 1);
   const scale = Math.min(1, 360 / Math.max(ref.width, ref.height));
   cv.width = Math.round(ref.width * scale);
   cv.height = Math.round(ref.height * scale);
@@ -384,7 +632,6 @@ async function previewLive(box) {
   function pause() {
     clearInterval(timer);
     clips.forEach(v => v.pause());
-    btn.textContent = dlText('Putar pratinjau', 'Play preview');
   }
   function dispose() {
     pause();
@@ -395,27 +642,23 @@ async function previewLive(box) {
   if (!box.isConnected) return dispose();
   observer.observe(document.body, { childList: true });
   if (!clips.length) {
-    btn.replaceWith(dlText('Preview gagal dimuat', 'Preview unavailable'));
+    $('#liveStatus', box).textContent = dlText('Live gagal dimuat', 'Live preview unavailable');
     return dispose();
   }
   function draw() {
-    const frame = gambarFrame(S.shots.map((s, i) => videos[i]?.readyState >= 2 ? videos[i] : s), scale);
+    const frame = gambarFrame(editShots().map((s, i) => videos[i]?.readyState >= 2 ? videos[i] : s), scale);
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.drawImage(frame, 0, 0, cv.width, cv.height);
     lapisan(ctx, cv.width / outCanvas.width);
   }
-  async function play() {
-    btn.disabled = true;
-    const results = await Promise.allSettled(clips.map(v => v.play()));
-    btn.disabled = false;
-    if (!box.isConnected || results.every(r => r.status === 'rejected')) return pause();
-    btn.textContent = dlText('Jeda pratinjau', 'Pause preview');
-    draw();
-    timer = setInterval(draw, 80);
+  const results = await Promise.allSettled(clips.map(v => v.play()));
+  if (!box.isConnected) return dispose();
+  if (results.every(r => r.status === 'rejected')) {
+    $('#liveStatus', box).textContent = dlText('Browser memblokir putar otomatis.', 'Your browser blocked autoplay.');
+    return dispose();
   }
-  btn.onclick = () => clips.some(v => !v.paused) ? pause() : play();
-  btn.disabled = false;
-  pause();
+  draw();
+  timer = setInterval(draw, 80);
 }
 
 function menuSimpan() {
@@ -432,11 +675,11 @@ function menuSimpan() {
 ${live ? `<canvas id="liveSample" width="120" height="150" aria-label="${t('Pratinjau video Live berbingkai','Framed Live video preview')}" role="img"></canvas>` : ''}
 <div><h4 id="downloadLiveTitle">${ic('film')}Live Mode</h4>
 <p class="small mute">${live ? t('Putar momen sebelum jepretan, lengkap dengan frame dan editanmu.', 'Replay the moments before each shot with your frame and edits.') : t('Live tersedia untuk jepretan kamera yang terekam selama sesi.', 'Live is available for camera shots recorded during the session.')}</p>
-${live ? `<button type="button" class="btn sm" id="liveToggle" disabled>${t('Memuat pratinjau…','Loading preview…')}</button>` : ''}
+${live ? '<p class="small mute" id="liveStatus" role="status"></p>' : ''}
 </div></section>
 <div class="dl-options">
 <button type="button" class="dl-option" id="mS">${ic('download')}<span><b>${t('Foto standar','Standard photos')}</b><small>${t('JPEG maks. 6 MB. Paket Free menampilkan iklan.', 'JPEG up to 6 MB. The Free plan shows ads.')}</small></span><span class="dl-tag">${t('Gratis','Free')}</span></button>
-<button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka HD','Unlock HD')}</b><small>${t('Foto PNG kualitas penuh, bebas iklan.', 'Full-quality PNG photos, ad-free.')}</small><small>${t('Premium & Eksklusif','Premium & Exclusive')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
+<button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka HD','Unlock HD')}</b><small>${t('Foto PNG kualitas penuh, bebas iklan.', 'Full-quality PNG photos, ad-free.')}</small><small>${!lg && !localStorage.getItem(HD_TRIAL) ? t('1 unduhan HD gratis tanpa login', '1 free HD download without signing in') : t('Premium & Eksklusif','Premium & Exclusive')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
 </div>
 ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id="mL">${ic('qr')}${t('Masuk untuk akses QR','Sign in for QR access')}</button></div>`}`);
   m.box.classList.add('download-dialog');
@@ -453,7 +696,7 @@ ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id
     setelanPublik().then(settings => { if (settings) showLimits(settings); }).catch(() => {});
   }
   $('#mS', m.box).onclick = () => { m.close(); unduhStandar(); };
-  $('#mH', m.box).onclick = async () => { m.close(); if (await premium()) menuPremium(); };
+  $('#mH', m.box).onclick = async () => { m.close(); await bukaHd(); };
   if (!lg) $('#mL', m.box).onclick = async () => { m.close(); try { if (await (await import('./akun.js')).loginGoogle(undefined, { tetap: true })) { toast('Udah login'); menuSimpan(); } } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
 }
 $('#saveMenu').onclick = menuSimpan;
@@ -473,7 +716,7 @@ function efekThumb(box) {
   const src = S.shots[0], dpr = Math.min(2, devicePixelRatio || 1), w = 120, h = 90;
   box.innerHTML = '';
   for (const f of FILTERS) {
-    const b = el(`<button class="eft ${f.id === S.filter ? 'on' : ''}" aria-pressed="${f.id === S.filter}"><span>${esc(f.name)}</span></button>`);
+    const b = el(`<button class="eft ${f.id === S.filter ? 'on' : ''}" data-f="${esc(f.id)}" aria-pressed="${f.id === S.filter}"><span>${esc(f.name)}</span></button>`);
     const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
     if (src) try { drawPhoto(c.getContext('2d'), src, 0, 0, c.width, c.height, f.id); } catch { }
     b.prepend(c);
@@ -513,7 +756,7 @@ function buildTools() {
   $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
   $$('.stk').forEach((b) => b.onclick = async () => {
     const W = outCanvas.width, H = outCanvas.height; const k = { x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) };
-    if (b.dataset.u) { try { k.img = await muatGambar(b.dataset.u); } catch { return toast('Stikernya gagal dimuat'); } } else k.e = b.textContent;
+    if (b.dataset.u) { try { k.img = await muatGambar(b.dataset.u); k.url = b.dataset.u; } catch { return toast('Stikernya gagal dimuat'); } } else k.e = b.textContent;
     S.opt.stickers.push(k); S.sel = k; compose();
   });
   $('#sz').oninput = (e) => { $('#szv').textContent = e.target.value + '%'; if (S.sel && S.opt.stickers.includes(S.sel)) { S.sel.s = Math.round(outCanvas.width * (+e.target.value) / 100); recompose(); } };
@@ -598,6 +841,34 @@ async function premium() {
     return (proSesi = !!(await tawarPaket({ judul: 'HD-nya khusus paket berbayar', isi: 'Ambil Premium atau Eksklusif: foto HD penuh, Live berframe, GIF, foto satuan, bebas iklan.' })));
   } catch { toast('Paketmu gagal dicek, coba lagi'); return false; }
 }
+const HD_TRIAL = 'kb_guest_hd_used';
+async function bukaHd() {
+  const h = await hakSaya().catch(() => null);
+  if (h?.hd || h?.login || sudahLogin()) {
+    if (await premium()) menuPremium();
+    return;
+  }
+  const downloadTrial = async () => {
+    if (localStorage.getItem(HD_TRIAL)) return false;
+    const png = await canvasBlob(hasilAkhir(), 'image/png');
+    if (!png?.size) throw new Error('empty PNG');
+    download(png, fname('png'));
+    localStorage.setItem(HD_TRIAL, '1');
+    catat('unduh_pro');
+    toast(dlText('Unduhan HD gratis dimulai', 'Your free HD download has started'));
+    return true;
+  };
+  try {
+    if (await (navigator.locks ? navigator.locks.request(HD_TRIAL, downloadTrial) : downloadTrial())) return;
+  } catch { return toast(dlText('Unduhan HD gagal. Coba lagi.', 'HD download failed. Try again.')); }
+  if (!await confirmBox(dlText('Masuk untuk lanjut', 'Sign in to continue'),
+    dlText('Kamu sudah memakai satu unduhan HD gratis. Masuk untuk melihat paket HD.', 'You have used your free HD download. Sign in to view HD plans.'),
+    dlText('Masuk dengan Google', 'Sign in with Google'), dlText('Nanti', 'Later'))) return;
+  try {
+    const { loginGoogle } = await import('./akun.js');
+    if (await loginGoogle(undefined, { tetap: true }) && await premium()) menuPremium();
+  } catch { toast(dlText('Login Google gagal. Coba lagi.', 'Google sign-in failed. Try again.')); }
+}
 // Live & GIF: satu jatah kepakai per hasil foto. diam = jangan nawarin apa-apa kalau jatah habis.
 let lgSesi = false;
 async function bukaLiveGif(diam = false) {
@@ -625,7 +896,7 @@ async function habisLiveGif(h) {
 async function buatGif() {
   const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
   const W = 960, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
-  for (const sh of S.shots) { drawPhoto(g, sh, 0, 0, W, H, S.filter); const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256); gif.writeFrame(applyPalette(d, pal), W, H, { palette: pal, delay: 550 }); }
+  for (const sh of editShots()) { drawPhoto(g, sh, 0, 0, W, H, S.filter); const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256); gif.writeFrame(applyPalette(d, pal), W, H, { palette: pal, delay: 550 }); }
   gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
 }
 // Live berframe: klip tiap jepretan diputar barengan di slot frame, plus stiker & coretan.
@@ -691,7 +962,7 @@ async function fileHasil(hd, unduhanStandar) {
       : [[utama, 'hasil-foto.jpg']];
   }
   const out = sess.kind === 'strip' ? [[await canvasBlob(lembar4R(outCanvas)), 'hasil-foto-4r.png'], [await canvasBlob(outCanvas), 'strip-2r.png']] : [[await canvasBlob(outCanvas), 'hasil-foto.png']];
-  for (const [i, sh] of [...new Set(S.shots)].entries()) {
+  for (const [i, sh] of [...new Set(editShots())].entries()) {
     const c = document.createElement('canvas'); c.width = sh.naturalWidth || sh.videoWidth || sh.width; c.height = sh.naturalHeight || sh.videoHeight || sh.height;
     drawPhoto(c.getContext('2d'), sh, 0, 0, c.width, c.height, S.filter); out.push([await canvasBlob(c, 'image/jpeg', 1), `jepretan-${i + 1}.jpg`]);
   }
@@ -759,12 +1030,25 @@ async function initRoom() {
   room.on('peers', (list) => { const h = list.find((p) => p.host); if (h?.cap) sess.cap = h.cap; layout(); badge(); if (sess.host) room.send(state()); });
   room.on('stream', () => layout()); room.on('gone', (id) => { remoteVids.delete(id); toast('Ada yang cabut dari sesi'); });
   room.on('msg', (m) => {
+    const peer = room.peers.find(p => p.id === m.from);
+    if (m.t === 'edit-photo' && peer?.host) receivePhoto(m);
+    if (m.t === 'edit-request' && peer && sess.host && typeof m.request === 'string' && m.request.length === 36) sendSharedPhotos(m.from, m.request);
+    if (m.t === 'edit-state' && peer) receiveEdit(m);
     if (m.t === 'state' && !sess.host) { sess.kind = m.kind; sess.style = m.style; sess.cap = m.cap; sess.frame = m.frame; sess.couple = m.couple; sess.auto = m.auto; muatFrame(); badge(); layout(); }
+    if (m.t === 'state-request' && sess.host) room.send({ ...state(), to: m.from });
     if (m.t === 'go') { if (!$('#resView').classList.contains('hide')) backToCam(); runSession(m.timer, m.one); }
     if (m.t === 'retake') { backToCam(); toast('Temanmu balik ke kamera'); }
-    if (m.t === 'ulang') { if (!$('#resView').classList.contains('hide')) backToCam(); ulangFoto(m.i, m.timer); }
+    if (m.t === 'ulang') { if (!$('#resView').classList.contains('hide')) backToCam(true); ulangFoto(m.i, m.timer); }
   });
+  if (!sess.host) room.send({ t: 'state-request' });
   layout();
+  if (sess.host) {
+    const invite = modal(`<h3>Undang teman ke sesi foto</h3><p class="mute">Kirim link ini atau minta temanmu memasukkan kode undangan.</p>
+<p class="center"><strong class="pill">${esc(sess.code)}</strong></p>
+<div class="row jc"><button class="btn sm" id="copyInvite">Salin link</button><button class="btn sm" id="shareInvite">Bagikan</button><button class="btn pri sm" data-close>Lanjut ke kamera</button></div>`);
+    $('#copyInvite', invite.box).onclick = () => copyText(link);
+    $('#shareInvite', invite.box).onclick = () => shareSheet(link, `Foto bareng yuk di ${CFG.brand}! Kodenya: ${sess.code}`);
+  }
 }
 window.addEventListener('pagehide', () => room?.leave());
 badge(); layout(); applyFx(); panel(); tombol();
