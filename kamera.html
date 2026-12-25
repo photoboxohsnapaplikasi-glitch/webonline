@@ -37,7 +37,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 .ov .box.lbox{max-width:min(940px,100%);padding:22px}.lhd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.lhd h3{margin:0}.lhd p{margin:2px 0 0}.lnav{display:flex;gap:6px;flex:none}.lnav button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--bd);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:1.1rem}
 .lpv{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(168px,200px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;overscroll-behavior-x:contain}.lpc{scroll-snap-align:start;display:grid;gap:6px;padding:6px;border-radius:14px;border:2px solid var(--bd);background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left}.lpc:hover{border-color:#f3a9c4}.lpc.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,68,127,.2)}.lpc canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:9px;background:#f3e3ea}.lpc span{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:.86rem;padding:0 4px 2px}.lpc em{font-style:normal;font-size:.68rem;font-weight:800;color:#fff;background:var(--acc);border-radius:99px;padding:2px 7px}.lnote{margin:0 0 10px}
 @media(max-width:600px){.ov .box.lbox{padding:16px}.lpv{grid-auto-columns:minmax(140px,46%)}.lnav{display:none}}
-@media(max-width:860px){.booth{grid-template-columns:1fr}.fpan{order:2;position:static;grid-template-columns:minmax(0,110px) minmax(0,1fr);grid-template-areas:"pv h" "pv t" "pv x";align-items:start}.fph{grid-area:h}.fprev{grid-area:pv;padding:6px}.fprev canvas{max-height:200px}.fthumbs{grid-area:t;justify-content:flex-start}.fhint{grid-area:x;text-align:left}
+@media(max-width:860px){.booth{grid-template-columns:1fr}.fpan{order:2;position:static;grid-template-columns:minmax(0,110px) minmax(0,1fr);grid-template-areas:"pv h" "pv t" "pv x";align-items:start}.fph{grid-area:h}.fprev{grid-area:pv;padding:6px}.fprev canvas{max-height:200px}.fthumbs{grid-area:t;justify-content:flex-start}.fthumbs button{width:60px;min-height:44px}.fhint{grid-area:x;text-align:left}
  .sbtn{min-width:0;padding-inline:14px}}
 @media(max-width:1100px){.bmain{grid-template-columns:1fr}.ctl{padding:14px;gap:12px}.mulai{order:-1;margin-top:0}.cgb{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .svc h3{margin:2px 0 4px}
@@ -76,7 +76,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 #pv .sticker-hud [data-sticker-action="edit"]{left:100%;top:0}
 #pv .sticker-hud [data-sticker-action="duplicate"]{left:0;top:100%}
 #pv .sticker-hud [data-sticker-action="resize"]{left:100%;top:100%;cursor:nwse-resize}
-@media(max-width:520px){#pv .sticker-hud button{width:30px;height:30px}#pv .sticker-hud svg{width:16px;height:16px}}
+@media(max-width:520px){#pv .sticker-hud button{width:44px;height:44px}#pv .sticker-hud svg{width:18px;height:18px}.ctl .zoom button,.ctl .btn.sm,#retake{min-height:44px}}
 </style></head><body>
 <div id="flow"></div>
 <main class="cam" id="camView"><div class="booth">

@@ -536,8 +536,9 @@ function updateStickerHud() {
   const ratio = k.img ? k.img.naturalHeight / k.img.naturalWidth || 1 : 1;
   const width = k.t != null ? (k.w || k.s) + k.s * .25 : k.img ? k.s * (ratio > 1 ? 1 / ratio : 1) : k.s;
   const height = k.t != null ? k.s * 1.25 : k.img ? width * ratio : k.s;
-  const bw = Math.min(rect.width - 8, Math.max(52, width * sx + 8));
-  const bh = Math.min(rect.height - 8, Math.max(52, height * sy + 8));
+  const minBox = matchMedia('(max-width:520px)').matches ? 72 : 52;
+  const bw = Math.min(rect.width - 8, Math.max(minBox, width * sx + 8));
+  const bh = Math.min(rect.height - 8, Math.max(minBox, height * sy + 8));
   const cx = Math.max(bw / 2, Math.min(rect.width - bw / 2, k.x * sx));
   const cy = Math.max(bh / 2, Math.min(rect.height - bh / 2, k.y * sy));
   stickerHud.style.left = `${rect.left - parent.left + cx - bw / 2}px`;
@@ -828,11 +829,15 @@ function efekThumb(box) {
     box.append(b);
   }
 }
+const mobileEditTabs = matchMedia('(max-width:560px)');
+mobileEditTabs.addEventListener('change', () => {
+  $('#tools .etabs')?.setAttribute('aria-orientation', mobileEditTabs.matches ? 'horizontal' : 'vertical');
+});
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
   const tabs = k === 'instant' ? ['Efek', 'Stiker', 'Coret', 'Teks', 'Latar', 'Caption', 'Tanggal'] : ['Efek', 'Stiker', 'Coret', 'Teks'];
   const IK = { Efek: 'wand', Stiker: 'star', Coret: 'edit', Teks: 'type', Latar: 'palette', Caption: 'edit', Tanggal: 'cal' };
-  t.innerHTML = `<h3>Edit fotomu</h3><div class="ed"><div class="etabs" role="tablist" aria-orientation="vertical">${tabs.map((x, i) => `<button class="etab ${i ? '' : 'on'}" role="tab" aria-selected="${!i}" data-tab="${x}">${ic(IK[x])}<span>${x}</span></button>`).join('')}</div><div class="epan">
+  t.innerHTML = `<h3>Edit fotomu</h3><div class="ed"><div class="etabs" role="tablist" aria-orientation="${mobileEditTabs.matches ? 'horizontal' : 'vertical'}">${tabs.map((x, i) => `<button class="etab ${i ? '' : 'on'}" role="tab" aria-selected="${!i}" data-tab="${x}">${ic(IK[x])}<span>${x}</span></button>`).join('')}</div><div class="epan">
 <div data-p="Efek"><div class="efg" id="rF"></div></div>
 <div data-p="Stiker" class="hide"><p class="small mute">${dlText('Tap stiker buat nambah. Tap stiker di foto untuk hapus, edit, duplikat, atau ubah ukuran. Seret untuk geser.', 'Tap a sticker to add it. Tap it on the photo to delete, edit, duplicate, or resize. Drag to move it.')}</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
 <div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
@@ -844,6 +849,7 @@ function buildTools() {
   S.drawing = false;
   const drawToggle = $('#dr', t);
   $$('[data-tab]', t).forEach((b) => b.onclick = () => {
+    if (mobileEditTabs.matches) b.scrollIntoView({block: 'nearest', inline: 'nearest'});
     if (b.dataset.tab !== 'Coret' && S.drawing) {
       S.drawing = false;
       drawToggle.checked = false;
