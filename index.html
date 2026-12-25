@@ -95,6 +95,7 @@ main .sec{padding-top:88px;padding-bottom:88px}
 .ri canvas,.ri img{height:280px;width:auto;border-radius:6px;box-shadow:0 18px 34px -16px rgba(43,18,32,.35);display:block;margin-bottom:12px;transition:translate .5s var(--ease),rotate .5s var(--ease)}
 a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 #spot>p{margin:0;width:100%;padding:22px 24px;border:1px solid var(--hair);border-radius:18px;background:var(--card)}
+#spot.is-moving{scroll-snap-type:none;scroll-behavior:auto}
 /* 5. pojok seru: grid garis */
 .tiles5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
 .tile5{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:4px;min-height:210px;padding:24px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);text-decoration:none;color:inherit;transition:color .4s var(--ease)}
@@ -404,6 +405,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
 import './js/hero-tracking.js';
+import {startSpotMarquee} from './js/spot-marquee.js';
 import { gerak } from './js/motion-ui.js';
 import {$,loadImg} from './js/common.js';import {CFG} from './js/config.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';
 function shot(i){const c=document.createElement('canvas');c.width=640;c.height=680;const g=c.getContext('2d'),me=i%2===0,k=i>>1;
@@ -614,4 +616,4 @@ setP.then(async settings => {
     card.querySelector('ul').replaceChildren(...items);
   });
 }).catch(() => {});
-(async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>
+(async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}startSpotMarquee(box)}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>
