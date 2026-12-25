@@ -619,12 +619,13 @@ async function jpegStandar(canvas) {
 const sudahLogin = () => localStorage.getItem('kb_login') === '1';
 // Akun mengambil foto lewat QR. Tamu mengunduh JPEG dan menyimpan salinan cloud.
 async function unduhStandar() {
-  const g = await gerbang(); if (!g) return; catat(g === 'pro' ? 'unduh_pro' : 'unduh'); pajang();
-  if (sudahLogin()) return bukaQr();
+  const g = await gerbang(); if (!g) return; catat(g === 'pro' ? 'unduh_pro' : 'unduh');
+  if (sudahLogin()) { pajang(); return bukaQr(); }
   let foto;
   try { foto = await jpegStandar(hasilAkhir()); }
   catch { return toast('Foto standar gagal disiapkan. Coba lagi.'); }
   download(foto, fname('jpg'));
+  pajang(foto);
   toast('Foto diunduh. Lagi nyimpen salinan ke cloud…');
   const link = await simpanCloud(true, foto);
   toast(link ? 'Salinan tersimpan di cloud. Login untuk lihat di Gallery.' : 'File sudah diunduh, tapi salinan cloud gagal. Coba unduh lagi.', 5000);
@@ -716,12 +717,14 @@ ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id
 $('#saveMenu').onclick = menuSimpan;
 // Pajang di web: cuma kalau dicentang customer, lalu masuk antrean persetujuan admin
 let dipajang = false;
-async function pajang() {
+async function pajang(unduhanStandar) {
   if (dipajang || !$('#pjg')?.checked) return; dipajang = true;
   try {
+    const link = await simpanCloud(true, unduhanStandar);
+    const galeriId = link ? new URL(link).searchParams.get('g') : null;
     const k = Math.min(1, 1400 / Math.max(outCanvas.width, outCanvas.height)), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height);
     const url = await upload(await canvasBlob(c, 'image/jpeg', .88), 'sorotan');
-    await putItem('pajang', { url, nama: (localStorage.kb_nama || 'Anonim').slice(0, 24), cap: '' });
+    await putItem('pajang', { url, nama: (localStorage.kb_nama || 'Anonim').slice(0, 24), cap: '', ...(galeriId ? { galeri_id: galeriId } : {}) });
     localStorage.kb_nspot = (+localStorage.kb_nspot || 0) + 1; toast('Fotomu dikirim ke admin. Tampil di beranda kalau udah di-approve');
   } catch { dipajang = false; }
 }

@@ -411,7 +411,7 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 <div id="ftr"></div>
 <script type="module">import './js/common.js';
 import './js/hero-tracking.js';
-import {startSpotMarquee} from './js/spot-marquee.js';
+import {startSpotGallery} from './js/spot-gallery.js';
 import { gerak } from './js/motion-ui.js';
 import {$,loadImg} from './js/common.js';import {CFG} from './js/config.js';import {STRIPS,renderStrip,renderInstant} from './js/frames.js';
 function shot(i){const c=document.createElement('canvas');c.width=640;c.height=680;const g=c.getContext('2d'),me=i%2===0,k=i>>1;
@@ -622,4 +622,4 @@ setP.then(async settings => {
     card.querySelector('ul').replaceChildren(...items);
   });
 }).catch(() => {});
-(async()=>{const box=$('#spot');try{const {listItems}=await import('./js/awan.js');const l=await listItems('sorotan',12);if(!l.length){box.innerHTML='<p class="mute">Masih sepi nih. Jadi yang pertama mejeng di sini, yuk.</p>';return}box.innerHTML='';for(const it of l){const d=document.createElement('div');d.className='ri';const im=new Image();im.loading='lazy';im.decoding='async';im.src=it.data.url;im.alt='Foto kiriman '+(it.data.nama||'anak Snap');d.append(im);const b=document.createElement('b');b.textContent=it.data.nama||'Tanpa nama';d.append(b);box.append(d)}startSpotMarquee(box)}catch{box.innerHTML='<p class="mute">Dinding Snap sedang tidak bisa dibuka.</p>'}})();</script><script type="module" src="js/teks.js"></script></body></html>
+startSpotGallery($('#spot'));</script><script type="module" src="js/teks.js"></script></body></html>

@@ -17,6 +17,20 @@ export async function listItems(kind, limit = 40) {
   const sb = await supa(); const { data, error } = await sb.from('kb_items').select('id,data,created_at').eq('kind', kind).order('created_at', { ascending: false }).limit(limit);
   if (error) throw error; return data || [];
 }
+// Always fetch the public wall from the database so removals cannot be served from cache.
+export async function listPublicSpots(limit = 12) {
+  const url = new URL(CFG.supabaseUrl + '/rest/v1/kb_items');
+  url.searchParams.set('select', 'id,data,created_at');
+  url.searchParams.set('kind', 'eq.sorotan');
+  url.searchParams.set('order', 'created_at.desc');
+  url.searchParams.set('limit', String(limit));
+  const response = await fetch(url, {
+    cache: 'no-store',
+    headers: { apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` },
+  });
+  if (!response.ok) throw new Error('Gagal memuat foto yang tayang');
+  return response.json();
+}
 export async function upload(blob, folder = 'u') {
   const sb = await supa(); const ext = (blob.type.split('/')[1] || 'bin').split(';')[0];
   const path = `${folder}/${Date.now().toString(36)}-${uid(10)}.${ext}`;

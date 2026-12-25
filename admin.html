@@ -522,7 +522,18 @@ function isiGaleri(){const q=$('#gQ').value.trim().toLowerCase(),hari=+$('#gP').
 ['#gQ','#gP'].forEach(k=>$(k).oninput=isiGaleri);$('#gR').onclick=drive;$('#dBuka').onclick=()=>$('#dPnl').classList.toggle('hide');
 $('#gl').onclick=async e=>{const q=e.target.closest('[data-gq]'),h=e.target.closest('[data-gh]');
  if(q){const g=galeriData.find(x=>x.id===q.dataset.gq),u=linkGaleri(g.id);const m=modal(`<h3 class="center">Scan buat ambil fotomu</h3><img src="${await gambarQR(u,10)}" alt="QR" style="width:min(340px,86%);display:block;margin:10px auto;image-rendering:pixelated"><p class="small mute center">${tgl(g.dibuat)} · ${g.files.length} file (${g.files.map(f=>f.mime.startsWith('video')?'Live':f.mime==='image/gif'?'GIF':'foto').filter((v,i,a)=>a.indexOf(v)===i).join(', ')})</p><div class="row jc"><button class="btn sm" id="qL">${ic('copy')}Salin link</button><button class="btn sm pri" data-close>Tutup</button></div>`);$('#qL',m.box).onclick=()=>copyText(u)}
- if(h&&await confirmBox('Hapus hasil foto?','File di IDrive ikut terhapus dan QR-nya tidak bisa dibuka lagi.','Hapus')){try{await admin.galeriHapus(h.dataset.gh);toast('Dihapus')}catch{toast('Gagal menghapus')}drive()}};
+ if(h&&await confirmBox('Hapus hasil foto?','File di IDrive ikut terhapus, QR tidak bisa dibuka lagi, dan foto yang tertaut di beranda ikut ditarik.','Hapus')){
+  const id=h.dataset.gh;let terhapus=false;
+  try{
+   await admin.galeriHapus(id);terhapus=true;
+   const pajang=await admin.pajang()||[];
+   const terkait=pajang.filter(f=>f.data?.galeri_id===id);
+   const hasil=await Promise.allSettled(terkait.map(f=>admin.pajangAtur(f.id,'hapus')));
+   if(hasil.some(r=>r.status==='rejected'||r.value!==true))throw new Error('Foto beranda gagal ditarik');
+   toast(terkait.length?'Gallery dan foto beranda dihapus':'Gallery dihapus. Foto lama yang masih tayang bisa dihapus lewat Pajang foto.',5000);
+  }catch{toast(terhapus?'Gallery terhapus, tapi sinkronisasi beranda gagal. Cek Pajang foto.':'Gagal menghapus',5000)}
+  drive();
+ }};
 const tesDrive=async()=>{const b=$('#dTes');b.disabled=true;try{await admin.driveTes();toast('Tersambung ke IDrive')}catch(e){toast(e.message||'Belum tersambung')}b.disabled=false;drive()};
 $('#dTes').onclick=tesDrive;
 $('#dSimpan').onclick=async()=>{const p={endpoint:$('#dEp').value,region:$('#dRg').value,bucket:$('#dBk').value,akses:$('#dAk').value,rahasia:$('#dSk').value,masa:$('#dMs').value};if(!p.endpoint.trim()||!p.bucket.trim()||!p.akses.trim())return toast('Endpoint, bucket, dan Access Key wajib diisi');

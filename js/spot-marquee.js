@@ -1,8 +1,12 @@
 // Auto-scroll the public photo reel while keeping native touch and wheel scrolling.
 export function startSpotMarquee(box) {
-  if (!box?.querySelector('.ri')) return;
+  if (!box?.querySelector('.ri')) return () => {};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const originals = [...box.querySelectorAll(':scope > .ri')];
+  const controls = new AbortController();
+  let disposed = false;
+  let intersectionObserver;
+  let resizeObserver;
   let prepared = false;
   let visible = false;
   let pauseUntil = 0;
@@ -23,7 +27,7 @@ export function startSpotMarquee(box) {
   };
   const tick = now => {
     frame = 0;
-    if (!visible || document.hidden || reduced.matches || !box.isConnected) return;
+    if (disposed || !visible || document.hidden || reduced.matches || !box.isConnected) return;
     if (!previous) previous = now;
     const interacting = now < pauseUntil || box.contains(document.activeElement);
     if (interacting) {
@@ -50,14 +54,14 @@ export function startSpotMarquee(box) {
     previous = now;
     frame = requestAnimationFrame(tick);
   };
-  const resume = () => { if (prepared && visible && !frame && !reduced.matches && !document.hidden) frame = requestAnimationFrame(tick); };
+  const resume = () => { if (!disposed && prepared && visible && !frame && !reduced.matches && !document.hidden) frame = requestAnimationFrame(tick); };
   const pauseBriefly = () => { pauseUntil = performance.now() + 1800; };
 
-  box.addEventListener('pointerdown', pauseBriefly);
-  box.addEventListener('touchstart', pauseBriefly, {passive: true});
-  box.addEventListener('wheel', event => { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseBriefly(); }, {passive: true});
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else resume(); });
-  reduced.addEventListener('change', () => { if (reduced.matches) stop(); else prepare(); });
+  box.addEventListener('pointerdown', pauseBriefly, {signal: controls.signal});
+  box.addEventListener('touchstart', pauseBriefly, {passive: true, signal: controls.signal});
+  box.addEventListener('wheel', event => { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseBriefly(); }, {passive: true, signal: controls.signal});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else resume(); }, {signal: controls.signal});
+  reduced.addEventListener('change', () => { if (reduced.matches) stop(); else prepare(); }, {signal: controls.signal});
 
   async function prepare() {
     if (prepared || reduced.matches) return;
@@ -66,7 +70,7 @@ export function startSpotMarquee(box) {
       originals[0].querySelector('img')?.decode?.().catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 1200)),
     ]);
-    if (!box.isConnected) return;
+    if (disposed || !box.isConnected) return;
     if (reduced.matches) { prepared = false; return; }
 
     const duplicate = card => {
@@ -80,6 +84,7 @@ export function startSpotMarquee(box) {
     originals.slice(1).forEach(duplicate);
     let copies = originals.length;
     const resize = () => {
+      if (disposed || !box.isConnected) return;
       position = box.scrollLeft;
       cycle = firstCopy.offsetLeft - originals[0].offsetLeft;
       if (cycle <= 0) return;
@@ -92,20 +97,28 @@ export function startSpotMarquee(box) {
     };
     resize();
     if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(([entry]) => {
+      intersectionObserver = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         if (visible) resume(); else stop();
       }, {threshold: .05});
-      observer.observe(box);
+      intersectionObserver.observe(box);
     } else { visible = true; resume(); }
     if ('ResizeObserver' in window) {
-      const observer = new ResizeObserver(resize);
-      observer.observe(box);
-      observer.observe(firstCopy);
-      originals.forEach(card => observer.observe(card));
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(box);
+      resizeObserver.observe(firstCopy);
+      originals.forEach(card => resizeObserver.observe(card));
     }
-    else addEventListener('resize', resize, {passive: true});
+    else addEventListener('resize', resize, {passive: true, signal: controls.signal});
   }
 
   prepare();
+  return () => {
+    disposed = true;
+    stop();
+    controls.abort();
+    intersectionObserver?.disconnect();
+    resizeObserver?.disconnect();
+    box.classList.remove('is-moving');
+  };
 }
