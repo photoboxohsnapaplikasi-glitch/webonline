@@ -231,7 +231,7 @@
   position: relative;
   isolation: isolate;
 }
-.hero-area:has(> .natal-dekorasi) > .hero { position: relative; z-index: 1 }
+.hero-area:has(> .natal-dekorasi) > .hero { position: relative }
 .natal-dekorasi {
   position: absolute;
   inset: 0;
@@ -255,9 +255,14 @@
 .natal-sudut-bawah img { position: absolute; bottom: 0; filter: drop-shadow(0 6px 9px #2b181a2b) }
 .natal-cemara { width: 66%; left: 0 }
 .natal-salju { width: 69%; right: 0; clip-path: inset(0 10% 0 0) }
+.natal-lapis-kiri { width: 39%; left: 49%; opacity: .55 }
+.natal-lapis-kado { width: 31%; left: 1%; opacity: .72 }
 .natal-pohon { width: 73%; right: 0 }
 .natal-kado { width: 45%; left: 0 }
 .natal-terompet { width: 42%; left: 16%; bottom: 7% !important; transform: rotate(-13deg) }
+.natal-lapis-kanan { width: 39%; left: 0; opacity: .55 }
+.natal-sisi { position: absolute; inset: 0 }
+.natal-isi-sisi { position: absolute; left: var(--x); top: var(--y); width: 19px; opacity: .55 }
 .natal-kembang-api { position: absolute; inset: 0 }
 .natal-api { position: absolute; width: 96px; opacity: .85 }
 .natal-api-satu { top: 22%; left: 5% }
@@ -308,15 +313,17 @@
   .natal-bawah-kiri .natal-cemara { width: 78% }
   .natal-bawah-kiri .natal-salju { width: 56%; right: 70px }
 }
-@media (max-width:600px) {
+@media (max-width:1023px) {
   .natal-sudut-atas { width: 120px; height: 85px; opacity: .9 }
   .natal-sudut-kiri { left: -108px }
   .natal-sudut-kanan { right: -9px; top: 3px }
   .natal-gantung { width: calc(var(--ukuran) * .43); top: calc(var(--y) * .5) }
+  .natal-gantung:nth-child(n+4) { display: none }
   .natal-sudut-bawah { width: 115px; height: 115px }
   .natal-bawah-kiri { left: -48px }
   .natal-bawah-kanan { right: -48px }
   .natal-api { width: 45px }
+  .natal-lapis-kiri, .natal-lapis-kanan, .natal-lapis-kado, .natal-sisi { display: none }
   .natal-partikel, .natal-partikel-statis {
     mask-image: linear-gradient(90deg, #000, transparent 19% 81%, #000);
   }
@@ -324,4 +331,66 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .natal-bergerak .natal-dekorasi img, .natal-bergerak img { animation: none }
+}
+
+.hero-area:has(> .musim-dekorasi) { position: relative; isolation: isolate }
+.hero-area:has(> .musim-dekorasi) > .hero { position: relative }
+@media (min-width:601px) {
+  .hero-area:has(> :is(.natal-dekorasi, .musim-dekorasi)) .stage { z-index: 3 }
+}
+.musim-dekorasi {
+  position: absolute; inset: 0; z-index: 2; overflow: clip;
+  pointer-events: none; user-select: none;
+}
+.musim-dekorasi img { display: block; height: auto; pointer-events: none }
+.musim-atas { position: absolute; top: -9px; width: clamp(250px, 20vw, 350px); height: 175px }
+.musim-atas-kiri { left: -8px }
+.musim-atas-kanan { right: -8px; top: -35px }
+.musim-renteng { width: 100%; filter: drop-shadow(0 5px 8px #271c2026) }
+.musim-gantung {
+  position: absolute; top: var(--y); left: var(--x); width: var(--w);
+  transform-origin: 50% 0; filter: drop-shadow(0 4px 5px #271c2038);
+}
+.musim-bawah { position: absolute; bottom: 0; width: clamp(260px, 23vw, 330px); height: 350px }
+.musim-bawah-kiri { left: 0 }
+.musim-bawah-kanan { right: 0 }
+.musim-bawah img { position: absolute; bottom: 0; filter: drop-shadow(0 6px 9px #271c202b) }
+.musim-utama { width: 66%; left: 0 }
+.musim-pelengkap { width: 39%; left: 33%; opacity: .75 }
+.musim-pelengkap-1 { width: 43%; left: 55%; opacity: .9 }
+.musim-pelengkap-2 { bottom: 13% !important; width: 34%; left: 28%; opacity: .72 }
+.musim-pelengkap-3 { bottom: 4% !important; width: 26%; left: 14%; opacity: .58 }
+.musim-bawah-kanan .musim-utama { right: 0; left: auto }
+.musim-bawah-kanan .musim-pelengkap-1 { left: 3% }
+.musim-bawah-kanan .musim-pelengkap-2 { left: 37% }
+.musim-bawah-kanan .musim-pelengkap-3 { left: 59% }
+.musim-bendera { opacity: 1 !important; transform: none !important; animation: none !important }
+.musim-sisi { position: absolute; top: var(--y); width: var(--w); opacity: .55; transform: rotate(var(--putar)) }
+.musim-sisi-kiri { left: clamp(8px, 4vw, 70px) }
+.musim-sisi-kanan { right: clamp(8px, 4vw, 70px) }
+.musim-bergerak .musim-gantung { animation: natal-ayun var(--durasi) ease-in-out var(--tunda) infinite alternate }
+.musim-bergerak .musim-pelengkap:not(.musim-bendera) { animation: natal-apung 7.5s ease-in-out infinite }
+.musim-bergerak .musim-pelengkap:nth-child(even) { animation-duration: 9s; animation-delay: -2s }
+.musim-tenang .musim-sisi { opacity: .32 }
+.musim-tenang .musim-pelengkap-3 { opacity: .35 }
+@media (min-width:601px) and (max-width:1500px) {
+  .musim-bawah { width: 260px }
+  .musim-bawah-kiri { left: -126px }
+  .musim-bawah-kanan { right: -126px }
+}
+@media (max-width:1023px) {
+  .musim-atas { width: 120px; height: 80px; top: 2px }
+  .musim-atas-kiri { left: -106px }
+  .musim-atas-kanan { right: -10px; top: 2px }
+  .musim-gantung { top: calc(var(--y) * .4); left: calc(var(--x) * .65); width: calc(var(--w) * .45) }
+  .musim-gantung:nth-child(n+4) { display: none }
+  .musim-bawah { width: 100px; height: 110px }
+  .musim-bawah-kiri { left: -45px }
+  .musim-bawah-kanan { right: -45px }
+  .musim-utama { width: 80% }
+  .musim-pelengkap { display: none !important }
+  .musim-sisi { display: none !important }
+}
+@media (prefers-reduced-motion:reduce) {
+  .musim-bergerak img { animation: none }
 }

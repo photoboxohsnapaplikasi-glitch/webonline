@@ -270,6 +270,10 @@ export async function terapkanTema(settings) {
    action = pasangNatal(hero, animasiAktif);
    if (!action || !animasiAktif) return;
  } else {
+   if (theme.id !== 'batik') {
+     const {pasangDekorasiTema} = await import('./tema-dekorasi.js');
+     pasangDekorasiTema(hero, theme.id, preview?.[3] !== 'diam');
+   }
    const scene = document.createElement('div');
    scene.className = 'season-scenery';
    scene.setAttribute('aria-hidden', 'true');
