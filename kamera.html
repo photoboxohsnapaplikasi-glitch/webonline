@@ -81,6 +81,13 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 #pv .sticker-hud [data-sticker-action="duplicate"]{left:0;top:100%}
 #pv .sticker-hud [data-sticker-action="resize"]{left:100%;top:100%;cursor:nwse-resize}
 @media(max-width:520px){#pv .sticker-hud button{width:44px;height:44px}#pv .sticker-hud svg{width:18px;height:18px}.ctl .zoom button,.ctl .btn.sm,#retake{min-height:44px}}
+.edit-scroll-tip{display:none}
+@media(max-width:760px) and (pointer:coarse){
+  .edit-scroll-tip{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin-top:8px}
+  .edit-scroll-tip .btn{min-height:44px}
+  #tools,#sharedStatus{scroll-margin-top:96px}
+}
+#cetakV #pv2{display:block;box-shadow:none;width:auto;height:auto;max-width:100%;max-height:70vh;margin-inline:auto;border-radius:6px}
 </style></head><body>
 <div id="flow"></div>
 <main class="cam" id="camView"><div class="booth">
@@ -106,10 +113,10 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
  <div class="card inv hide" id="invite"><div class="row between"><div><h3 style="margin:0" id="invT">Ajak dia join sesi ini</h3><span class="mute small"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Private, cuma yang punya link atau kode</span></div><span class="codebox" id="code"></span></div><div class="row" style="margin-top:12px"><button class="btn sm pri" id="cpLink">Copy link undangan</button><button class="btn sm" id="shLink">Share</button><span class="mute small" id="who"></span></div></div>
 </main>
 <main class="cam hide" id="resView" style="max-width:1020px">
- <div id="editV"><div class="phead center" style="justify-items:center"><h1>Saatnya <span class="hand">dihias</span></h1><p>Tap stikernya, geser sesukamu. Bikin se-estetik mungkin.</p></div>
+ <div id="editV"><div class="phead center" style="justify-items:center"><h1>Saatnya <span class="hand">dihias</span></h1><p>Tap stikernya, geser sesukamu. Bikin se-estetik mungkin.</p><div class="edit-scroll-tip"><span id="editScrollTip" class="small mute">Scroll ke bawah untuk edit</span><button class="btn sm" type="button" id="jumpToEdit">Ke alat edit ↓</button></div></div>
  <div class="res rev"><div class="col"><div class="card" id="tools"></div></div><div class="pv"><div id="pv"></div><div class="row jc" style="margin-top:12px"><button class="btn sm" id="retake"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg> Foto ulang</button><button class="btn pri" id="next">Udah cakep, lanjut</button></div></div></div></div>
  <div id="cetakV" class="hide"><div class="phead center" style="justify-items:center"><h2 class="as-h1">Fotomu <span class="hand">jadi nih!</span></h2><p>Mau di-save, dicetak, atau dua-duanya? Bebas.</p></div>
- <div class="res"><div class="pv"><img id="pv2" alt="Hasil foto" style="max-width:100%;max-height:70vh;border-radius:6px"><div class="row jc mobile-result-actions" style="margin-top:12px"><button class="btn sm" id="backEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Edit lagi</button><button class="btn pri" type="button" id="saveMobile" data-ic="download">Download</button></div></div>
+ <div class="res"><div class="pv"><canvas id="pv2" role="img" aria-label="Hasil foto"></canvas><div class="row jc mobile-result-actions" style="margin-top:12px"><button class="btn sm" id="backEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Edit lagi</button><button class="btn pri" type="button" id="saveMobile" data-ic="download">Download</button></div></div>
  <div class="col">
   <label class="card pjg" for="pjg"><input type="checkbox" id="pjg" checked><span><b>Boleh dipajang di web Oh Snap</b><small class="mute">Pas kamu save, fotomu dikirim ke admin dulu. Tampil di beranda cuma kalau di-approve. Nggak mau? Hapus centangnya.</small></span></label>
   <div class="card act svc"><div><span class="eyebrow">Save ke HP</span><h3>Download hasil foto</h3><p class="mute small">Pilih Standar (gratis, JPEG maks 6 MB) atau HD. Kalau login, kamu bisa ambil lewat QR dan buka lagi di Gallery dashboard.</p></div><button class="btn pri" id="saveMenu" data-ic="download">Download</button></div>

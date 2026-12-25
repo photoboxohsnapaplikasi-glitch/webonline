@@ -47,9 +47,10 @@ function jepretHD() { // jepretan langsung dari kamera di resolusi asli (maks. 1
   if (S.latar === 'none') return r;
   const c = document.createElement('canvas'); c.width = W; c.height = H; composite(c.getContext('2d'), r, S.latar, performance.now()); return c;
 }
-let lastFrame = 0;
+let lastFrame = 0, editorOpen = false;
 function loop(t) {
-  if (camOn && vid.readyState >= 2 && t - lastFrame >= 32) {
+  const interval = editorOpen && !kr ? 250 : 32;
+  if (camOn && vid.readyState >= 2 && t - lastFrame >= interval) {
     lastFrame = t;
     bingkai(rctx, PW, PH);
     if (S.latar === 'none') mctx.drawImage(raw, 0, 0); else composite(mctx, raw, S.latar, t);
@@ -368,9 +369,9 @@ $('#retakeOne').onclick = () => {
 $('#done').onclick = () => { if (lengkap() && !S.busy) showResult(); };
 
 /* ---------- hasil ---------- */
-let outCanvas, previewCanvas, previewBase, base, raf = 0, outputDirty = true;
+let outCanvas, previewCanvas, previewBase, outputScale, raf = 0, outputDirty = true;
 let editMode = null, editChoice = null, sharedEdit = null, sharedPhotos = null;
-let editTimer = 0, editSignature = '', editRevision = 0;
+let editTimer = 0, editSignature = '', editRevision = 0, sentFromSignature = '';
 let photoRequest = null, photoRetry = 0, photoEpoch = 0;
 const pendingPhotoPeers = new Map();
 const sharedPhotoCache = new Map();
@@ -380,6 +381,8 @@ const editShots = () => editMode === 'shared' && sharedPhotos ? sharedPhotos : S
 
 function resetSharedEdit() {
   clearTimeout(editTimer);
+  editTimer = 0;
+  sentFromSignature = '';
   clearTimeout(photoRetry);
   editChoice?.close();
   editChoice = null;
@@ -412,7 +415,7 @@ function packEdit() {
   const { stickers, ...options } = S.opt;
   return { filter: S.filter, options: { ...options, stickers: stickers.map(sticker => {
     sticker.id ||= crypto.randomUUID();
-    const { img, ...data } = sticker;
+    const { img, w, ...data } = sticker;
     return data;
   }) } };
 }
@@ -425,38 +428,41 @@ function shareEdit() {
     const data = packEdit();
     const signature = JSON.stringify(data);
     if (signature === editSignature) return;
+    sentFromSignature = editSignature;
     editSignature = signature;
-    sharedEdit = { t: 'edit-state', rev: ++editRevision, from: room.id, data };
+    sharedEdit = { t: 'edit-state', rev: ++editRevision, from: room.id, data: JSON.parse(signature) };
     room.send(sharedEdit);
   }, 180);
 }
 
-async function applySharedEdit(update, localChanges = null) {
+function applySharedEdit(update, localChanges) {
   if (editMode !== 'shared' || !sharedPhotos || !outCanvas || !update) return;
-  const { filter, options } = update.data;
-  const selectedId = S.sel?.id, textId = txEdit?.id;
-  let stickers = await Promise.all(options.stickers.map(async sticker => {
-    if (!sticker.url || !SESI.stiker.some(group => group.gambar.includes(sticker.url))) return sticker;
-    return { ...sticker, img: await muatGambar(sticker.url).catch(() => null) };
-  }));
-  if (update !== sharedEdit || editMode !== 'shared') return;
-  if (localChanges) {
-    const changed = new Map(localChanges.changed.map(sticker => [sticker.id, sticker]));
-    stickers = stickers.filter(sticker => !localChanges.removed.has(sticker.id));
-    stickers = stickers.map(sticker => changed.get(sticker.id) || sticker);
-    const present = new Set(stickers.map(sticker => sticker.id));
-    for (const sticker of localChanges.changed) if (!present.has(sticker.id)) stickers.push(sticker);
-  }
+  const remote = update.data;
+  const { filter, options } = localChanges || remote;
+  const existing = new Map(S.opt.stickers.map(sticker => [sticker.id, sticker]));
+  const stickers = options.stickers.map(data => {
+    const sticker = existing.get(data.id) || {};
+    if (sticker.url !== data.url) delete sticker.img;
+    Object.assign(sticker, data);
+    if (data.url && !sticker.img && SESI.stiker.some(group => group.gambar.includes(data.url))) {
+      muatGambar(data.url).then(img => {
+        if (sticker.url !== data.url || !S.opt.stickers.includes(sticker)) return;
+        sticker.img = img;
+        compose(false);
+      }).catch(() => {});
+    }
+    return sticker;
+  });
   const { bg, pattern, caption, showDate, loc, strokes } = options;
   const baseChanged = filter !== S.filter || (sess.kind === 'instant' &&
     (bg !== S.opt.bg || pattern !== S.opt.pattern || caption !== S.opt.caption || showDate !== S.opt.showDate || loc !== S.opt.loc));
-  Object.assign(S.opt, { bg, pattern, caption, showDate, loc, strokes, stickers });
+  Object.assign(S.opt, { bg, pattern, caption, showDate, loc, strokes: structuredClone(strokes), stickers });
   S.filter = filter;
-  S.sel = stickers.find(sticker => sticker.id === selectedId) || null;
-  txEdit = stickers.find(sticker => sticker.id === textId) || null;
-  editSignature = JSON.stringify(update.data);
-  if (baseChanged) render(); else compose();
-  if (!$('#cetakV').classList.contains('hide')) scheduleResultPreview();
+  if (!stickers.includes(S.sel)) S.sel = null;
+  if (!stickers.includes(txEdit)) txEdit = null;
+  editSignature = JSON.stringify(remote);
+  if (baseChanged) render(false); else compose(false);
+  if (localChanges) shareEdit();
   $$('#rF [data-f]').forEach(button => {
     const selected = button.dataset.f === S.filter;
     button.classList.toggle('on', selected);
@@ -470,38 +476,76 @@ async function applySharedEdit(update, localChanges = null) {
 }
 
 function receiveEdit(message) {
-  const { rev, from, data } = message;
+  const { rev, from } = message;
+  let { data } = message;
   if (!Number.isSafeInteger(rev) || rev < 1 || !FILTERS.some(filter => filter.id === data?.filter) ||
       !Array.isArray(data.options?.stickers) || !Array.isArray(data.options.strokes)) return;
   if (sharedEdit && (rev < sharedEdit.rev || (rev === sharedEdit.rev && from <= sharedEdit.from))) return;
-  let localChanges = null;
-  if (editTimer && sharedEdit) {
-    const previous = new Map(sharedEdit.data.options.stickers.map(sticker => [sticker.id, sticker]));
-    const current = packEdit().options.stickers;
-    const currentIds = new Set(current.map(sticker => sticker.id));
-    localChanges = {
-      changed: current.filter(sticker => JSON.stringify(sticker) !== JSON.stringify(previous.get(sticker.id)))
-        .map(sticker => S.opt.stickers.find(item => item.id === sticker.id)),
-      removed: new Set([...previous.keys()].filter(id => !currentIds.has(id))),
-    };
+  data = { ...data, options: { ...data.options, stickers: data.options.stickers.map(({ w, ...sticker }, index) => ({
+    ...sticker, id: sticker.id || `${from}-${index}`,
+  })) } };
+  message = { ...message, data };
+  let merged;
+  const collision = sharedEdit?.from === room.id && rev === sharedEdit.rev;
+  const baseline = collision ? sentFromSignature : editSignature;
+  if ((editTimer || collision) && baseline && sharedPhotos) {
+    const previous = JSON.parse(baseline);
+    const current = packEdit();
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const stickers = new Map(data.options.stickers.map(sticker => [sticker.id, sticker]));
+    const before = new Map(previous.options.stickers.map(sticker => [sticker.id, sticker]));
+    const now = new Map(current.options.stickers.map(sticker => [sticker.id, sticker]));
+    for (const [id, sticker] of now) {
+      if (!same(sticker, before.get(id)) && (!collision || same(stickers.get(id), before.get(id)))) stickers.set(id, sticker);
+    }
+    for (const [id, sticker] of before) {
+      if (!now.has(id) && (!collision || same(stickers.get(id), sticker))) stickers.delete(id);
+    }
+    const options = { ...data.options, stickers: [...stickers.values()] };
+    for (const key of ['bg', 'pattern', 'caption', 'showDate', 'loc', 'strokes']) {
+      if (!same(current.options[key], previous.options[key]) &&
+          (!collision || same(data.options[key], previous.options[key]))) options[key] = current.options[key];
+    }
+    const filter = current.filter !== previous.filter && (!collision || data.filter === previous.filter) ?
+      current.filter : data.filter;
+    merged = { filter, options };
   }
   clearTimeout(editTimer);
+  editTimer = 0;
   editRevision = Math.max(rev, editRevision);
   sharedEdit = message;
-  applySharedEdit(message, localChanges);
+  applySharedEdit(message, merged);
 }
 
 // Host supplies the same stills to all shared editors. Photos stay within the live room.
 const PHOTO_CHUNK = 48_000;
+let nextPhotoChunk = 0;
 function sharedPhotoJpeg(shot, index) {
-  if (!sharedPhotoCache.has(index)) sharedPhotoCache.set(index, Promise.resolve().then(() => {
-    const scale = Math.min(1, 1600 / Math.max(shot.width, shot.height));
-    if (scale === 1) return shot.toDataURL('image/jpeg', .8);
-    const c = document.createElement('canvas');
-    c.width = Math.round(shot.width * scale); c.height = Math.round(shot.height * scale);
-    c.getContext('2d').drawImage(shot, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', .8);
-  }));
+  if (!sharedPhotoCache.has(index)) {
+    const encode = async () => {
+      const scale = Math.min(1, 1600 / Math.max(shot.width, shot.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(shot.width * scale);
+      canvas.height = Math.round(shot.height * scale);
+      canvas.getContext('2d').drawImage(shot, 0, 0, canvas.width, canvas.height);
+      try {
+        const blob = await canvasBlob(canvas, 'image/jpeg', .8);
+        if (!blob) throw new Error('Foto bersama gagal disiapkan');
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+      } finally {
+        canvas.width = canvas.height = 0;
+      }
+    };
+    sharedPhotoCache.set(index, encode().catch(error => {
+      sharedPhotoCache.delete(index);
+      throw error;
+    }));
+  }
   return sharedPhotoCache.get(index);
 }
 async function sendSharedPhotos(to, request) {
@@ -517,11 +561,19 @@ async function sendSharedPhotos(to, request) {
       const total = Math.ceil(jpeg.length / PHOTO_CHUNK);
       for (let part = 0; part < total; part++) {
         if (epoch !== photoEpoch) return;
+        // Leave room for edit messages and WebRTC signalling on the same channel.
+        const now = performance.now();
+        const sendAt = Math.max(now, nextPhotoChunk);
+        nextPhotoChunk = sendAt + 50;
+        if (sendAt > now) await sleep(sendAt - now);
+        if (epoch !== photoEpoch) return;
         const status = await room.send({ t: 'edit-photo', to, request, index, part, total, dateText, jpeg: jpeg.slice(part * PHOTO_CHUNK, (part + 1) * PHOTO_CHUNK) });
         if (status !== 'ok') return;
       }
     }
     if (sharedEdit) room.send({ ...sharedEdit, to });
+  } catch {
+    // The guest retries if a transfer is interrupted.
   } finally {
     activePhotoSends.delete(to);
     const retry = pendingPhotoRetries.get(to);
@@ -548,12 +600,15 @@ async function receivePhoto(message) {
       !Number.isInteger(total) || total < 1 || total > 150 || !Number.isInteger(part) || part < 0 || part >= total ||
       typeof jpeg !== 'string' || jpeg.length > PHOTO_CHUNK || typeof dateText !== 'string' || dateText.length > 80) return;
   const pieces = request.chunks[index] ||= new Map();
-  if (!pieces.has(part)) { pieces.set(part, jpeg); retrySharedPhotos(); }
+  if (pieces.has(part)) return;
+  pieces.set(part, jpeg);
+  retrySharedPhotos();
   if (pieces.size !== total || request.photos[index]) return;
   const src = Array.from({ length: total }, (_, i) => pieces.get(i)).join('');
   if (!/^data:image\/jpeg;base64,/.test(src)) return;
   const img = await loadImg(src).catch(() => null);
-  if (!img || request !== photoRequest) return;
+  if (request !== photoRequest) return;
+  if (!img) { request.chunks[index] = null; return; }
   request.photos[index] = img;
   if (request.photos.filter(Boolean).length !== need()) return;
   clearTimeout(photoRetry);
@@ -565,7 +620,8 @@ async function receivePhoto(message) {
   $('#tools').inert = false;
   $('#next').disabled = false;
   render();
-  await applySharedEdit(sharedEdit);
+  applySharedEdit(sharedEdit);
+  saveToDeviceGallery(previewCanvas, 'image/jpeg');
 }
 
 async function startSharedEdit() {
@@ -573,9 +629,7 @@ async function startSharedEdit() {
   $('#tools').inert = true;
   $('#next').disabled = true;
   if (sess.host) {
-    const epoch = photoEpoch;
     const photos = S.shots.slice();
-    if (epoch !== photoEpoch || editMode !== 'shared') return;
     if (photos.length === need()) {
       sharedPhotos = photos;
       sharedDateText = stamp(S.date);
@@ -584,7 +638,8 @@ async function startSharedEdit() {
       $('#tools').inert = false;
       $('#next').disabled = false;
       render();
-      await applySharedEdit(sharedEdit);
+      applySharedEdit(sharedEdit);
+      saveToDeviceGallery(previewCanvas, 'image/jpeg');
       return;
     }
   } else {
@@ -610,6 +665,7 @@ function editFallback() {
     $('#tools').inert = false;
     $('#next').disabled = false;
     $('#sharedStatus').remove();
+    saveToDeviceGallery(previewCanvas, 'image/jpeg');
   };
   $('#sharedStatus').append(' ', button);
 }
@@ -694,46 +750,53 @@ function setupStickerHud() {
     resize.onpointerup = resize.onpointercancel = () => { resize.onpointermove = resize.onpointerup = resize.onpointercancel = null; };
   };
 }
-function render() {
-  base = gambarFrame(editShots(), sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
-  if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
-    outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
-    const limit = matchMedia('(max-width:860px)').matches ? 1100 : 1600;
-    const scale = Math.min(1, limit / Math.max(base.width, base.height));
+function render(sync = true) {
+  const [width, height] = sess.kind === 'kustom' ? [sess.frame.w, sess.frame.h] :
+    sess.kind === 'strip' ? [600, 1800] : [1200, 1500];
+  outputScale = sess.kind === 'strip' ? 3 : skalaMaks(width, height);
+  const limit = matchMedia('(max-width:860px)').matches ? 1100 : 1600;
+  previewBase = gambarFrame(editShots(), Math.min(outputScale, limit / Math.max(width, height)));
+  if (!previewBase) return;
+  const outputWidth = Math.round(width * outputScale), outputHeight = Math.round(height * outputScale);
+  if (!outCanvas || outCanvas.width !== outputWidth || outCanvas.height !== outputHeight) {
+    outCanvas = document.createElement('canvas');
+    outCanvas.width = outputWidth; outCanvas.height = outputHeight;
+  }
+  if (!previewCanvas || previewCanvas.width !== previewBase.width || previewCanvas.height !== previewBase.height) {
     previewCanvas = document.createElement('canvas');
-    previewCanvas.width = Math.max(1, Math.round(base.width * scale));
-    previewCanvas.height = Math.max(1, Math.round(base.height * scale));
+    previewCanvas.width = previewBase.width;
+    previewCanvas.height = previewBase.height;
     bindCanvas(previewCanvas);
     setupStickerHud();
     $('#pv').replaceChildren(previewCanvas, stickerHud);
   }
-  previewBase = document.createElement('canvas');
-  previewBase.width = previewCanvas.width; previewBase.height = previewCanvas.height;
-  previewBase.getContext('2d').drawImage(base, 0, 0, previewBase.width, previewBase.height);
   outputDirty = true;
-  compose();
+  compose(sync);
 }
-function compose() { // foto dasar + coretan + stiker
+function compose(sync = true) { // foto dasar + coretan + stiker
   daftarTx();
   if (!previewCanvas || !previewBase) return;
   const c = previewCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, previewCanvas.width, previewCanvas.height); c.drawImage(previewBase, 0, 0);
-  lapisan(c, previewCanvas.width / outCanvas.width);
+  lapisan(c, previewCanvas.width / outCanvas.width, previewCanvas.height / outCanvas.height);
   outputDirty = true;
   previewCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
   updateStickerHud();
-  shareEdit();
+  refreshResultPreview();
+  if (sync) shareEdit();
 }
 function ensureOutput() {
   if (!outputDirty) return outCanvas;
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
+  const fullFrame = gambarFrame(editShots(), outputScale);
+  c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(fullFrame, 0, 0);
+  fullFrame.width = fullFrame.height = 0;
   lapisan(c);
   outputDirty = false;
   return outCanvas;
 }
-function lapisan(c, k = 1) {
-  c.save(); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'middle';
+function lapisan(c, k = 1, ky = k) {
+  c.save(); c.scale(k, ky); c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (k.p.length === 1) c.lineTo(k.p[0][0] + .1, k.p[0][1]); c.stroke(); }
   for (const item of S.opt.stickers) {
     c.save(); c.translate(item.x, item.y); c.rotate((item.r || 0) * Math.PI / 180);
@@ -744,7 +807,7 @@ function lapisan(c, k = 1) {
     } else if (item.img) {
       const ratio = item.img.naturalHeight / item.img.naturalWidth || 1, w = item.s * (ratio > 1 ? 1 / ratio : 1), h = w * ratio;
       c.drawImage(item.img, -w / 2, -h / 2, w, h);
-    } else { c.font = `${item.s}px ${EMO}`; c.fillText(item.e, 0, 0); }
+    } else if (item.e) { c.font = `${item.s}px ${EMO}`; c.fillText(item.e, 0, 0); }
     c.restore();
   }
   c.restore();
@@ -773,23 +836,38 @@ function daftarTx() {
   $('#txLh').classList.toggle('hide', !L.length);
   box.innerHTML = L.map(([k, i]) => `<div class="txi${k === on ? ' on' : ''}">${k === on ? `<input class="inp" data-e="${i}" maxlength="40" value="${esc(k.t)}" aria-label="Edit teks">` : `<button type="button" class="txb" data-s="${i}">${esc(k.t)}</button>`}<button type="button" class="txx" data-x="${i}" aria-label="Hapus teks ${esc(k.t)}" title="Hapus">${XI}</button></div>`).join('');
 }
-let savedOnce = false;
+async function saveToDeviceGallery(canvas, type) {
+  try {
+    const blob = await canvasBlob(canvas, type, .9);
+    if (blob) await gallery.add(blob, { kind: sess.kind, style: sess.style });
+  } catch { }
+}
 async function showResult() {
   if (multi && room && !editMode) {
     tmr.stop();
     if (!editChoice) chooseEdit();
     return;
   }
-  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); savedOnce = false; tmr.stop(); resetSesi(); dipajang = false; langkah(5);
+  editorOpen = true;
+  $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); tmr.stop(); resetSesi(); dipajang = false; langkah(5);
   if (!dihitung) { dihitung = true; catat('sesi'); if (localStorage.getItem('kb_login') === '1') { import('./akun.js').then((m) => m.sinkron(true)).catch(() => {}); } else pakaiJatah(); }
-  if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); await document.fonts.ready; if (sess.kind === 'kustom' && !fimg) await muatFrame(); render(); window.scrollTo(0, 0);
+  if (sess.frame?.srv) framePakai(sess.frame.id); buildTools(); if (sess.kind === 'kustom' && !fimg) await muatFrame();
+  if (sess.kind === 'kustom' && !fimg) { backToCam(true); return; }
+  if (editMode !== 'shared' || !sess.host) render();
+  window.scrollTo(0, 0);
   if (editMode === 'shared') {
     $('#tools').before(el('<p class="small mute" id="sharedStatus" role="status">Menyiapkan foto bersama…</p>'));
     startSharedEdit();
+  } else saveToDeviceGallery(ensureOutput());
+  if (document.fonts.status === 'loading') {
+    const epoch = photoEpoch;
+    document.fonts.ready.then(() => {
+      if (epoch === photoEpoch && !$('#resView').classList.contains('hide')) render(false);
+    });
   }
-  try { await gallery.add(await canvasBlob(ensureOutput()), { kind: sess.kind, style: sess.style }); savedOnce = true; } catch { }
 }
 function backToCam(keepShots = false) {
+  editorOpen = false;
   $('#sharedStatus')?.remove();
   $('#tools').inert = false;
   $('#next').disabled = false;
@@ -1079,50 +1157,38 @@ function buildTools() {
 }
 
 /* ---------- cetak ---------- */
-let resultPreviewUrl = null, resultPreviewToken = 0, resultPreviewTimer = 0;
-async function refreshResultPreview() {
-  const token = ++resultPreviewToken;
+function refreshResultPreview() {
   if (!previewCanvas || $('#cetakV').classList.contains('hide')) return;
-  const source = sess.kind === 'strip' ? lembar4R(previewCanvas, 1200) : previewCanvas;
-  try {
-    const blob = await canvasBlob(source, 'image/jpeg', .86);
-    if (!blob) throw new Error('Preview tidak tersedia');
-    const url = URL.createObjectURL(blob);
-    if (token !== resultPreviewToken || $('#cetakV').classList.contains('hide')) { URL.revokeObjectURL(url); return; }
-    const img = $('#pv2'), old = resultPreviewUrl;
-    img.onload = () => { if (old) URL.revokeObjectURL(old); img.onload = img.onerror = null; };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resultPreviewUrl = old;
-      img.onload = img.onerror = null;
-      img.src = source.toDataURL('image/jpeg', .72);
-    };
-    resultPreviewUrl = url;
-    img.src = url;
-  } catch {
-    if (token === resultPreviewToken) $('#pv2').src = source.toDataURL('image/jpeg', .72);
+  const result = $('#pv2');
+  if (sess.kind === 'strip') {
+    lembar4R(previewCanvas, 1200, result);
+    return;
   }
-}
-function scheduleResultPreview() {
-  clearTimeout(resultPreviewTimer);
-  resultPreviewTimer = setTimeout(refreshResultPreview, 240);
+  if (result.width !== previewCanvas.width) result.width = previewCanvas.width;
+  if (result.height !== previewCanvas.height) result.height = previewCanvas.height;
+  const context = result.getContext('2d');
+  context.clearRect(0, 0, result.width, result.height);
+  context.drawImage(previewCanvas, 0, 0);
 }
 const toCetak = (on) => {
+  if (on && (!previewCanvas || $('#next').disabled)) return;
   if (on) { qrLink = null; qrHd = false; }
   $('#editV').classList.toggle('hide', on);
   $('#cetakV').classList.toggle('hide', !on);
   if (on) {
     refreshResultPreview();
     if (!proSesi) showFreeAd($('#downloadAd')).catch(() => {});
-  } else {
-    clearTimeout(resultPreviewTimer);
-    resultPreviewToken++;
-    if (resultPreviewUrl) URL.revokeObjectURL(resultPreviewUrl);
-    resultPreviewUrl = null;
-    $('#pv2').removeAttribute('src');
   }
   langkah(on ? 6 : 5);
   window.scrollTo(0, 0);
+};
+$('#jumpToEdit').textContent = dlText('Ke alat edit ↓', 'Go to editing tools ↓');
+$('#editScrollTip').textContent = dlText('Scroll ke bawah untuk edit', 'Scroll down to edit');
+$('#jumpToEdit').onclick = () => {
+  const target = $('#sharedStatus') || $('#tools');
+  target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  const tab = $('#tools [aria-selected="true"]');
+  if (!$('#tools').inert) tab?.focus({ preventScroll: true });
 };
 $('#next').onclick = () => toCetak(true); $('#backEdit').onclick = () => toCetak(false);
 let lewatIklan = false;
@@ -1360,7 +1426,7 @@ function bindCanvas(cv) {
   let drag = null, off = [0, 0], stroke = null;
   cv.onpointerdown = (e) => {
     const [x, y] = pt(e);
-    if (S.drawing) { cv.setPointerCapture(e.pointerId); stroke = { c: S.drawCol, w: Math.round((S.drawW || 10) * cv.width / 1200), p: [[x, y]] }; S.opt.strokes.push(stroke); recompose(); return; }
+    if (S.drawing) { cv.setPointerCapture(e.pointerId); stroke = { c: S.drawCol, w: Math.round((S.drawW || 10) * outCanvas.width / 1200), p: [[x, y]] }; S.opt.strokes.push(stroke); recompose(); return; }
     let i = -1;
     for (let j = S.opt.stickers.length - 1; j >= 0; j--) {
       const s = S.opt.stickers[j];

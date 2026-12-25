@@ -167,8 +167,11 @@ export function renderStrip(styleId, shots = [], { filter = 'none', date = new D
 }
 
 // Lembar cetak 4R (4×6 in, 600 dpi): dua strip 2R berdampingan.
-export function lembar4R(strip, W = 2400) {
-  const H = W * 1.5, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+export function lembar4R(strip, W = 2400, cv = document.createElement('canvas')) {
+  const H = W * 1.5;
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+  const c = cv.getContext('2d');
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.imageSmoothingQuality = 'high';
   for (const x of [0, W / 2]) c.drawImage(strip, x, 0, W / 2, H);
   return cv;
