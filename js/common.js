@@ -317,6 +317,47 @@ export function flowHeader(step, back = './', label = LANGKAH[step - 1]) {
 }
 shell();
 
+function pasangGulirHP() {
+  if (!document.body || $('.mobile-scroll-rail')) return;
+  const rail = document.createElement('div');
+  rail.className = 'mobile-scroll-rail';
+  rail.setAttribute('role', 'scrollbar');
+  rail.setAttribute('aria-label', 'Gulir halaman');
+  rail.setAttribute('aria-orientation', 'vertical');
+  rail.setAttribute('tabindex', '0');
+  rail.innerHTML = '<span class="mobile-scroll-thumb"></span>';
+  document.body.append(rail);
+  const thumb = rail.firstElementChild;
+  const update = () => {
+    const total = document.documentElement.scrollHeight - innerHeight;
+    rail.classList.toggle('is-scrollable', total > 32);
+    rail.setAttribute('aria-valuemax', String(Math.max(0, Math.round(total))));
+    rail.setAttribute('aria-valuenow', String(Math.round(scrollY)));
+    const height = rail.clientHeight;
+    const size = Math.max(38, height * innerHeight / Math.max(innerHeight, document.documentElement.scrollHeight));
+    thumb.style.height = `${Math.min(height, size)}px`;
+    thumb.style.transform = `translateY(${total > 0 ? Math.min(1, Math.max(0, scrollY / total)) * Math.max(0, height - size) : 0}px)`;
+  };
+  const move = e => {
+    const box = rail.getBoundingClientRect();
+    const thumbHeight = thumb.getBoundingClientRect().height;
+    const fraction = Math.min(1, Math.max(0, (e.clientY - box.top - thumbHeight / 2) / Math.max(1, box.height - thumbHeight)));
+    scrollTo({ top: fraction * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
+  };
+  rail.addEventListener('pointerdown', e => { rail.setPointerCapture(e.pointerId); move(e); });
+  rail.addEventListener('pointermove', e => { if (rail.hasPointerCapture(e.pointerId)) move(e); });
+  rail.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault(); scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'instant' });
+  });
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
+  update();
+}
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', pasangGulirHP, { once: true });
+else pasangGulirHP();
+
 const vtQuiet = (e) => { const t = e.viewTransition; if (t) { t.ready?.catch(() => {}); t.finished?.catch(() => {}); t.updateCallbackDone?.catch(() => {}); } };
 addEventListener('pageswap', vtQuiet);
 addEventListener('pagereveal', vtQuiet);

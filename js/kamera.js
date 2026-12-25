@@ -127,7 +127,9 @@ const mediaReady = () => !multi || (room?.peers.length >= 2 && room.peers.every(
 function tombol() {
   const full = lengkap(), sh = $('#shoot');
   sh.classList.toggle('hide', full); sh.disabled = S.busy || (!camOn && sess.src !== 'upload');
-  $('#retakeOne').disabled = S.busy || !S.shots.length || !camOn; $('#done').disabled = S.busy || !full;
+  $('#retakeOne').disabled = S.busy || !S.shots.length || !camOn;
+  $('#retakeMobile').disabled = $('#retakeOne').disabled;
+  $('#done').disabled = S.busy || !full;
 }
 // Frame di panel kiri, terisi tiap jepret. Nomor di bawahnya buat milih foto yang mau di-retake.
 function gambarFrame(shots, scale, filter = S.filter) {
@@ -845,6 +847,19 @@ ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id
   if (!lg) $('#mL', m.box).onclick = async () => { m.close(); try { if (await (await import('./akun.js')).loginGoogle(undefined, { tetap: true })) { toast('Udah login'); menuSimpan(); } } catch { toast('Login Google lagi bermasalah, coba lagi'); } };
 }
 $('#saveMenu').onclick = menuSimpan;
+$('#saveMobile').onclick = menuSimpan;
+$('#retakeMobile').onclick = () => $('#retakeOne').click();
+$$('[data-cam-panel]').forEach(button => {
+  button.onclick = () => {
+    if (button.dataset.camPanel === 'background') { $('#bLatar').click(); return; }
+    const panel = button.dataset.camPanel === 'zoom' ? $('#zoomPanel') : $('#settingsPanel');
+    const open = !panel.classList.contains('is-open');
+    $$('.ctl>.cg').forEach(group => group.classList.remove('is-open'));
+    $$('[data-cam-panel]').forEach(item => item.setAttribute('aria-expanded', 'false'));
+    panel.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  };
+});
 // Pajang di web: cuma kalau dicentang customer, lalu masuk antrean persetujuan admin
 let dipajang = false;
 async function pajang(unduhanStandar) {
