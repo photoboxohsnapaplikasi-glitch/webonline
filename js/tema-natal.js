@@ -3,7 +3,14 @@ const bundel = 'https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles
 let pustaka;
 
 function gambar(nama, kelas) {
-  return `<picture class="${kelas}"><source type="image/webp" srcset="${asset}${nama}.webp"><img alt="" src="${asset}${nama}.png" decoding="async"></picture>`;
+  return `<img class="${kelas}" alt="" src="${asset}${nama}.webp" decoding="async">`;
+}
+
+function tahunBaruJakarta() {
+  const bagian = new Intl.DateTimeFormat('en', {timeZone: 'Asia/Jakarta', month: '2-digit', day: '2-digit'}).formatToParts(new Date());
+  const bulan = bagian.find(item => item.type === 'month')?.value;
+  const hari = bagian.find(item => item.type === 'day')?.value;
+  return (bulan === '12' && hari === '31') || (bulan === '01' && hari === '01');
 }
 
 async function muatPartikel() {
@@ -33,32 +40,22 @@ export function pasangNatal(hero, animasiAktif) {
   dekorasi.className = 'natal-dekorasi';
   dekorasi.setAttribute('aria-hidden', 'true');
   const titik = [[3,31], [8,46], [12,20], [16,39], [18,67], [82,37], [86,19], [89,56], [94,26], [97,48]];
+  const gantung = (sisi, nama, x, y, ukuran, durasi) => gambar(nama, `natal-gantung natal-gantung-${sisi} natal-gantung-${nama}`)
+    .replace('class="', `style="--x:${x}%;--y:${y}px;--ukuran:${ukuran}px;--durasi:${durasi}s" class="`);
   dekorasi.innerHTML = `
     <div class="natal-partikel-statis">${titik.map(([x,y]) =>
-      `<img alt="" src="${asset}partikel.webp" style="--x:${x}%;--y:${y}%">`).join('')}</div>
+      `<img alt="" src="${asset}kepingan-salju.webp" style="--x:${x}%;--y:${y}%">`).join('')}</div>
     <div id="natal-partikel" class="natal-partikel"></div>
-    <div class="natal-gantungan">${Array.from({length: 5}, (_, i) => gambar('atas', `natal-atas natal-atas-${i + 1}`)).join('')}</div>
-    ${gambar('kiri', 'natal-kiri')}
-    ${gambar('kanan', 'natal-kanan')}
-    ${gambar('kiri', 'natal-kiri natal-kiri-lapis')}
-    ${gambar('kanan', 'natal-kanan natal-kanan-lapis')}`;
+    <div class="natal-sudut-atas natal-sudut-kiri">${gambar('ranting-kiri','natal-ranting')}
+      ${gantung('kiri','bola-merah',14,38,43,5.7)}${gantung('kiri','bintang',35,64,46,7.3)}${gantung('kiri','lonceng',58,35,43,6.3)}${gantung('kiri','permen-tongkat',79,55,49,8.1)}</div>
+    <div class="natal-sudut-atas natal-sudut-kanan">${gambar('ranting-kanan','natal-ranting')}
+      ${gantung('kanan','bola-hijau',16,53,44,6.9)}${gantung('kanan','bola-emas',38,38,43,5.3)}${gantung('kanan','lonceng',61,61,43,7.8)}${gantung('kanan','bintang',81,40,46,6.1)}</div>
+    <div class="natal-sudut-bawah natal-bawah-kiri">${gambar('pohon-cemara','natal-cemara')}${gambar('manusia-salju','natal-salju')}</div>
+    <div class="natal-sudut-bawah natal-bawah-kanan">${gambar('pohon-natal','natal-pohon')}${gambar('kado','natal-kado')}${gambar('terompet','natal-terompet')}</div>
+    ${tahunBaruJakarta() ? `<div class="natal-kembang-api">${gambar('kembang-api','natal-api natal-api-satu')}${gambar('kembang-api','natal-api natal-api-dua')}</div>` : ''}`;
   area.prepend(dekorasi);
   const tombol = hero.querySelector('.row .btn.pri');
-  if (tombol) tombol.insertAdjacentHTML('beforeend', gambar('partikel', 'natal-aksen'));
-  const judul = hero.querySelector('.kick');
-  const intro = judul?.closest('[data-enter]');
-  const ukurRuangAtas = () => {
-    if (!judul) return;
-    const offsetAnimasi = intro ? Number.parseFloat(getComputedStyle(intro).translate.split(' ')[1]) || 0 : 0;
-    const ruang = judul.getBoundingClientRect().top - area.getBoundingClientRect().top - offsetAnimasi;
-    dekorasi.style.setProperty('--ruang-gantungan', Math.max(14, Math.floor(ruang) - 3) + 'px');
-  };
-  ukurRuangAtas();
-  if ('ResizeObserver' in window) {
-    const ukuran = new ResizeObserver(ukurRuangAtas);
-    ukuran.observe(area);
-    if (intro) ukuran.observe(intro);
-  }
+  if (tombol) tombol.insertAdjacentHTML('beforeend', gambar('topi-santa', 'natal-aksen'));
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let partikel;
@@ -94,7 +91,7 @@ export function pasangNatal(hero, animasiAktif) {
           interactivity: {events: {onHover: {enable: false}, onClick: {enable: false}}},
           particles: {
             number: {value: 40, density: {enable: false}},
-            shape: {type: 'image', options: {image: {src: asset + 'partikel.webp', width: 1, height: 1}}},
+            shape: {type: 'image', options: {image: {src: asset + 'kepingan-salju.webp', width: 1, height: 1}}},
             opacity: {value: {min: .24, max: .68}},
             size: {value: {min: 4, max: 13}},
             move: {enable: true, direction: 'bottom', speed: {min: .45, max: 1.7}, outModes: {default: 'out'}},
