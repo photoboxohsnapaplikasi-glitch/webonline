@@ -23,8 +23,21 @@ export async function joinRoom(name, opts = {}) {
     if (stream) stream.getTracks().forEach((t) => pc.addTrack(t, stream));
     pc.onnegotiationneeded = async () => { try { st.making = true; await pc.setLocalDescription(); send({ to: pid, rtc: { d: pc.localDescription } }); } catch (e) { console.warn(e); } finally { st.making = false; } };
     pc.onicecandidate = ({ candidate }) => candidate && send({ to: pid, rtc: { c: candidate } });
-    pc.ontrack = (e) => { if (!st.remote.getTracks().includes(e.track)) st.remote.addTrack(e.track); emit('stream', pid, st.remote); };
-    pc.onconnectionstatechange = () => { emit('conn', pid, pc.connectionState); if (pc.connectionState === 'failed') pc.restartIce?.(); };
+    pc.ontrack = (e) => {
+      if (!st.remote.getTracks().includes(e.track)) st.remote.addTrack(e.track);
+      emit('stream', pid, st.remote);
+      e.track.addEventListener('unmute', () => emit('stream', pid, st.remote));
+      e.track.addEventListener('ended', () => { st.remote.removeTrack(e.track); emit('stream', pid, st.remote); }, { once: true });
+    };
+    let reconnectTimer;
+    pc.onconnectionstatechange = () => {
+      emit('conn', pid, pc.connectionState);
+      clearTimeout(reconnectTimer);
+      if (pc.connectionState === 'failed') pc.restartIce?.();
+      else if (pc.connectionState === 'disconnected') reconnectTimer = setTimeout(() => {
+        if (!left && pc.connectionState === 'disconnected') pc.restartIce?.();
+      }, 4000);
+    };
     if (!st.polite && !stream) { /* tanpa media: buka kanal data agar koneksi tetap terbentuk */ pc.createDataChannel('k'); }
     return st;
   }

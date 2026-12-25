@@ -72,14 +72,28 @@ $('#enable').onclick = startCam; requestAnimationFrame(loop);
 
 /* ---------- ubin peserta ---------- */
 const tilesEl = $('#tiles'); const remoteVids = new Map();
+let lastTiles = '';
+function putarTeman(v) {
+  if (v.srcObject?.getVideoTracks().some(t => t.readyState === 'live')) v.play().catch(() => {});
+}
+function pasangTeman(v, stream) {
+  if (stream && v.srcObject !== stream) v.srcObject = stream;
+  putarTeman(v);
+}
 function layout() {
   const peers = multi && room ? room.peers : [{ id: 'me' }]; const cap = multi ? (sess.cap || peers.length) : 1;
+  const tilesKey = `${cap}:${peers.map(p => p.id).join(',')}`;
+  if (tilesKey === lastTiles) {
+    for (const p of peers) if (p.id !== room?.id) { const v = remoteVids.get(p.id); if (v) pasangTeman(v, room?.remote(p.id)); }
+    return;
+  }
+  lastTiles = tilesKey;
   tilesEl.className = 'tiles n' + Math.max(cap, peers.length); tilesEl.innerHTML = '';
   for (let i = 0; i < Math.max(cap, peers.length); i++) {
     const p = peers[i]; const t = el('<div class="tile"></div>');
     if (!p) { t.classList.add('wait'); t.textContent = 'Nunggu yang lain join…'; }
     else if (!multi || !room || p.id === room.id) { t.append(me); if (multi) t.insertAdjacentHTML('beforeend', '<span class="nm">Kamu</span>'); }
-    else { let v = remoteVids.get(p.id); if (!v) { v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = true; remoteVids.set(p.id, v); } const rs = room.remote(p.id); if (rs && v.srcObject !== rs) v.srcObject = rs; t.append(v); v.play().catch(() => { }); t.insertAdjacentHTML('beforeend', `<span class="nm">Teman ${i + 1}</span>`); }
+    else { let v = remoteVids.get(p.id); if (!v) { v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = true; v.addEventListener('loadedmetadata', () => putarTeman(v)); remoteVids.set(p.id, v); } pasangTeman(v, room.remote(p.id)); t.append(v); putarTeman(v); t.insertAdjacentHTML('beforeend', `<span class="nm">Teman ${i + 1}</span>`); }
     tilesEl.append(t);
   }
   $('#who').textContent = multi && room ? `${room.peers.length} dari ${sess.cap || '?'} orang udah join` : '';
@@ -1028,7 +1042,9 @@ async function initRoom() {
   $('#cpLink').onclick = () => copyText(link); $('#shLink').onclick = () => shareSheet(link, `Foto bareng yuk di ${CFG.brand}! Kodenya: ${sess.code}`);
   const state = () => ({ t: 'state', kind: sess.kind, style: sess.style, cap: sess.cap, frame: sess.frame, couple: sess.couple, auto: sess.auto });
   room.on('peers', (list) => { const h = list.find((p) => p.host); if (h?.cap) sess.cap = h.cap; layout(); badge(); if (sess.host) room.send(state()); });
-  room.on('stream', () => layout()); room.on('gone', (id) => { remoteVids.delete(id); toast('Ada yang cabut dari sesi'); });
+  room.on('stream', (id, stream) => { const v = remoteVids.get(id); if (v) pasangTeman(v, stream); else layout(); });
+  room.on('conn', (id, state) => { if (state === 'connected') { const v = remoteVids.get(id); if (v) pasangTeman(v, room.remote(id)); } });
+  room.on('gone', (id) => { remoteVids.delete(id); toast('Ada yang cabut dari sesi'); });
   room.on('msg', (m) => {
     const peer = room.peers.find(p => p.id === m.from);
     if (m.t === 'edit-photo' && peer?.host) receivePhoto(m);
