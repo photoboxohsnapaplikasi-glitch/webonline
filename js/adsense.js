@@ -4,8 +4,9 @@ import { supa } from './rt.js';
 const publisher = 'ca-pub-3229836274679295';
 const slot = '1474276768';
 const path = location.pathname.replace(/^\/en(?=\/|$)/, '').replace(/\.html$/, '');
-const isGuide = /^\/tips-[a-z-]+$/.test(path) || path === '/cerita';
+const isGuide = /^\/tips-[a-z-]+$/.test(path);
 const requestedTargets = new WeakSet();
+const pendingTargets = new WeakSet();
 
 async function allowsAds() {
   const { data, error } = await (await supa()).auth.getSession();
@@ -20,14 +21,19 @@ async function allowsAds() {
 }
 
 export async function showFreeAd(target) {
-  if (!target) return;
+  if (!target || pendingTargets.has(target)) return;
+  pendingTargets.add(target);
   let allowed = false;
   try { allowed = await allowsAds(); } catch {}
+  pendingTargets.delete(target);
   if (!allowed) {
     target.querySelector('[data-guide-ad]')?.remove();
+    requestedTargets.delete(target);
+    if (target.classList.contains('ad-slot')) target.classList.add('ad-denied');
     return;
   }
-  if (!target.getClientRects().length || requestedTargets.has(target)) return;
+  target.classList.remove('ad-denied');
+  if (!target.isConnected || !target.getClientRects().length || requestedTargets.has(target)) return;
   requestedTargets.add(target);
   const section = document.createElement('aside');
   section.className = 'guide-ad';
@@ -52,7 +58,10 @@ export async function showFreeAd(target) {
     script.crossOrigin = 'anonymous';
     script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + publisher;
     script.onerror = () => {
-      document.querySelectorAll('[data-guide-ad]').forEach(node => node.remove());
+      document.querySelectorAll('[data-guide-ad]').forEach(node => {
+        if (node.parentElement?.classList.contains('ad-slot')) node.parentElement.classList.add('ad-denied');
+        node.remove();
+      });
       script.remove();
     };
     document.head.append(script);
@@ -61,6 +70,7 @@ export async function showFreeAd(target) {
   new MutationObserver((_, observer) => {
     if (ad.dataset.adStatus === 'unfilled') {
       section.remove();
+      if (target.classList.contains('ad-slot')) target.classList.add('ad-denied');
       observer.disconnect();
     }
   }).observe(ad, { attributes: true, attributeFilter: ['data-ad-status'] });

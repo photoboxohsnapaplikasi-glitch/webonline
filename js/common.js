@@ -316,6 +316,8 @@ export function flowHeader(step, back = './', label = LANGKAH[step - 1]) {
   return hdrHTML(true) + `<header class="flow"><a class="sq" href="${back}" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></a><div class="prog" aria-label="Langkah ${step} dari ${n}"><div class="pl"><b>${label}</b><span>Langkah ${step} dari ${n}</span></div><div class="pb">${LANGKAH.map((t, i) => `<i class="${i < step ? 'on' : ''}" title="${t}"></i>`).join('')}</div></div><span class="sq fsp" aria-hidden="true"></span></header>`;
 }
 shell();
+const adPage = location.pathname.split('/').pop().replace(/\.html$/, '');
+if (['bilik', 'ritme', 'kamera', 'paket', 'karya', 'cerita', 'hubungi'].includes(adPage)) import('./adsense-layout.js').catch(() => {});
 
 function pasangGulirHP() {
   if (!document.body || $('.mobile-scroll-rail')) return;

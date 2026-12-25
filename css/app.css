@@ -325,6 +325,24 @@ p,li,figcaption{text-wrap:pretty}.prose p,.prose li{max-width:62ch}
 .guide-ad{max-width:820px;width:100%;min-height:310px;margin:48px auto 0;padding-top:12px;border-top:1px solid var(--hair);text-align:center}
 .guide-ad>small{display:block;margin-bottom:12px;color:var(--mute);font-size:.75rem}
 .guide-ad .adsbygoogle{min-height:280px}
+.ad-layout-anchor{position:relative}
+.ad-slot[hidden],.ad-slot.ad-denied{display:none!important}
+.ad-slot:not([hidden]):empty{min-height:1px}
+.ad-slot.ad-rail{position:absolute;top:72px;width:160px;z-index:1}
+.ad-slot.ad-left{right:calc(100% + 12px)}
+.ad-slot.ad-rail.ad-right{left:calc(100% + 12px)}
+.ad-slot.ad-rail .guide-ad{width:100%;min-height:500px;margin:0;padding:8px 0 0}
+.ad-slot.ad-rail .adsbygoogle{min-height:480px}
+.ad-slot.ad-hero{position:absolute;top:0;right:0;width:320px;z-index:1}
+.ad-slot.ad-hero .guide-ad{width:100%;min-height:100px;margin:0;padding:0}
+.ad-slot.ad-hero .adsbygoogle{min-height:100px}
+.ad-slot.ad-inline:has(.guide-ad){max-width:720px;margin:0 auto;padding:0 16px 28px}
+.ad-slot.ad-inline .guide-ad{min-height:170px;margin:28px auto 0;padding-top:8px}
+.ad-slot.ad-inline .adsbygoogle{min-height:150px}
+.ad-slot.ad-mid{width:100%;grid-column:1/-1}
+.ad-slot.ad-mid .guide-ad{max-width:720px;min-height:250px;margin:12px auto;padding:12px 18px;border:1px solid var(--hair);border-radius:18px;background:var(--card);box-shadow:var(--sh)}
+.ad-slot.ad-mid .adsbygoogle{min-height:210px}
+@media(max-width:860px){.ad-slot.ad-inline:has(.guide-ad){max-width:100%;padding:0 16px 20px}.ad-slot.ad-inline .guide-ad{margin-top:20px;min-height:140px}.ad-slot.ad-inline .adsbygoogle{min-height:120px}.download-dialog .guide-ad{min-height:140px;margin-top:20px}.download-dialog .adsbygoogle{min-height:120px}}
 
 .hdr {
   position: sticky;
