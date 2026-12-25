@@ -523,12 +523,86 @@ const TF = (id) => TFONT.find((f) => f.id === id) || TFONT[0];
 const fontTx = (k, s = k.s) => `${TF(k.f).w} ${s}px "${k.f}", sans-serif`;
 const gelap = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114) < 140; };
 let txEdit = null;
+let stickerHud = null;
+function updateStickerHud() {
+  const k = S.sel, host = $('#pv');
+  if (!stickerHud || !k || !S.opt.stickers.includes(k) || !outCanvas || !host) {
+    if (stickerHud) stickerHud.hidden = true;
+    return;
+  }
+  const rect = outCanvas.getBoundingClientRect(), parent = host.getBoundingClientRect();
+  if (!rect.width || !rect.height) { stickerHud.hidden = true; return; }
+  const sx = rect.width / outCanvas.width, sy = rect.height / outCanvas.height;
+  const ratio = k.img ? k.img.naturalHeight / k.img.naturalWidth || 1 : 1;
+  const width = k.t != null ? (k.w || k.s) + k.s * .25 : k.img ? k.s * (ratio > 1 ? 1 / ratio : 1) : k.s;
+  const height = k.t != null ? k.s * 1.25 : k.img ? width * ratio : k.s;
+  const bw = Math.min(rect.width - 8, Math.max(52, width * sx + 8));
+  const bh = Math.min(rect.height - 8, Math.max(52, height * sy + 8));
+  const cx = Math.max(bw / 2, Math.min(rect.width - bw / 2, k.x * sx));
+  const cy = Math.max(bh / 2, Math.min(rect.height - bh / 2, k.y * sy));
+  stickerHud.style.left = `${rect.left - parent.left + cx - bw / 2}px`;
+  stickerHud.style.top = `${rect.top - parent.top + cy - bh / 2}px`;
+  stickerHud.style.width = `${bw}px`;
+  stickerHud.style.height = `${bh}px`;
+  stickerHud.hidden = false;
+}
+addEventListener('resize', updateStickerHud, {passive: true});
+function setupStickerHud() {
+  stickerHud = el(`<div class="sticker-hud" role="group" aria-label="${dlText('Edit stiker atau teks', 'Edit sticker or text')}" hidden>
+    <button type="button" data-sticker-action="delete" aria-label="${dlText('Hapus', 'Delete')}" title="${dlText('Hapus', 'Delete')}">${ic('x')}</button>
+    <button type="button" data-sticker-action="edit" aria-label="${dlText('Edit', 'Edit')}" title="${dlText('Edit', 'Edit')}">${ic('edit')}</button>
+    <button type="button" data-sticker-action="duplicate" aria-label="${dlText('Duplikat', 'Duplicate')}" title="${dlText('Duplikat', 'Duplicate')}">${ic('copy')}</button>
+    <button type="button" data-sticker-action="resize" aria-label="${dlText('Ubah ukuran', 'Resize')}" title="${dlText('Ubah ukuran', 'Resize')}">${ic('max')}</button>
+  </div>`);
+  stickerHud.addEventListener('pointerdown', e => e.stopPropagation());
+  stickerHud.addEventListener('click', e => {
+    const action = e.target.closest('[data-sticker-action]')?.dataset.stickerAction;
+    const k = S.sel;
+    if (!action || !k || !S.opt.stickers.includes(k) || action === 'resize') return;
+    if (action === 'delete') {
+      S.opt.stickers.splice(S.opt.stickers.indexOf(k), 1);
+      pilihStiker(null);
+      compose();
+    } else if (action === 'duplicate') {
+      const copy = {...k, x: Math.min(outCanvas.width, k.x + outCanvas.width * .04), y: Math.min(outCanvas.height, k.y + outCanvas.height * .04)};
+      S.opt.stickers.push(copy);
+      pilihStiker(copy);
+      compose();
+    } else if (action === 'edit') {
+      const text = k.t != null;
+      $(`#tools [data-tab="${text ? 'Teks' : 'Stiker'}"]`)?.click();
+      const field = text ? $('#txL [data-e]') : $('#sz');
+      field?.focus();
+      if (text && field) field.setSelectionRange(field.value.length, field.value.length);
+    }
+  });
+  const resize = stickerHud.querySelector('[data-sticker-action="resize"]');
+  resize.onpointerdown = e => {
+    const k = S.sel;
+    if (!k || !S.opt.stickers.includes(k)) return;
+    e.preventDefault(); e.stopPropagation();
+    resize.setPointerCapture(e.pointerId);
+    const startX = e.clientX, startY = e.clientY, startSize = k.s;
+    resize.onpointermove = move => {
+      if (!resize.hasPointerCapture(move.pointerId)) return;
+      const factor = outCanvas.width / outCanvas.getBoundingClientRect().width;
+      const delta = ((move.clientX - startX) + (move.clientY - startY)) * factor * .7;
+      const max = outCanvas.width * (k.t != null ? .25 : .45);
+      k.s = Math.round(Math.max(outCanvas.width * .03, Math.min(max, startSize + delta)));
+      const slider = $(k.t != null ? '#txs' : '#sz');
+      if (slider) { slider.value = Math.round(k.s / outCanvas.width * 100); $(k.t != null ? '#txsv' : '#szv').textContent = slider.value + '%'; }
+      recompose();
+    };
+    resize.onpointerup = resize.onpointercancel = () => { resize.onpointermove = resize.onpointerup = resize.onpointercancel = null; };
+  };
+}
 function render() {
   base = gambarFrame(editShots(), sess.kind === 'kustom' ? skalaMaks(sess.frame.w, sess.frame.h) : sess.kind === 'strip' ? 3 : skalaMaks(1200, 1500));
   if (!outCanvas || outCanvas.width !== base.width || outCanvas.height !== base.height) {
     outCanvas = document.createElement('canvas'); outCanvas.width = base.width; outCanvas.height = base.height;
     bindCanvas(outCanvas);
-    $('#pv').replaceChildren(outCanvas);
+    setupStickerHud();
+    $('#pv').replaceChildren(outCanvas, stickerHud);
   }
   compose(); $('#pv2').src = '';
 }
@@ -537,6 +611,7 @@ function compose() { // foto dasar + coretan + stiker
   const c = outCanvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, outCanvas.width, outCanvas.height); c.drawImage(base, 0, 0);
   lapisan(c);
   outCanvas.style.touchAction = S.drawing || S.opt.stickers.length ? 'none' : '';
+  updateStickerHud();
   shareEdit();
 }
 function lapisan(c, k = 1) {
@@ -546,7 +621,19 @@ function lapisan(c, k = 1) {
   c.restore();
 }
 const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compose(); }); };
-const pilihStiker = (k) => { S.sel = k; const tx = k?.t != null, r = $(tx ? '#txs' : '#sz'); if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $(tx ? '#txsv' : '#szv').textContent = r.value + '%'; } txEdit = tx ? k : null; daftarTx(); };
+const pilihStiker = (k) => {
+  S.sel = k;
+  const tx = k?.t != null, r = $(tx ? '#txs' : '#sz');
+  if (r && k) { r.value = Math.round(k.s / outCanvas.width * 100); $(tx ? '#txsv' : '#szv').textContent = r.value + '%'; }
+  if (tx) {
+    S.txF = k.f; S.txC = k.c; S.txO = k.o;
+    $$('#txF .chip').forEach((button, index) => button.classList.toggle('on', TFONT[index].id === k.f));
+    $$('#txC .sw').forEach(button => button.classList.toggle('on', button.dataset.color === k.c));
+    if ($('#txO')) $('#txO').checked = !!k.o;
+  }
+  txEdit = tx ? k : null;
+  daftarTx(); updateStickerHud();
+};
 // Daftar teks di panel Teks: tap buat edit langsung, tombol silang buat hapus.
 let txSig = '';
 const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
@@ -747,7 +834,7 @@ function buildTools() {
   const IK = { Efek: 'wand', Stiker: 'star', Coret: 'edit', Teks: 'type', Latar: 'palette', Caption: 'edit', Tanggal: 'cal' };
   t.innerHTML = `<h3>Edit fotomu</h3><div class="ed"><div class="etabs" role="tablist" aria-orientation="vertical">${tabs.map((x, i) => `<button class="etab ${i ? '' : 'on'}" role="tab" aria-selected="${!i}" data-tab="${x}">${ic(IK[x])}<span>${x}</span></button>`).join('')}</div><div class="epan">
 <div data-p="Efek"><div class="efg" id="rF"></div></div>
-<div data-p="Stiker" class="hide"><p class="small mute">Tap stiker buat nambah. Seret di foto buat geser, tap 2x buat hapus. Tap stikernya dulu, terus atur ukurannya di bawah.</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
+<div data-p="Stiker" class="hide"><p class="small mute">${dlText('Tap stiker buat nambah. Tap stiker di foto untuk hapus, edit, duplikat, atau ubah ukuran. Seret untuk geser.', 'Tap a sticker to add it. Tap it on the photo to delete, edit, duplicate, or resize. Drag to move it.')}</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
 <div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
 <div data-p="Teks" class="hide"><label class="f" for="tx">Tulis kata-katamu</label><div class="row" style="gap:8px"><input class="inp" id="tx" maxlength="40" placeholder="mis. kangen kamu" style="flex:1;min-width:0"><button class="btn sm pri" id="txA">Tambah</button></div><label class="f hide" id="txLh">Teks kamu</label><div class="txl" id="txL"></div><p class="small mute" style="margin:6px 0 0">Tap teks di daftar atau di foto buat ganti isi, font, warna, atau ukurannya. Seret di foto buat geser.</p><label class="f">Font</label><div class="chips" id="txF"></div><label class="f">Warna</label><div class="row" id="txC"></div><label class="f">Ukuran <b id="txsv">9%</b></label><input type="range" class="rng" id="txs" min="3" max="25" value="9"><label class="row" style="margin-top:8px"><input type="checkbox" id="txO"> Garis tepi biar kebaca</label></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
@@ -768,42 +855,43 @@ function buildTools() {
     });
     $$('[data-p]', t).forEach((panel) => panel.classList.toggle('hide', panel.dataset.p !== b.dataset.tab));
   });
-  const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
+  const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.dataset.color = c; b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
   efekThumb($('#rF'));
   $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
   $$('.stk').forEach((b) => b.onclick = async () => {
     const W = outCanvas.width, H = outCanvas.height; const k = { x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) };
     if (b.dataset.u) { try { k.img = await muatGambar(b.dataset.u); k.url = b.dataset.u; } catch { return toast('Stikernya gagal dimuat'); } } else k.e = b.textContent;
-    S.opt.stickers.push(k); S.sel = k; compose();
+    S.opt.stickers.push(k); pilihStiker(k); compose();
   });
   $('#sz').oninput = (e) => { $('#szv').textContent = e.target.value + '%'; if (S.sel && S.opt.stickers.includes(S.sel)) { S.sel.s = Math.round(outCanvas.width * (+e.target.value) / 100); recompose(); } };
   S.drawW = S.drawW || 10; $('#dw').value = S.drawW; $('#dwv').textContent = S.drawW; $('#dw').oninput = (e) => { S.drawW = +e.target.value; $('#dwv').textContent = S.drawW; };
   S.drawCol = S.drawCol || '#e8447f'; sw($('#dcol'), S.drawCol, (c) => { S.drawCol = c; });
   $('#dr').checked = !!S.drawing; $('#dr').onchange = (e) => { S.drawing = e.target.checked; compose(); }; $('#undo').onclick = () => { S.opt.strokes.pop(); compose(); };
   const txSel = () => (S.sel?.t != null && S.opt.stickers.includes(S.sel) ? S.sel : null);
-  const siapFont = (k) => document.fonts.load(fontTx(k, 40), k.t || 'a').catch(() => {});
-  const ubahTx = (f) => { const k = txSel(); if (k) { f(k); siapFont(k).then(recompose); } };
+  const siapFont = (k) => { try { return document.fonts.load(fontTx(k, 40), k.t || 'a').catch(() => {}); } catch { return Promise.resolve(); } };
+  const ubahTx = (f) => { const k = txSel(); if (k) { f(k); recompose(); siapFont(k).then(recompose); } };
   S.txF = S.txF || TFONT[0].id; S.txC = S.txC || '#fffdf8'; S.txO = S.txO ?? true;
   chips($('#txF'), TFONT, () => S.txF, (id) => { S.txF = id; ubahTx((k) => { k.f = id; }); });
   $$('#txF .chip').forEach((b, i) => { b.style.fontFamily = `"${TFONT[i].id}", sans-serif`; b.style.font = `${TFONT[i].w} .95rem "${TFONT[i].id}", sans-serif`; });
   sw($('#txC'), S.txC, (c) => { S.txC = c; ubahTx((k) => { k.c = c; }); });
   $('#txO').checked = S.txO; $('#txO').onchange = (e) => { S.txO = e.target.checked; ubahTx((k) => { k.o = S.txO; }); };
   $('#txs').oninput = (e) => { $('#txsv').textContent = e.target.value + '%'; ubahTx((k) => { k.s = Math.round(outCanvas.width * (+e.target.value) / 100); }); };
-  $('#txA').onclick = async () => {
+  $('#txA').onclick = () => {
     const t = $('#tx').value.trim(); if (!t) return toast('Tulis dulu kata-katanya');
     const W = outCanvas.width, H = outCanvas.height, n = S.opt.stickers.filter((x) => x.t != null).length;
     const k = { t, f: S.txF, c: S.txC, o: S.txO, x: W / 2, y: H * (.5 + ((n % 5) - 2) * .08), s: Math.round(W * (+$('#txs').value) / 100) };
-    await siapFont(k); S.opt.stickers.push(k); pilihStiker(k); $('#tx').value = ''; compose();
+    S.opt.stickers.push(k); pilihStiker(k); $('#tx').value = ''; compose();
+    siapFont(k).then(recompose);
   };
   $('#txL').onclick = (e) => {
     const x = e.target.closest('[data-x]'), s = e.target.closest('[data-s]');
     if (x) { const k = S.opt.stickers[+x.dataset.x]; S.opt.stickers.splice(+x.dataset.x, 1); if (S.sel === k) pilihStiker(null); compose(); daftarTx(); return toast('Teks dihapus'); }
     if (s) { pilihStiker(S.opt.stickers[+s.dataset.s]); compose(); const i = $('#txL [data-e]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   };
-  $('#txL').oninput = (e) => { const i = e.target.dataset.e; if (i == null) return; const k = S.opt.stickers[+i]; if (k) { k.t = e.target.value; siapFont(k).then(recompose); } };
+  $('#txL').oninput = (e) => { const i = e.target.dataset.e; if (i == null) return; const k = S.opt.stickers[+i]; if (k) { k.t = e.target.value; recompose(); siapFont(k).then(recompose); } };
   $('#txL').onchange = (e) => { const i = e.target.dataset.e; if (i == null || e.target.value.trim()) return; S.opt.stickers.splice(+i, 1); pilihStiker(null); compose(); };
   txSig = ''; daftarTx();
-  $('#tx').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#txA').click(); } };
+  $('#tx').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#txA').click(); } };
   if (k === 'instant') {
     sw($('#cols'), S.opt.bg, (c) => { S.opt.bg = c; render(); });
     chips($('#pats'), PATTERNS, () => S.opt.pattern, (id) => { S.opt.pattern = id; render(); });
@@ -1018,14 +1106,15 @@ $('#bBooth').onclick = async () => { try { const dobel = sess.kind === 'strip'; 
 
 function bindCanvas(cv) {
   const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
-  let drag = null, off = [0, 0], stroke = null, lastTap = 0;
+  let drag = null, off = [0, 0], stroke = null, lastTap = 0, lastSticker = null;
   cv.onpointerdown = (e) => {
     const [x, y] = pt(e);
     if (S.drawing) { cv.setPointerCapture(e.pointerId); stroke = { c: S.drawCol, w: Math.round((S.drawW || 10) * cv.width / 1200), p: [[x, y]] }; S.opt.strokes.push(stroke); recompose(); return; }
-    const i = S.opt.stickers.findLastIndex((s) => Math.abs(s.x - x) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(s.y - y) < s.s * .6); if (i < 0) return;
+    const i = S.opt.stickers.findLastIndex((s) => Math.abs(s.x - x) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(s.y - y) < s.s * .6); if (i < 0) { pilihStiker(null); return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    if (Date.now() - lastTap < 320) { S.opt.stickers.splice(i, 1); S.sel = null; lastTap = 0; compose(); return; }
-    lastTap = Date.now(); drag = S.opt.stickers.splice(i, 1)[0]; S.opt.stickers.push(drag); off = [drag.x - x, drag.y - y]; pilihStiker(drag);
+    const tapped = S.opt.stickers[i];
+    if (tapped === lastSticker && Date.now() - lastTap < 320) { S.opt.stickers.splice(i, 1); pilihStiker(null); lastTap = 0; lastSticker = null; compose(); return; }
+    lastTap = Date.now(); lastSticker = tapped; drag = S.opt.stickers.splice(i, 1)[0]; S.opt.stickers.push(drag); off = [drag.x - x, drag.y - y]; pilihStiker(drag);
   };
   cv.onpointermove = (e) => { if (!drag && !stroke) return; const [x, y] = pt(e); if (stroke) stroke.p.push([x, y]); else { drag.x = x + off[0]; drag.y = y + off[1]; } recompose(); };
   cv.onpointerup = cv.onpointercancel = () => { drag = null; stroke = null; };

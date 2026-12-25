@@ -66,6 +66,17 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 .dl-footer{margin-top:12px}.dl-footer .btn{min-height:44px;white-space:normal}
 .stage:has(.msg:not(.hide)) .sbar,.stage:has(.msg:not(.hide)) .tmr{display:none}
 #pv canvas{display:block;margin-inline:auto}
+#pv{position:relative}
+#pv .sticker-hud{position:absolute;z-index:3;border:1.5px solid #fff;box-shadow:0 0 0 1px #21151f99,0 2px 9px #21151f44;pointer-events:none}
+#pv .sticker-hud[hidden]{display:none}
+#pv .sticker-hud button{position:absolute;width:34px;height:34px;padding:0;border:1px solid #ffffff55;border-radius:50%;display:grid;place-items:center;background:#221b23;color:#fff;box-shadow:0 3px 10px #0005;cursor:pointer;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%)}
+#pv .sticker-hud button:hover,#pv .sticker-hud button:focus-visible{background:var(--acc);outline:2px solid #fff;outline-offset:2px}
+#pv .sticker-hud svg{width:18px;height:18px;flex:none}
+#pv .sticker-hud [data-sticker-action="delete"]{left:0;top:0}
+#pv .sticker-hud [data-sticker-action="edit"]{left:100%;top:0}
+#pv .sticker-hud [data-sticker-action="duplicate"]{left:0;top:100%}
+#pv .sticker-hud [data-sticker-action="resize"]{left:100%;top:100%;cursor:nwse-resize}
+@media(max-width:520px){#pv .sticker-hud button{width:30px;height:30px}#pv .sticker-hud svg{width:16px;height:16px}}
 </style></head><body>
 <div id="flow"></div>
 <main class="cam" id="camView"><div class="booth">
