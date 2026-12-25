@@ -805,7 +805,8 @@ async function previewLive(box) {
 }
 
 function menuSimpan() {
-  if ($('#downloadAd').childElementCount) showFreeAd($('#downloadAd')).catch(() => {});
+  const mobileResult = matchMedia('(max-width:860px) and (pointer:coarse)').matches;
+  if (!mobileResult && $('#downloadAd').childElementCount) showFreeAd($('#downloadAd')).catch(() => {});
   const live = klip.some(Boolean) && !!window.MediaRecorder;
   const t = dlText;
   const lg = sudahLogin();
@@ -820,12 +821,19 @@ ${live ? `<canvas id="liveSample" width="120" height="150" aria-label="${t('Prat
 <p class="small mute">${live ? t('Putar momen sebelum jepretan, lengkap dengan frame dan editanmu.', 'Replay the moments before each shot with your frame and edits.') : t('Live tersedia untuk jepretan kamera yang terekam selama sesi.', 'Live is available for camera shots recorded during the session.')}</p>
 ${live ? '<p class="small mute" id="liveStatus" role="status"></p>' : ''}
 </div></section>
+${mobileResult ? `<label class="pjg" for="pjgPopup"><input type="checkbox" id="pjgPopup" ${$('#pjg').checked ? 'checked' : ''}><span><b>${t('Boleh dipajang di web Oh Snap','Allow Oh Snap to feature my photo')}</b><small class="mute">${t('Pas kamu save, fotomu dikirim ke admin dulu. Tampil di beranda cuma kalau di-approve. Nggak mau? Hapus centangnya.','When you save, your photo goes to our admin first. It only appears on the homepage after approval. Uncheck to opt out.')}</small></span></label>` : ''}
 <div class="dl-options">
 <button type="button" class="dl-option" id="mS">${ic('download')}<span><b>${t('Foto standar','Standard photos')}</b><small>${t('JPEG maks. 6 MB. Paket Free menampilkan iklan.', 'JPEG up to 6 MB. The Free plan shows ads.')}</small></span><span class="dl-tag">${t('Gratis','Free')}</span></button>
 <button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka semua file','Unlock all files')}</b><small>${t('Foto HD, jepretan asli, GIF, dan Live bila tersedia.', 'HD photos, original shots, GIF, and Live when available.')}</small><small id="fullAccessStatus">${!lg ? (!localStorage.getItem(HD_TRIAL) ? t('1x gratis tanpa login', '1 free download without signing in') : t('Login Google untuk 2x gratis lagi', 'Sign in with Google for 2 more free downloads')) : t('Cek jatah gratis akun…', 'Checking your free credits…')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
 </div>
+${mobileResult ? `<button type="button" class="dl-option dl-print" id="mPrint">${ic('printer')}<span><b>${t('Pesan cetak','Order a print')}</b><small>${t('Cetak di booth Oh Snap, bayar QRIS, lalu ambil di cabang pilihanmu.','Print at an Oh Snap booth, pay with QRIS, then collect at your chosen branch.')}</small></span>${ic('arrow')}</button><div id="downloadAdPopup"></div>` : ''}
 ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id="mL">${ic('qr')}${t('Masuk untuk akses QR','Sign in for QR access')}</button></div>`}`);
   m.box.classList.add('download-dialog');
+  if (mobileResult) {
+    $('#pjgPopup', m.box).onchange = e => { $('#pjg').checked = e.target.checked; };
+    $('#mPrint', m.box).onclick = () => { m.close(); $('#bBooth').click(); };
+    showFreeAd($('#downloadAdPopup', m.box)).catch(() => {});
+  }
   if (lg) hakSaya().then(h => h?.hd ? { paid: true } : statusHdGratis()).then(q => {
     const el = $('#fullAccessStatus', m.box);
     if (el) el.textContent = q.paid ? t('Paket lengkap aktif', 'Full access plan active') : q.sisa > 0 ? t(`${q.sisa}x unduhan lengkap gratis tersisa`, `${q.sisa} free full downloads left`) : t('Jatah gratis habis · Premium atau Eksklusif', 'Free credits used · Premium or Exclusive');
