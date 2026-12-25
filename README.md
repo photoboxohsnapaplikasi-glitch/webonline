@@ -23,6 +23,10 @@ Untuk pindah ke proyek lain:
 3. Project Settings > API: salin **Project URL** dan kunci **anon public** ke `js/config.js`
    (`supabaseUrl`, `supabaseKey`).
 
+Untuk mengaktifkan dua unduhan lengkap gratis setelah login Google, jalankan
+`supabase/skema-hd-gratis.sql` sekali di SQL Editor proyek Supabase yang dipakai situs.
+Jatah akun disimpan di server dan tidak direset tiap bulan; jatah tamu disimpan di browser.
+
 ## Mengubah isi
 - Cabang, harga cetak, ukuran, Instagram, TikTok, email, WhatsApp, QRIS: dari `/admin.html` (tanpa edit kode). `js/config.js` hanya nilai cadangan.
 - Nama merek: `js/config.js`

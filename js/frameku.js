@@ -250,6 +250,8 @@ export async function statusAkun() {
   if (!(await tokenAkun())) return null;
   const sb = await supa(); const { data, error } = await sb.rpc('kb_akun_status'); if (error) throw error; return data;
 }
+export const statusHdGratis = () => rpc('kb_hd_gratis_status');
+export const pakaiHdGratis = () => rpc('kb_hd_gratis_pakai');
 // Hak akses sekarang: kode premium lama / admin (setara Eksklusif), paket akun, atau Free.
 export async function hakSaya() {
   const P = paketCfg(await setelanPublik().catch(() => ({})) || {});

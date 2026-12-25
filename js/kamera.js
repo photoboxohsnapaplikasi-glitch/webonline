@@ -1,6 +1,6 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, shareSheet, download, flowHeader, LANGKAH, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, sementara, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks, stamp } from './frames.js';
-import { muat, renderKustom, akses, hakSaya, pakaiJatah as pakaiPaket, tawarPaket, beliAddon, paketCfg, setelanPublik, masaTeks, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
+import { muat, renderKustom, akses, hakSaya, pakaiJatah as pakaiPaket, statusHdGratis, pakaiHdGratis, tawarPaket, beliAddon, paketCfg, setelanPublik, masaTeks, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
 import { BACKDROPS, loadSegmenter, composite, gambarLatar } from './latar.js';
 import { muatSetelan } from './setelan.js';
 import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
@@ -53,6 +53,7 @@ function loop(t) {
     lastFrame = t;
     bingkai(rctx, PW, PH);
     if (S.latar === 'none') mctx.drawImage(raw, 0, 0); else composite(mctx, raw, S.latar, t);
+    if (kr && multi) gambarLiveSumber();
   }
   if (document.hidden) setTimeout(() => loop(performance.now()), 40);
   else requestAnimationFrame(loop);
@@ -101,11 +102,14 @@ function layout() {
 function sources() { // urutan konsisten di semua peserta
   if (!multi || !room) return [me]; return room.peers.map((p) => (p.id === room.id ? me : remoteVids.get(p.id))).filter(Boolean);
 }
+function slotRects(n, W, H) {
+  return n === 1 ? [[0, 0, W, H]] : n === 2 ? [[0, 0, W / 2, H], [W / 2, 0, W / 2, H]] : n === 3 ? [[0, 0, W / 3, H], [W / 3, 0, W / 3, H], [W * 2 / 3, 0, W / 3, H]] : [[0, 0, W / 2, H / 2], [W / 2, 0, W / 2, H / 2], [0, H / 2, W / 2, H / 2], [W / 2, H / 2, W / 2, H / 2]];
+}
 function grab(i = 0) {
   let src = sources(); if (gantian()) src = [src[i % src.length]]; const n = src.length;
   if (n === 1 && src[0] === me) return jepretHD();
   const W = HW, H = W * 3 / 4, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const rects = n === 1 ? [[0, 0, W, H]] : n === 2 ? [[0, 0, W / 2, H], [W / 2, 0, W / 2, H]] : n === 3 ? [[0, 0, W / 3, H], [W / 3, 0, W / 3, H], [W * 2 / 3, 0, W / 3, H]] : [[0, 0, W / 2, H / 2], [W / 2, 0, W / 2, H / 2], [0, H / 2, W / 2, H / 2], [W / 2, H / 2, W / 2, H / 2]];
+  const rects = slotRects(n, W, H);
   src.slice(0, 4).forEach((s, i) => drawCover(g, s === me ? jepretHD() : s, ...rects[i])); return c;
 }
 
@@ -275,21 +279,44 @@ function cekrek() {
   bising(.1, .035, 1.3, 3800, 1.2); dentum(.1, 160, 55, .09, .8); bising(.11, .16, .35, 900, .6, 'lowpass', 2);
 }
 // Live: klip pendek ~2,5 detik di tiap jepretan, nanti diputar di dalam frame.
-let klip = [], kr = null, kc = [];
+let klip = [], kr = null, kc = [], liveCanvas = null, liveStream = null, liveIndex = 0;
 const KMIME = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || '';
-function klipMulai() {
-  if (kr || !outStream || !window.MediaRecorder) return; kc = [];
-  try { kr = new MediaRecorder(outStream, { ...(KMIME ? { mimeType: KMIME } : {}), videoBitsPerSecond: 4e6 }); kr.ondataavailable = (e) => e.data.size && kc.push(e.data); kr.start(); } catch { kr = null; }
+function gambarLiveSumber() {
+  if (!liveCanvas) return;
+  const W = liveCanvas.width, H = liveCanvas.height, g = liveCanvas.getContext('2d');
+  let src = sources();
+  if (gantian() && src.length) src = [src[liveIndex % src.length]];
+  const n = Math.min(src.length, 4);
+  const rects = slotRects(n, W, H);
+  g.fillStyle = '#2a1422'; g.fillRect(0, 0, W, H);
+  src.slice(0, 4).forEach((s, i) => {
+    if (s instanceof HTMLVideoElement && s.readyState < 2) return;
+    try { drawCover(g, s, ...rects[i]); } catch { /* video teman belum siap */ }
+  });
+}
+function klipMulai(i) {
+  if (kr || !outStream || !window.MediaRecorder) return;
+  kc = [];
+  try {
+    liveIndex = i;
+    if (multi) {
+      liveCanvas = document.createElement('canvas'); liveCanvas.width = PW; liveCanvas.height = PH;
+      gambarLiveSumber(); liveStream = liveCanvas.captureStream(30);
+    }
+    kr = new MediaRecorder(liveStream || outStream, { ...(KMIME ? { mimeType: KMIME } : {}), videoBitsPerSecond: 4e6 });
+    kr.ondataavailable = (e) => e.data.size && kc.push(e.data); kr.start();
+  } catch { kr = null; liveStream?.getTracks().forEach(t => t.stop()); liveStream = liveCanvas = null; }
 }
 const klipStop = () => new Promise((res) => {
   if (!kr) return res(null); const r = kr; kr = null;
-  r.onstop = () => res(kc.length ? new Blob(kc, { type: r.mimeType || 'video/webm' }) : null); try { r.stop(); } catch { res(null); }
+  r.onstop = () => { liveStream?.getTracks().forEach(t => t.stop()); liveStream = liveCanvas = null; res(kc.length ? new Blob(kc, { type: r.mimeType || 'video/webm' }) : null); };
+  try { r.stop(); } catch { liveStream?.getTracks().forEach(t => t.stop()); liveStream = liveCanvas = null; res(null); }
 });
 async function jepret(i, timer) {
   const epoch = photoEpoch;
-  for (let k = timer; k > 0 && epoch === photoEpoch; k--) { $('#count').textContent = k; sebut(k); if (k === Math.min(timer, 2)) klipMulai(); await sleep(1000); }
+  for (let k = timer; k > 0 && epoch === photoEpoch; k--) { $('#count').textContent = k; sebut(k); if (k === Math.min(timer, 2)) klipMulai(i); await sleep(1000); }
   if (epoch !== photoEpoch) { $('#count').textContent = ''; await klipStop(); return false; }
-  klipMulai(); $('#count').textContent = '';
+  klipMulai(i); $('#count').textContent = '';
   if (S.flash) { const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
   cekrek(); await sleep(60);
   if (epoch !== photoEpoch) { await klipStop(); return false; }
@@ -300,7 +327,7 @@ async function jepret(i, timer) {
   await sleep(450);
   const clip = await klipStop();
   if (epoch !== photoEpoch) return false;
-  if (captured) klip[i] = clip;
+  if (captured) { klip[i] = clip; liveCache = null; }
   if (sess.host && lengkap()) {
     for (const [peer, request] of pendingPhotoPeers) sendSharedPhotos(peer, request);
     pendingPhotoPeers.clear();
@@ -311,7 +338,7 @@ let dihitung = false, proSesi = false;
 // one = true: satu foto per tekan (ritme manual)
 async function runSession(timer, one = false) {
   if (S.busy) return; S.busy = true;
-  if (!one || lengkap()) { S.shots = []; klip = []; S.ulang = null; dihitung = false; proSesi = false; panel(); }
+  if (!one || lengkap()) { S.shots = []; klip = []; liveCache = null; S.ulang = null; dihitung = false; proSesi = false; panel(); }
   tombol(); S.date = new Date();
   do {
     badge();
@@ -537,8 +564,11 @@ function updateStickerHud() {
   const width = k.t != null ? (k.w || k.s) + k.s * .25 : k.img ? k.s * (ratio > 1 ? 1 / ratio : 1) : k.s;
   const height = k.t != null ? k.s * 1.25 : k.img ? width * ratio : k.s;
   const minBox = matchMedia('(max-width:520px)').matches ? 72 : 52;
-  const bw = Math.min(rect.width - 8, Math.max(minBox, width * sx + 8));
-  const bh = Math.min(rect.height - 8, Math.max(minBox, height * sy + 8));
+  const angle = (k.r || 0) * Math.PI / 180;
+  const rotatedWidth = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle));
+  const rotatedHeight = Math.abs(width * Math.sin(angle)) + Math.abs(height * Math.cos(angle));
+  const bw = Math.min(rect.width - 8, Math.max(minBox, rotatedWidth * sx + 8));
+  const bh = Math.min(rect.height - 8, Math.max(minBox, rotatedHeight * sy + 8));
   const cx = Math.max(bw / 2, Math.min(rect.width - bw / 2, k.x * sx));
   const cy = Math.max(bh / 2, Math.min(rect.height - bh / 2, k.y * sy));
   stickerHud.style.left = `${rect.left - parent.left + cx - bw / 2}px`;
@@ -549,9 +579,9 @@ function updateStickerHud() {
 }
 addEventListener('resize', updateStickerHud, {passive: true});
 function setupStickerHud() {
-  stickerHud = el(`<div class="sticker-hud" role="group" aria-label="${dlText('Edit stiker atau teks', 'Edit sticker or text')}" hidden>
+  stickerHud = el(`<div class="sticker-hud" role="group" aria-label="${dlText('Atur stiker atau teks', 'Adjust sticker or text')}" hidden>
     <button type="button" data-sticker-action="delete" aria-label="${dlText('Hapus', 'Delete')}" title="${dlText('Hapus', 'Delete')}">${ic('x')}</button>
-    <button type="button" data-sticker-action="edit" aria-label="${dlText('Edit', 'Edit')}" title="${dlText('Edit', 'Edit')}">${ic('edit')}</button>
+    <button type="button" data-sticker-action="rotate" aria-label="${dlText('Putar 15 derajat', 'Rotate 15 degrees')}" title="${dlText('Putar 15 derajat', 'Rotate 15 degrees')}">${ic('rotate')}</button>
     <button type="button" data-sticker-action="duplicate" aria-label="${dlText('Duplikat', 'Duplicate')}" title="${dlText('Duplikat', 'Duplicate')}">${ic('copy')}</button>
     <button type="button" data-sticker-action="resize" aria-label="${dlText('Ubah ukuran', 'Resize')}" title="${dlText('Ubah ukuran', 'Resize')}">${ic('max')}</button>
   </div>`);
@@ -569,12 +599,9 @@ function setupStickerHud() {
       S.opt.stickers.push(copy);
       pilihStiker(copy);
       compose();
-    } else if (action === 'edit') {
-      const text = k.t != null;
-      $(`#tools [data-tab="${text ? 'Teks' : 'Stiker'}"]`)?.click();
-      const field = text ? $('#txL [data-e]') : $('#sz');
-      field?.focus();
-      if (text && field) field.setSelectionRange(field.value.length, field.value.length);
+    } else if (action === 'rotate') {
+      k.r = ((k.r || 0) + 15) % 360;
+      compose();
     }
   });
   const resize = stickerHud.querySelector('[data-sticker-action="resize"]');
@@ -618,7 +645,18 @@ function compose() { // foto dasar + coretan + stiker
 function lapisan(c, k = 1) {
   c.save(); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const k of S.opt.strokes) { c.strokeStyle = k.c; c.lineWidth = k.w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); k.p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (k.p.length === 1) c.lineTo(k.p[0][0] + .1, k.p[0][1]); c.stroke(); }
-  for (const k of S.opt.stickers) { if (k.t != null) { c.font = fontTx(k); k.w = c.measureText(k.t).width; if (k.o) { c.lineJoin = 'round'; c.lineWidth = k.s * .16; c.strokeStyle = gelap(k.c) ? '#fffdf8' : '#1d1320'; c.strokeText(k.t, k.x, k.y); } c.fillStyle = k.c; c.fillText(k.t, k.x, k.y); } else if (k.img) { const r = k.img.naturalHeight / k.img.naturalWidth || 1, w = k.s * (r > 1 ? 1 / r : 1), h = w * r; c.drawImage(k.img, k.x - w / 2, k.y - h / 2, w, h); } else { c.font = `${k.s}px ${EMO}`; c.fillText(k.e, k.x, k.y); } }
+  for (const item of S.opt.stickers) {
+    c.save(); c.translate(item.x, item.y); c.rotate((item.r || 0) * Math.PI / 180);
+    if (item.t != null) {
+      c.font = fontTx(item); item.w = c.measureText(item.t).width;
+      if (item.o) { c.lineJoin = 'round'; c.lineWidth = item.s * .16; c.strokeStyle = gelap(item.c) ? '#fffdf8' : '#1d1320'; c.strokeText(item.t, 0, 0); }
+      c.fillStyle = item.c; c.fillText(item.t, 0, 0);
+    } else if (item.img) {
+      const ratio = item.img.naturalHeight / item.img.naturalWidth || 1, w = item.s * (ratio > 1 ? 1 / ratio : 1), h = w * ratio;
+      c.drawImage(item.img, -w / 2, -h / 2, w, h);
+    } else { c.font = `${item.s}px ${EMO}`; c.fillText(item.e, 0, 0); }
+    c.restore();
+  }
   c.restore();
 }
 const recompose = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; compose(); }); };
@@ -665,7 +703,7 @@ function backToCam(keepShots = false) {
   $('#sharedStatus')?.remove();
   $('#tools').inert = false;
   $('#next').disabled = false;
-  lgSesi = false; proSesi = false; dihitung = false;
+  lgSesi = false; proSesi = false; freeFullSesi = false; liveCache = null; dihitung = false;
   if (!keepShots) { S.shots = []; klip = []; }
   S.sel = null; txEdit = null;
   S.filter = 'none';
@@ -782,10 +820,14 @@ ${live ? '<p class="small mute" id="liveStatus" role="status"></p>' : ''}
 </div></section>
 <div class="dl-options">
 <button type="button" class="dl-option" id="mS">${ic('download')}<span><b>${t('Foto standar','Standard photos')}</b><small>${t('JPEG maks. 6 MB. Paket Free menampilkan iklan.', 'JPEG up to 6 MB. The Free plan shows ads.')}</small></span><span class="dl-tag">${t('Gratis','Free')}</span></button>
-<button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka HD','Unlock HD')}</b><small>${t('Foto PNG kualitas penuh, bebas iklan.', 'Full-quality PNG photos, ad-free.')}</small><small>${!lg && !localStorage.getItem(HD_TRIAL) ? t('1 unduhan HD gratis tanpa login', '1 free HD download without signing in') : t('Premium & Eksklusif','Premium & Exclusive')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
+<button type="button" class="dl-option dl-primary" id="mH">${ic('frame')}<span><b>${t('Buka semua file','Unlock all files')}</b><small>${t('Foto HD, jepretan asli, GIF, dan Live bila tersedia.', 'HD photos, original shots, GIF, and Live when available.')}</small><small id="fullAccessStatus">${!lg ? (!localStorage.getItem(HD_TRIAL) ? t('1x gratis tanpa login', '1 free download without signing in') : t('Login Google untuk 2x gratis lagi', 'Sign in with Google for 2 more free downloads')) : t('Cek jatah gratis akun…', 'Checking your free credits…')}</small><small id="livePlans"></small></span>${ic('arrow')}</button>
 </div>
 ${lg ? '' : `<div class="dl-footer"><button type="button" class="btn sm flat" id="mL">${ic('qr')}${t('Masuk untuk akses QR','Sign in for QR access')}</button></div>`}`);
   m.box.classList.add('download-dialog');
+  if (lg) hakSaya().then(h => h?.hd ? { paid: true } : statusHdGratis()).then(q => {
+    const el = $('#fullAccessStatus', m.box);
+    if (el) el.textContent = q.paid ? t('Paket lengkap aktif', 'Full access plan active') : q.sisa > 0 ? t(`${q.sisa}x unduhan lengkap gratis tersisa`, `${q.sisa} free full downloads left`) : t('Jatah gratis habis · Premium atau Eksklusif', 'Free credits used · Premium or Exclusive');
+  }).catch(() => { const el = $('#fullAccessStatus', m.box); if (el) el.textContent = t('Jatah akun belum bisa dicek', 'Could not check account credits'); });
   if (live) previewLive(m.box);
   if (live || S.shots.length > 1) {
     const showLimits = (settings) => {
@@ -808,7 +850,7 @@ let dipajang = false;
 async function pajang(unduhanStandar) {
   if (dipajang || !$('#pjg')?.checked) return; dipajang = true;
   try {
-    const link = await simpanCloud(true, unduhanStandar);
+    const link = freeFullSesi ? null : await simpanCloud(true, unduhanStandar);
     const galeriId = link ? new URL(link).searchParams.get('g') : null;
     const k = Math.min(1, 1400 / Math.max(outCanvas.width, outCanvas.height)), c = document.createElement('canvas'); c.width = Math.round(outCanvas.width * k); c.height = Math.round(outCanvas.height * k); c.getContext('2d').drawImage(outCanvas, 0, 0, c.width, c.height);
     const url = await upload(await canvasBlob(c, 'image/jpeg', .88), 'sorotan');
@@ -856,7 +898,7 @@ function buildTools() {
   const IK = { Efek: 'wand', Stiker: 'star', Coret: 'edit', Teks: 'type', Latar: 'palette', Caption: 'edit', Tanggal: 'cal' };
   t.innerHTML = `<h3>Edit fotomu</h3><div class="ed"><div class="etabs" role="tablist" aria-orientation="${mobileEditTabs.matches ? 'horizontal' : 'vertical'}">${tabs.map((x, i) => `<button class="etab ${i ? '' : 'on'}" role="tab" aria-selected="${!i}" data-tab="${x}">${ic(IK[x])}<span>${x}</span></button>`).join('')}</div><div class="epan">
 <div data-p="Efek"><div class="efg" id="rF"></div></div>
-<div data-p="Stiker" class="hide"><p class="small mute">${dlText('Tap stiker buat nambah. Tap stiker di foto untuk hapus, edit, duplikat, atau ubah ukuran. Seret untuk geser.', 'Tap a sticker to add it. Tap it on the photo to delete, edit, duplicate, or resize. Drag to move it.')}</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
+<div data-p="Stiker" class="hide"><p class="small mute">${dlText('Tap stiker buat nambah. Tap stiker di foto untuk hapus, putar, duplikat, atau ubah ukuran. Seret untuk geser.', 'Tap a sticker to add it. Tap it on the photo to delete, rotate, duplicate, or resize. Drag to move it.')}</p><label class="f">Ukuran stiker <b id="szv">13%</b></label><input type="range" class="rng" id="sz" min="4" max="45" value="13"><div id="stk"></div></div>
 <div data-p="Coret" class="hide"><label class="row"><input type="checkbox" id="dr"> Mode coret (gambar langsung di foto)</label><div class="row" id="dcol" style="margin-top:8px"></div><label class="f">Tebal coretan <b id="dwv">10</b></label><input type="range" class="rng" id="dw" min="2" max="60" value="10"><button class="btn sm" id="undo" style="margin-top:10px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg> Urungkan</button></div>
 <div data-p="Teks" class="hide"><label class="f" for="tx">Tulis kata-katamu</label><div class="row" style="gap:8px"><input class="inp" id="tx" maxlength="40" placeholder="mis. kangen kamu" style="flex:1;min-width:0"><button class="btn sm pri" id="txA">Tambah</button></div><label class="f hide" id="txLh">Teks kamu</label><div class="txl" id="txL"></div><p class="small mute" style="margin:6px 0 0">Tap teks di daftar atau di foto buat ganti isi, font, warna, atau ukurannya. Seret di foto buat geser.</p><label class="f">Font</label><div class="chips" id="txF"></div><label class="f">Warna</label><div class="row" id="txC"></div><label class="f">Ukuran <b id="txsv">9%</b></label><input type="range" class="rng" id="txs" min="3" max="25" value="9"><label class="row" style="margin-top:8px"><input type="checkbox" id="txO"> Garis tepi biar kebaca</label></div>
 <div data-p="Latar" class="hide"><label class="f">Warna</label><div class="row" id="cols"></div><label class="f">Motif</label><div class="chips" id="pats"></div></div>
@@ -970,33 +1012,50 @@ async function premium() {
   } catch { toast('Paketmu gagal dicek, coba lagi'); return false; }
 }
 const HD_TRIAL = 'kb_guest_hd_used';
-async function bukaHd() {
+let freeFullSesi = false, fullAccessPromise = null;
+async function unlockFull(retriedLogin = false) {
   const h = await hakSaya().catch(() => null);
-  if (h?.hd || h?.login || sudahLogin()) {
-    if (await premium()) menuPremium();
-    return;
+  if (!h) { toast(dlText('Akses unduhan gagal dicek. Coba lagi.', 'Could not check download access. Try again.')); return false; }
+  if (h.hd) { proSesi = true; return true; }
+  if (h.login) {
+    let r;
+    try { r = await pakaiHdGratis(); }
+    catch { toast(dlText('Jatah gratis akun belum tersedia. Paket berbayar tetap bisa dipakai.', 'Free account credits are unavailable. Paid plans still work.')); return premium(); }
+    if (r?.ok) {
+      proSesi = freeFullSesi = lgSesi = true;
+      toast(dlText(`Unduhan lengkap gratis aktif. Sisa ${r.sisa}x.`, `Free full download unlocked. ${r.sisa} left.`));
+      return true;
+    }
+    return premium();
   }
-  const downloadTrial = async () => {
+  if (sudahLogin()) {
+    toast(dlText('Sesi Google perlu diperbarui. Masuk lagi lalu coba.', 'Your Google session needs refreshing. Sign in again.'));
+    return false;
+  }
+  const claimGuest = () => {
     if (localStorage.getItem(HD_TRIAL)) return false;
-    const png = await canvasBlob(hasilAkhir(), 'image/png');
-    if (!png?.size) throw new Error('empty PNG');
-    download(png, fname('png'));
     localStorage.setItem(HD_TRIAL, '1');
-    catat('unduh_pro');
-    toast(dlText('Unduhan HD gratis dimulai', 'Your free HD download has started'), 2600, {sukses: true, konfeti: true});
     return true;
   };
-  try {
-    if (await (navigator.locks ? navigator.locks.request(HD_TRIAL, downloadTrial) : downloadTrial())) return;
-  } catch { return toast(dlText('Unduhan HD gagal. Coba lagi.', 'HD download failed. Try again.')); }
-  if (!await confirmBox(dlText('Masuk untuk lanjut', 'Sign in to continue'),
-    dlText('Kamu sudah memakai satu unduhan HD gratis. Masuk untuk melihat paket HD.', 'You have used your free HD download. Sign in to view HD plans.'),
-    dlText('Masuk dengan Google', 'Sign in with Google'), dlText('Nanti', 'Later'))) return;
+  if (await (navigator.locks ? navigator.locks.request(HD_TRIAL, claimGuest) : claimGuest())) {
+    proSesi = freeFullSesi = lgSesi = true;
+    toast(dlText('Unduhan lengkap gratis aktif. Login Google untuk 2x lagi.', 'Free full download unlocked. Sign in for 2 more.'));
+    return true;
+  }
+  if (retriedLogin || !await confirmBox(dlText('Masuk untuk lanjut', 'Sign in to continue'),
+    dlText('Jatah tanpa login sudah dipakai. Login Google untuk 2x unduhan lengkap gratis lagi; foto standar tetap gratis.', 'Your guest credit is used. Sign in with Google for 2 more free full downloads; standard photos stay free.'),
+    dlText('Masuk dengan Google', 'Sign in with Google'), dlText('Nanti', 'Later'))) return false;
   try {
     const { loginGoogle } = await import('./akun.js');
-    if (await loginGoogle(undefined, { tetap: true }) && await premium()) menuPremium();
-  } catch { toast(dlText('Login Google gagal. Coba lagi.', 'Google sign-in failed. Try again.')); }
+    return !!(await loginGoogle(undefined, { tetap: true })) && unlockFull(true);
+  } catch { toast(dlText('Login Google gagal. Coba lagi.', 'Google sign-in failed. Try again.')); return false; }
 }
+async function ensureFullAccess() {
+  if (proSesi) return true;
+  if (!fullAccessPromise) fullAccessPromise = unlockFull().finally(() => { fullAccessPromise = null; });
+  return fullAccessPromise;
+}
+function bukaHd() { menuPremium(); }
 // Live & GIF: satu jatah kepakai per hasil foto. diam = jangan nawarin apa-apa kalau jatah habis.
 let lgSesi = false;
 async function bukaLiveGif(diam = false) {
@@ -1022,7 +1081,7 @@ async function habisLiveGif(h) {
   });
 }
 async function buatGif() {
-  const { GIFEncoder, quantize, applyPalette } = await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');
+  const { GIFEncoder, quantize, applyPalette } = await import('./vendor/gifenc.js');
   const W = 960, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), gif = GIFEncoder();
   for (const sh of editShots()) { drawPhoto(g, sh, 0, 0, W, H, S.filter); const d = g.getImageData(0, 0, W, H).data, pal = quantize(d, 256); gif.writeFrame(applyPalette(d, pal), W, H, { palette: pal, delay: 550 }); }
   gif.finish(); return new Blob([gif.bytes()], { type: 'image/gif' });
@@ -1042,7 +1101,7 @@ const LMIME = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'v
 let liveCache = null;
 async function buatLive() {
   if (!klip.some(Boolean) || !window.MediaRecorder) return null;
-  const kunci = [S.filter, S.opt.stickers.length, S.opt.strokes.length, JSON.stringify(S.opt.stickers.map((k) => [k.x, k.y, k.s])), S.opt.bg, S.opt.pattern, S.opt.caption].join('|');
+  const kunci = [S.filter, S.opt.stickers.length, S.opt.strokes.length, JSON.stringify(S.opt.stickers.map((k) => [k.x, k.y, k.s, k.r, k.t, k.c])), S.opt.bg, S.opt.pattern, S.opt.caption].join('|');
   if (liveCache?.kunci === kunci) return liveCache.blob;
   const vids = await Promise.all(S.shots.map((_, i) => muatVideo(klip[i])));
   const sc = sess.kind === 'kustom' ? Math.min(1, 1600 / Math.max(sess.frame.w, sess.frame.h)) : sess.kind === 'strip' ? 1 : .8;
@@ -1065,20 +1124,42 @@ function menuPremium() {
   const live = klip.some(Boolean) && !!window.MediaRecorder;
   const gif = S.shots.length > 1;
   const m = modal(`<header class="download-head">
-<h3>${t('Unduh file HD','Download HD files')}</h3>
+<h3>${t('Unduh semua file','Download all files')}</h3>
 <button type="button" class="sq" data-close aria-label="${t('Tutup','Close')}">${ic('x')}</button>
-${live || gif ? `<p class="small mute">${t('Live & GIF memakai satu jatah per hasil foto.', 'Live & GIF use one credit per photo result.')}</p>` : ''}
+<p class="small mute">${t('Satu jatah unduhan lengkap berlaku untuk semua file dari hasil foto ini.', 'One full-download credit unlocks every file from this photo result.')}${live || gif ? ' ' + t('Paket berbayar memakai jatah Live & GIF terpisah.', 'Paid plans use a separate Live & GIF credit.') : ''}</p>
 </header><div class="dl-options">
+<button type="button" class="dl-option dl-primary" id="pAll">${ic('download')}<span><b>${t('Unduh semua file (ZIP)','Download all files (ZIP)')}</b><small>${t('Foto HD, jepretan asli, GIF, dan Live yang tersedia.', 'HD photos, original shots, and available GIF and Live files.')}</small></span><span class="dl-tag">ZIP</span></button>
 <button type="button" class="dl-option dl-primary" id="pFoto">${ic('download')}<span><b>${t('Foto HD','HD photos')}</b><small>${t('Hasil foto dalam format PNG.', 'Your photos in PNG format.')}</small></span><span class="dl-tag">PNG</span></button>
 <button type="button" class="dl-option" id="pLive" ${live ? '' : 'disabled'}>${ic('film')}<span><b>${t('Live berbingkai','Framed Live video')}</b><small>${live ? t('Video singkat dengan frame dan editanmu.','A short video with your frame and edits.') : t('Sesi ini tidak punya rekaman Live.','This session has no Live clips.')}</small></span></button>
 <button type="button" class="dl-option" id="pGif" ${gif ? '' : 'disabled'}>${ic('layers')}<span><b>${t('GIF tanpa frame','GIF without a frame')}</b><small>${gif ? t('Animasi dari urutan jepretanmu.','An animation made from your shots.') : t('GIF butuh minimal dua jepretan.','GIFs need at least two shots.')}</small></span></button>
 ${sudahLogin() ? `<button type="button" class="dl-option" id="pQr">${ic('qr')}<span><b>${t('Ambil file lewat QR','Get files via QR')}</b><small>${t('Buka hasil sesi di perangkat lain.','Open the session files on another device.')}</small></span></button>` : ''}</div>`);
   m.box.classList.add('download-dialog');
   const sibuk = async (b, teks, fn) => { const t = b.innerHTML; b.disabled = true; b.textContent = teks; try { await fn(); } finally { b.disabled = false; b.innerHTML = t; } };
-  $('#pFoto', m.box).onclick = async () => { download(await canvasBlob(hasilAkhir()), fname('png')); catat('unduh_pro'); toast('Udah ke-save'); pajang(); simpanCloud(); };
-  $('#pLive', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin Live…', async () => { if (!(await bukaLiveGif())) return; const b = await buatLive(); if (!b) return toast('Live-nya gagal dibuat'); download(b, fname(extVideo(b))); catat('live'); });
-  $('#pGif', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin GIF…', async () => { if (!(await bukaLiveGif())) return; try { download(await buatGif(), fname('gif')); catat('gif'); } catch { toast('GIF-nya gagal dibuat'); } });
-  const q = $('#pQr', m.box); if (q) q.onclick = () => { m.close(); bukaQr(); };
+  $('#pAll', m.box).onclick = (e) => sibuk(e.currentTarget, t('Menyiapkan ZIP…', 'Preparing ZIP…'), async () => {
+    if (!(await ensureFullAccess())) return;
+    if ((live || gif) && !await bukaLiveGif()) return;
+    try {
+      const { zipFiles } = await import('./zip.js');
+      const files = await fileHasil(true), archive = await zipFiles(files);
+      const missing = [gif && !files.some(([, name]) => name === 'animasi.gif') ? 'GIF' : '', live && !files.some(([, name]) => name.startsWith('live.')) ? 'Live' : ''].filter(Boolean);
+      download(archive, fname('zip')); catat('unduh_pro');
+      toast(missing.length ? t(`ZIP terunduh, tapi ${missing.join(' & ')} gagal dibuat. Coba unduh terpisah.`, `ZIP downloaded, but ${missing.join(' & ')} could not be made. Try downloading them separately.`) : t('Semua file siap diunduh', 'All files are ready to download'), missing.length ? 5000 : 2600);
+      pajang(); if (!freeFullSesi) simpanCloud();
+    } catch { toast(t('ZIP gagal disiapkan. Coba lagi.', 'Could not prepare the ZIP. Try again.')); }
+  });
+  $('#pFoto', m.box).onclick = (e) => sibuk(e.currentTarget, t('Menyiapkan foto…', 'Preparing photos…'), async () => {
+    if (!(await ensureFullAccess())) return;
+    try { download(await canvasBlob(hasilAkhir()), fname('png')); catat('unduh_pro'); toast(t('Udah ke-save', 'Saved')); pajang(); if (!freeFullSesi) simpanCloud(); }
+    catch { toast(t('Foto gagal disiapkan. Coba lagi.', 'Could not prepare the photo. Try again.')); }
+  });
+  $('#pLive', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin Live…', async () => { if (!(await ensureFullAccess()) || !(await bukaLiveGif())) return; const b = await buatLive(); if (!b) return toast('Live-nya gagal dibuat'); download(b, fname(extVideo(b))); catat('live'); });
+  $('#pGif', m.box).onclick = (e) => sibuk(e.currentTarget, 'Lagi bikin GIF…', async () => { if (!(await ensureFullAccess()) || !(await bukaLiveGif())) return; try { download(await buatGif(), fname('gif')); catat('gif'); } catch { toast('GIF-nya gagal dibuat'); } });
+  const q = $('#pQr', m.box);
+  if (q) {
+    q.disabled = true;
+    hakSaya().then(h => { if (!q.isConnected) return; if (h?.hd) q.disabled = false; else q.remove(); }).catch(() => q.remove());
+    q.onclick = async () => { if (!(await ensureFullAccess()) || freeFullSesi) return; m.close(); bukaQr(); };
+  }
 }
 let qrLink = null, qrHabis = null, qrHd = false, cloudJanji = null;
 // hd = file penuh (PNG, foto satuan, + GIF/Live kalau jatahnya kebuka). Free memakai JPEG standar.
@@ -1136,7 +1217,9 @@ function bindCanvas(cv) {
     let i = -1;
     for (let j = S.opt.stickers.length - 1; j >= 0; j--) {
       const s = S.opt.stickers[j];
-      if (Math.abs(s.x - x) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(s.y - y) < s.s * .6) { i = j; break; }
+      const angle = (s.r || 0) * Math.PI / 180, dx = x - s.x, dy = y - s.y;
+      const localX = dx * Math.cos(angle) + dy * Math.sin(angle), localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+      if (Math.abs(localX) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(localY) < s.s * .6) { i = j; break; }
     }
     if (i < 0) { pilihStiker(null); return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
