@@ -192,19 +192,37 @@ export function shell() {
 <div><h4>Cabang</h4><a href="photobox-cilacap">Cilacap</a><a href="photobox-majenang">Majenang</a><a href="photobox-pekalongan">Pekalongan</a><a href="photobox-pemalang">Pemalang</a><a href="photobox-kediri">Kediri</a></div>
 <div><h4>Bantuan</h4><a href=".#alur">Cara mainnya</a><a href="cerita">Tips &amp; panduan</a><a href="tentang">Tentang kami</a><a href="hubungi">Kontak</a><a href="profil">Dashboard akun</a></div>
 </div><div class="btm"><span>© ${new Date().getFullYear()} ${CFG.brand}</span><span><a href="privasi">Privasi</a><a href="ketentuan">Syarat pakai</a><a href="pedoman">Aturan komunitas</a></span></div><div class="mark" aria-hidden="true">Long Distance <span>Photobox</span></div></div></footer>`;
-  const selector = 'main section, main article, main .card, main .shd, main .reel, main .seo, .ftr .topf, .ftr .cols, .ftr .btm, [data-rv]';
+  const selector = 'main section, main article, main .card, main .shd, main .reel, main .seo, .ftr .topf, .ftr .cols, .ftr .btm, [data-rv=""]';
   const seen = new WeakSet();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const io = 'IntersectionObserver' in window && !reduced.matches
+  const active = new Set();
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    if (reduced.matches) return;
+    const center = innerHeight / 2;
+    for (const element of active) {
+      const rect = element.getBoundingClientRect();
+      const previous = parseFloat(element.style.getPropertyValue('--scroll-depth')) || 0;
+      const naturalCenter = rect.top + rect.height / 2 - previous;
+      const distance = Math.max(-1, Math.min(1, (naturalCenter - center) / (center + rect.height / 2)));
+      const depth = element.matches('.shd,.seo') ? 22 : element.matches('section,article') ? 16 : 19;
+      element.style.setProperty('--scroll-depth', `${Math.round(distance * depth * 10) / 10}px`);
+    }
+  };
+  const schedule = () => { if (!frame && !reduced.matches) frame = requestAnimationFrame(update); };
+  const io = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
-    }), { rootMargin: '0px 0px -8% 0px' }) : null;
+      if (entry.isIntersecting) active.add(entry.target);
+      else { active.delete(entry.target); entry.target.style.removeProperty('--scroll-depth'); }
+      schedule();
+    }), { rootMargin: '10% 0px 10% 0px' }) : null;
   const register = (element) => {
-    if (seen.has(element) || element.parentElement?.closest('[data-rv]')) return;
-    if (element.matches('section,article') && element.querySelector('[data-rv]')) return;
+    if (seen.has(element) || element.parentElement?.closest('[data-scroll-depth]')) return;
+    if (element.matches('section,article') && element.querySelector('[data-rv=""]')) return;
     seen.add(element);
-    element.setAttribute('data-rv', '');
-    if (io) io.observe(element); else element.classList.add('in');
+    element.setAttribute('data-scroll-depth', '');
+    if (io) io.observe(element); else active.add(element);
   };
   const scan = (node) => {
     if (!(node instanceof Element)) return;
@@ -212,13 +230,23 @@ export function shell() {
     node.querySelectorAll(selector).forEach(register);
   };
   scan(document.body);
+  addEventListener('scroll', schedule, {passive: true});
+  addEventListener('resize', schedule, {passive: true});
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      active.forEach(element => element.style.removeProperty('--scroll-depth'));
+    } else schedule();
+  });
+  schedule();
   if ('MutationObserver' in window) {
     const changes = new MutationObserver((records) => {
       records.forEach((record) => record.addedNodes.forEach(scan));
+      schedule();
     });
     document.querySelectorAll('main,.ftr').forEach((root) => changes.observe(root, {childList: true, subtree: true}));
   }
-  document.addEventListener('focusin', (e) => e.target.closest?.('[data-rv]')?.classList.add('in'));
 }
 const GICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;background:#fff;border-radius:50%;padding:2px;box-sizing:content-box"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>';
 const loginKlik = async (e) => { e.preventDefault(); try { await (await import('./akun.js')).loginGoogle(); } catch { location.href = 'profil'; } };

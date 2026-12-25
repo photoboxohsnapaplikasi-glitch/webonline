@@ -394,7 +394,3 @@
 @media (prefers-reduced-motion:reduce) {
   .musim-bergerak img { animation: none }
 }
-
-.scramble-wrap { position: relative; display: inline-block; vertical-align: baseline }
-.scramble-base { visibility: hidden }
-.scramble-live { position: absolute; inset: 0; overflow: hidden }
