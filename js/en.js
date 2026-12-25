@@ -70,3 +70,17 @@ Object.assign(window.LDP_EN, {
   "File sudah diunduh, tapi salinan cloud gagal. Coba unduh lagi.": "File downloaded, but the cloud copy failed. Try downloading again.",
   "Foto standar gagal disiapkan. Coba lagi.": "The standard photo couldn't be prepared. Try again."
 });
+
+Object.assign(window.LDP_EN, {
+  "Unduh semua file": "Download all files",
+  "1x tanpa login": "1 free download without signing in",
+  "+2x setelah login": "+2 free downloads after signing in",
+  "Setelah habis: Premium atau Eksklusif": "After credits run out: Premium or Exclusive",
+  "Selama paket aktif": "While your plan is active",
+  "HD lewat jatah gratis": "HD with free credits",
+  "Lewat jatah gratis": "With free credits",
+  "Setelah login": "After signing in",
+  "Unduh semua file 1x tanpa login + 2x setelah login (HD, Live & GIF)": "Download all files once without signing in, then twice after signing in (HD, Live & GIF)",
+  "Dalam jatah unduh lengkap gratis, Live dan GIF ikut bila tersedia. Setelah itu, satu hasil foto = satu jatah paket, mau download Live, GIF, atau dua-duanya. Jatah Premium berlaku selama masa paket. Habis? Tambah addon atau upgrade ke Eksklusif yang unlimited.": "Free full-download credits include Live and GIF when available. After those credits, each photo result uses one plan credit, whether you download Live, GIF, or both. Premium credits last for the plan term. Run out? Add more credits or upgrade to unlimited Exclusive.",
+  "Tanpa login, kamu dapat 1x unduh semua file gratis. Setelah itu, login Google untuk 2x unduh semua file gratis lagi. Kalau jatahnya habis, foto standar tetap gratis; untuk semua file berikutnya perlu Premium atau Eksklusif. Galeri cloud dan QR tersedia setelah login.": "You get one free full download without signing in. Sign in with Google for two more. When those credits are gone, standard photos stay free; further full downloads require Premium or Exclusive. Cloud Gallery and QR are available after signing in."
+});

@@ -31,8 +31,8 @@
 <section class="faqs"><h2>Yang sering ditanyain</h2>
 <details class="faq"><summary>Paketnya berlaku berapa lama?</summary><p class="mute">Premium dan Eksklusif aktif <b class="hr">30</b> hari sejak bayar. Beli paket yang sama sebelum habis, sisa harinya ditambah. Pindah paket, masa paket mulai dari awal lagi.</p></details>
 <details class="faq"><summary>Kenapa file di QR bisa kehapus?</summary><p class="mute">Tiap hasil foto disimpan di cloud sesuai masa download paketmu. Di halaman QR ada hitung mundurnya. Pas waktunya habis, file otomatis kehapus dan link QR mati, jadi simpan ke HP sebelum itu, ya.</p></details>
-<details class="faq"><summary>Jatah Live & GIF dihitung gimana?</summary><p class="mute">Satu hasil foto = satu jatah, mau download Live, GIF, atau dua-duanya. Jatah Premium berlaku selama masa paket. Habis? Tambah addon atau upgrade ke Eksklusif yang unlimited.</p></details>
-<details class="faq"><summary>Harus login?</summary><p class="mute">Tanpa login kamu bisa nyobain beberapa kali. Paket dan galeri cloud nempel di akun Google, jadi bisa dipakai dari HP mana aja.</p></details>
+<details class="faq"><summary>Jatah Live & GIF dihitung gimana?</summary><p class="mute">Dalam jatah unduh lengkap gratis, Live dan GIF ikut bila tersedia. Setelah itu, satu hasil foto = satu jatah paket, mau download Live, GIF, atau dua-duanya. Jatah Premium berlaku selama masa paket. Habis? Tambah addon atau upgrade ke Eksklusif yang unlimited.</p></details>
+<details class="faq"><summary>Harus login?</summary><p class="mute">Tanpa login, kamu dapat 1x unduh semua file gratis. Setelah itu, login Google untuk 2x unduh semua file gratis lagi. Kalau jatahnya habis, foto standar tetap gratis; untuk semua file berikutnya perlu Premium atau Eksklusif. Galeri cloud dan QR tersedia setelah login.</p></details>
 <details class="faq"><summary>Bayarnya pakai apa?</summary><p class="mute">QRIS lewat DOKU. Scan pakai e-wallet atau m-banking apa aja, paket langsung aktif begitu pembayaran masuk, invoice dikirim ke email.</p></details>
 </section></main>
 <div id="ftr"></div>
@@ -44,17 +44,21 @@ function gambar(){const ids=['free','premium','eksklusif'];$$('.hr').forEach(e=>
   return `<article class="pkc${on?' on':''}">
     <div class="pkh"><h2>${esc(q.nama)}</h2>${cur===id?'<span class="pkb">Paketmu</span>':''}</div>
     <div class="pkp">${+q.harga?fk.rupiah(q.harga):'Rp0'}${id!=='free'?'<small>/'+P.hari+' hari</small>':''}</div>
-    <ul>${fk.fiturPaket(q).map(f=>'<li>'+esc(f)+'</li>').join('')}</ul>
+    <ul>${(id==='free'?fk.fiturPaket(q).map(f=>f==='Tanpa Live mode & GIF'?'Unduh semua file 1x tanpa login + 2x setelah login (HD, Live & GIF)':f):fk.fiturPaket(q)).map(f=>'<li>'+esc(f)+'</li>').join('')}</ul>
     ${id==='free'?'<a class="btn blk" href="bilik">Mulai gratis</a>':
       `<button class="btn ${on?'pri':''} blk" data-beli="${id}">${cur===id?'Perpanjang':cur==='premium'&&on?'Upgrade ke '+esc(q.nama):'Ambil '+esc(q.nama)}</button>`}
   </article>`;
  }).join('');
  const a=P.addon[0];$('#adb').classList.toggle('hide',!a);if(a)$('#adb').innerHTML='<div><b>Addon '+esc(a.nama)+' · '+fk.rupiah(a.harga)+'</b><div class="small mute">Jatah Live & GIF Premium habis? Tambah '+(+a.livegif||0)+'x tanpa ganti paket.</div></div><a class="btn sm" href="profil#status">Tambah di dashboard</a>';
  const y='<span class="y">Ada</span>',n='<span class="n">Nggak</span>',jl=v=>+v<0?'Unlimited':+v>0?v+'x':n,R=[
-  ['Harga',q=>+q.harga?fk.rupiah(q.harga):'Rp0'],['Kualitas foto',q=>q.hd?'HD penuh':'Standar'+(+q.maksMB?' · maks '+q.maksMB+' MB':'')],['Live mode + GIF',q=>jl(q.livegif)],['Masa download QR',q=>fk.masaTeks(q.unduh)],
-  ['Iklan',q=>q.iklan?'Ada':'<span class="y">Bebas iklan</span>'],['Bikin frame sendiri',q=>+q.frame<0?'Unlimited':q.frame+'x/bulan'],['Frame premium',q=>q.framePremium?y:n],['Galeri cloud + QR',()=>y]];
+  ['Harga',q=>+q.harga?fk.rupiah(q.harga):'Rp0'],
+  ['Unduh semua file',(_,id)=>id==='free'?'<strong>1x tanpa login</strong><br><strong>+2x setelah login</strong><br><small>Setelah habis: Premium atau Eksklusif</small>':'<span class="y">Selama paket aktif</span>'],
+  ['Kualitas foto',(q,id)=>id==='free'?'Standar'+(+q.maksMB?' · maks '+q.maksMB+' MB':'')+'<br><small>HD lewat jatah gratis</small>':'HD penuh'],
+  ['Live mode + GIF',(q,id)=>id==='free'?'Lewat jatah gratis':jl(q.livegif)],
+  ['Masa download QR',(q,id)=>fk.masaTeks(q.unduh)+(id==='free'?'<br><small>Setelah login</small>':'')],
+  ['Iklan',q=>q.iklan?'Ada':'<span class="y">Bebas iklan</span>'],['Bikin frame sendiri',q=>+q.frame<0?'Unlimited':q.frame+'x/bulan'],['Frame premium',q=>q.framePremium?y:n],['Galeri cloud + QR',(_,id)=>id==='free'?'Setelah login':y]];
  ['h1','h2','h3'].forEach((h,i)=>$('#'+h).textContent=P[ids[i]].nama);
- $('#cmpT').innerHTML=R.map(([l,f])=>'<tr><th scope="row">'+l+'</th>'+ids.map(id=>'<td>'+f(P[id])+'</td>').join('')+'</tr>').join('');
+ $('#cmpT').innerHTML=R.map(([l,f])=>'<tr><th scope="row">'+l+'</th>'+ids.map(id=>'<td>'+f(P[id],id)+'</td>').join('')+'</tr>').join('');
  $$('[data-beli]').forEach(b=>b.onclick=async()=>{if(await fk.beliPaket(b.dataset.beli))location.href='profil#status'})}
 function $$(s){return [...document.querySelectorAll(s)]}
 gambar();
