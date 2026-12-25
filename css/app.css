@@ -167,7 +167,7 @@ details.faq{border:1px solid var(--hair);box-shadow:none}
 .ftr .mark{font-family:var(--fd);font-weight:800;letter-spacing:-.055em;line-height:.8;font-size:min(8.4vw,8.2rem);white-space:nowrap;color:#ff9dbc;margin:40px 0 -0.12em;user-select:none}
 .ftr .mark span{color:#fff}
 /* muncul saat discroll (hanya kalau JS & animasi aktif) */
-.js [data-rv]{opacity:0;translate:0 24px;transition:opacity .8s var(--ease),translate .8s var(--ease)}
+.js [data-rv]{opacity:0;translate:0 20px;transition:opacity .65s var(--ease),translate .65s var(--ease)}
 .js [data-rv].in{opacity:1;translate:0 0}
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:vt-out .32s var(--ease) both}::view-transition-new(root){animation:vt-in .5s var(--ease) both}
@@ -198,7 +198,6 @@ main p a,main li a,#em,#ig{display:inline-block;padding-block:.2em}
 .hand{font-family:var(--fs);font-style:italic;font-weight:400;letter-spacing:-.02em;font-size:1.04em;line-height:inherit}
 html{scrollbar-color:var(--acc) var(--bg)}
 input,textarea{caret-color:var(--acc)}
-.js [data-rv]{opacity:1;translate:none;transition:none}
 .logo small{font-size:.75rem;letter-spacing:.02em}
 
 .eyebrow{display:inline-block;width:max-content;text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:700;padding:.2em .65em;border-radius:99px;background:var(--soft);color:#a8204f;margin-bottom:.6em}
