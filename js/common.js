@@ -324,7 +324,7 @@ function pasangGulirHP() {
   const rail = document.createElement('div');
   rail.className = 'mobile-scroll-rail';
   rail.setAttribute('role', 'scrollbar');
-  rail.setAttribute('aria-label', 'Gulir halaman');
+  rail.setAttribute('aria-label', 'Ketuk untuk ke bawah, geser untuk menggulir');
   rail.setAttribute('aria-orientation', 'vertical');
   rail.setAttribute('tabindex', '0');
   rail.innerHTML = '<span class="mobile-scroll-thumb"></span>';
@@ -333,6 +333,7 @@ function pasangGulirHP() {
   const update = () => {
     const total = document.documentElement.scrollHeight - innerHeight;
     rail.classList.toggle('is-scrollable', total > 32);
+    rail.setAttribute('aria-label', scrollY >= total * .8 ? 'Ketuk untuk kembali ke atas, geser untuk menggulir' : 'Ketuk untuk ke bawah, geser untuk menggulir');
     rail.setAttribute('aria-valuemax', String(Math.max(0, Math.round(total))));
     rail.setAttribute('aria-valuenow', String(Math.round(scrollY)));
     const height = rail.clientHeight;
@@ -346,11 +347,22 @@ function pasangGulirHP() {
     const fraction = Math.min(1, Math.max(0, (e.clientY - box.top - thumbHeight / 2) / Math.max(1, box.height - thumbHeight)));
     scrollTo({ top: fraction * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
   };
-  rail.addEventListener('pointerdown', e => { rail.setPointerCapture(e.pointerId); move(e); });
-  rail.addEventListener('pointermove', e => { if (rail.hasPointerCapture(e.pointerId)) move(e); });
+  let startY = 0, dragging = false;
+  const jump = () => {
+    const total = document.documentElement.scrollHeight - innerHeight;
+    scrollTo({ top: scrollY >= total * .8 ? 0 : total, behavior: 'instant' });
+  };
+  rail.addEventListener('pointerdown', e => { startY = e.clientY; dragging = false; rail.setPointerCapture(e.pointerId); });
+  rail.addEventListener('pointermove', e => {
+    if (!rail.hasPointerCapture(e.pointerId)) return;
+    if (Math.abs(e.clientY - startY) > 8) dragging = true;
+    if (dragging) move(e);
+  });
+  rail.addEventListener('pointerup', e => { if (!dragging && rail.hasPointerCapture(e.pointerId)) jump(); dragging = false; });
+  rail.addEventListener('pointercancel', () => { dragging = false; });
   rail.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault(); scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'instant' });
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); scrollBy({ top: e.key === 'ArrowDown' ? 120 : -120, behavior: 'instant' }); }
   });
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
