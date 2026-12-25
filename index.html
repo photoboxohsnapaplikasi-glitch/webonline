@@ -96,6 +96,10 @@ main .sec{padding-top:88px;padding-bottom:88px}
 a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
 #spot>p{margin:0;width:100%;padding:22px 24px;border:1px solid var(--hair);border-radius:18px;background:var(--card)}
 #spot.is-moving{scroll-snap-type:none;scroll-behavior:auto}
+#spot .ri{position:relative}
+#spot .ri img{transition:transform .45s cubic-bezier(.18,1.25,.35,1),box-shadow .45s var(--ease),translate .5s var(--ease),rotate .5s var(--ease)}
+#spot .ri.is-featured{z-index:1}
+#spot .ri.is-featured img{transform:translateY(-3px) scale(1.045);box-shadow:0 22px 42px -12px rgba(43,18,32,.42)}
 /* 5. pojok seru: grid garis */
 .tiles5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--hair);border-left:1px solid var(--hair)}
 .tile5{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:4px;min-height:210px;padding:24px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);text-decoration:none;color:inherit;transition:color .4s var(--ease)}
@@ -296,6 +300,8 @@ a.ri:hover canvas{translate:0 -8px;rotate:-2deg}
   .reel-skeleton::after, .faqg details.faq[open] > p { animation: none }
   .faqg details.faq summary::after, .reel-print::before, .reel-print::after { transition: none }
   .ri:focus-visible .reel-print::after, a.ri:hover canvas { transform: none; translate: none; rotate: none; transition: none }
+  #spot .ri img{transition:none}
+  #spot .ri.is-featured img{transform:none}
 }
 </style><link rel="stylesheet" href="/css/tema.css"><link rel="stylesheet" href="/css/tema-beranda.css"></head><body>
 <div id="hdr"></div>
