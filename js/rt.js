@@ -91,7 +91,7 @@ export async function joinRoom(name, opts = {}) {
     get peers() { return peers; },
     on(ev, f) { (handlers[ev] ||= []).push(f); if (ev === 'peers' && peers.length) f(peers); return this; },
     remote: (pid) => pcs.get(pid)?.remote,
-    async update(m) { meta = { ...meta, ...m }; const me = peers.find((p) => p.id === id) || {}; await ch.track({ ...me, ...meta, id: undefined }); },
+    async update(m) { meta = { ...meta, ...m }; const me = peers.find((p) => p.id === id) || {}; return ch.track({ ...me, ...meta, id: undefined }); },
     setStream(s) { // ganti/menambah media lokal
       for (const { pc } of pcs.values()) { const senders = pc.getSenders(); for (const t of s.getTracks()) { const sd = senders.find((x) => x.track?.kind === t.kind); if (sd) sd.replaceTrack(t); else pc.addTrack(t, s); } }
       stream = s;

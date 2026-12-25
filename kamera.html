@@ -31,7 +31,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 #camView{max-width:1260px}.bmain{display:grid;grid-template-columns:minmax(0,1fr) 188px;gap:14px;align-items:stretch}.bmain>.stage{align-self:start}.bmain>.chips{grid-column:1/-1}
 .ctl{display:flex;flex-direction:column;gap:16px;padding:16px 14px;background:var(--card);border:1.5px solid var(--bd);border-radius:18px;box-shadow:var(--sh)}
 .cg{display:grid;gap:8px}.cgb{display:grid;gap:6px}.ctl .btn.sm{width:100%;justify-content:flex-start}
-.ctl .zoom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.ctl .zoom button{padding:.45em 0;font-size:.85rem}
+.ctl .zoom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ctl .zoom button{padding:.45em 0;font-size:.85rem}
 .mobile-cam-menu{display:none}
 .mulai{margin-top:auto;width:100%;min-height:56px;font-size:1.05rem;font-weight:800;letter-spacing:.16em;justify-content:center}.mulai:disabled{opacity:.45;cursor:not-allowed}.mulai.hide{display:none}
 .ctl .lbtn{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;text-align:left;white-space:normal;height:auto}.lsw{width:48px;height:36px;border-radius:8px;flex:none;background:#f3e3ea;object-fit:cover}.lnm{display:grid;min-width:0;line-height:1.2}.lnm b{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnm small{font-size:.72rem;color:var(--mute);font-weight:600}
@@ -81,6 +81,12 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 #pv .sticker-hud [data-sticker-action="duplicate"]{left:0;top:100%}
 #pv .sticker-hud [data-sticker-action="resize"]{left:100%;top:100%;cursor:nwse-resize}
 @media(max-width:520px){#pv .sticker-hud button{width:44px;height:44px}#pv .sticker-hud svg{width:18px;height:18px}.ctl .zoom button,.ctl .btn.sm,#retake{min-height:44px}}
+#editReadiness{padding:12px 14px;grid-column:1/-1}
+#editReadinessStatus{margin:0}
+#editReadinessPeers{display:flex;flex-wrap:wrap;gap:6px 10px;list-style:none;margin:8px 0 0;padding:0}
+#editReadinessPeers li{padding:3px 9px;border:1px solid var(--bd);border-radius:999px}
+#editReadinessPeers .is-ready{background:var(--soft);color:var(--acc);font-weight:700}
+@media(max-width:1100px){#editReadiness{grid-row:2}}
 .edit-scroll-tip{display:none}
 @media(max-width:760px) and (pointer:coarse){
   .edit-scroll-tip{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin-top:8px}
@@ -103,11 +109,15 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
    <div class="msg" id="msg"><div><h2>Izinin kamera dulu, ya</h2><p>Kameranya cuma dipakai buat sesi ini. Tenang, nggak ada yang dikirim ke server.</p><button class="btn yel" id="enable">Nyalain kamera</button><p class="small"><a href="cerita?a=kamera-bermasalah" style="color:#ffd166">Kameranya nggak mau nyala?</a></p></div></div></div>
   <div class="ctl" aria-label="Kontrol kamera">
    <div class="mobile-cam-menu" role="group" aria-label="Menu kamera"><button type="button" data-cam-panel="zoom" aria-expanded="false">Zoom</button><button type="button" data-cam-panel="settings" aria-expanded="false">Settings</button><button type="button" data-cam-panel="background">Background</button><button type="button" id="retakeMobile" disabled>Retake</button></div>
-   <div class="cg" id="zoomPanel"><span class="lb">Zoom</span><div class="zoom" id="zoom"><button data-z="1" class="on">1x</button><button data-z="1.5">1.5x</button><button data-z="2">2x</button></div></div>
+   <div class="cg" id="zoomPanel"><span class="lb">Zoom</span><div class="zoom" id="zoom"><button type="button" data-z="0.5" aria-pressed="false">0,5×</button><button type="button" data-z="1" class="on" aria-pressed="true">1x</button><button type="button" data-z="1.5" aria-pressed="false">1.5x</button><button type="button" data-z="2" aria-pressed="false">2x</button></div></div>
    <div class="cg" id="settingsPanel"><span class="lb">Atur kamera</span><div class="cgb"><button class="btn sm" id="bMirror" data-ic="mirror">Mirror</button><button class="btn sm" id="bFlash" data-ic="zap" aria-label="Kilat layar">Kilat</button></div></div>
    <div class="cg"><span class="lb">Background</span><button class="btn sm lbtn" id="bLatar" aria-haspopup="dialog"><canvas class="lsw" id="lSw" width="64" height="48" aria-hidden="true"></canvas><span class="lnm"><b id="lNm">Tanpa</b><small>Lihat preview &amp; ganti</small></span></button></div>
    <button class="btn pri mulai" id="shoot" disabled>MULAI</button>
   </div>
+  <section class="card hide" id="editReadiness" aria-labelledby="editReadinessStatus">
+   <p class="small" id="editReadinessStatus" role="status"></p>
+   <ul class="small mute" id="editReadinessPeers"></ul>
+  </section>
   <input type="file" id="file" accept="image/*" multiple hidden>
  </div></div>
  <div class="card inv hide" id="invite"><div class="row between"><div><h3 style="margin:0" id="invT">Ajak dia join sesi ini</h3><span class="mute small"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Private, cuma yang punya link atau kode</span></div><span class="codebox" id="code"></span></div><div class="row" style="margin-top:12px"><button class="btn sm pri" id="cpLink">Copy link undangan</button><button class="btn sm" id="shLink">Share</button><span class="mute small" id="who"></span></div></div>

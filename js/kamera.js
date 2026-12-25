@@ -36,13 +36,65 @@ const PW = 1280, PH = 960, HW = 1920; // pratinjau/Live 1280×960, jepretan samp
 const me = document.createElement('canvas'); me.width = PW; me.height = PH; const mctx = me.getContext('2d');
 const raw = document.createElement('canvas'); raw.width = PW; raw.height = PH; const rctx = raw.getContext('2d');
 let camOn = false, room = null, outStream = null;
+let cameraZoom = null, changingZoom = false;
+
+async function setZoom(value, notify = true) {
+  if (changingZoom) return;
+  const buttons = $$('#zoom button');
+  changingZoom = true;
+  buttons.forEach(button => { button.disabled = true; });
+  try {
+    const camera = cameraZoom;
+    if (camera && value === .5 && camera.range?.min <= .5 && camera.range.max >= .5 && camera.normal != null) {
+      try {
+        await camera.track.applyConstraints({
+          ...camera.constraints,
+          advanced: [...(camera.constraints.advanced || []), { zoom: .5 }],
+        });
+        camera.wide = Math.abs(camera.track.getSettings().zoom - .5) < .05;
+      } catch { camera.wide = false; }
+    } else if (camera?.normal != null && camera.track.getSettings().zoom !== camera.normal) {
+      await camera.track.applyConstraints({
+        ...camera.constraints,
+        advanced: [...(camera.constraints.advanced || []), { zoom: camera.normal }],
+      });
+      if (Math.abs(camera.track.getSettings().zoom - camera.normal) >= .05) throw new Error('zoom');
+      camera.wide = false;
+    }
+    S.zoom = value;
+    if (notify && value === .5 && !camera?.wide) {
+      toast(dlText('Memakai bidang terlebar yang tersedia di kamera ini.', 'Using the widest view available on this camera.'));
+    }
+  } catch {
+    toast(dlText('Zoom kamera gagal diubah. Coba lagi.', 'Could not change camera zoom. Try again.'));
+  } finally {
+    changingZoom = false;
+    buttons.forEach(button => {
+      button.disabled = false;
+      const selected = Number(button.dataset.z) === S.zoom;
+      button.classList.toggle('on', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+  }
+}
 function bingkai(g, W, H) { // potong video 4:3 + zoom + cermin
-  const z = S.zoom, vw = vid.videoWidth, vh = vid.videoHeight, s = Math.max(W / vw, H / vh) * z, sw = W / s, sh = H / s;
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  if (S.zoom === .5 && !cameraZoom?.wide) {
+    const scale = Math.min(W / vw, H / vh), w = vw * scale, h = vh * scale;
+    g.save();
+    g.fillStyle = '#17131a';
+    g.fillRect(0, 0, W, H);
+    if (S.mirror) { g.translate(W, 0); g.scale(-1, 1); }
+    g.drawImage(vid, (W - w) / 2, (H - h) / 2, w, h);
+    g.restore();
+    return;
+  }
+  const s = Math.max(W / vw, H / vh) * Math.max(1, S.zoom), sw = W / s, sh = H / s;
   g.save(); if (S.mirror) { g.translate(W, 0); g.scale(-1, 1); } g.drawImage(vid, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H); g.restore();
 }
 function jepretHD() { // jepretan langsung dari kamera di resolusi asli (maks. 1920×1440)
   const vw = vid.videoWidth, vh = vid.videoHeight; if (!vw || !vh) return me;
-  const W = Math.max(PW, Math.min(HW, Math.round(Math.min(vw, vh * 4 / 3) / S.zoom))), H = Math.round(W * 3 / 4);
+  const W = Math.max(PW, Math.min(HW, Math.round(Math.min(vw, vh * 4 / 3) / Math.max(1, S.zoom)))), H = Math.round(W * 3 / 4);
   const r = document.createElement('canvas'); r.width = W; r.height = H; bingkai(r.getContext('2d'), W, H);
   if (S.latar === 'none') return r;
   const c = document.createElement('canvas'); c.width = W; c.height = H; composite(c.getContext('2d'), r, S.latar, performance.now()); return c;
@@ -62,7 +114,12 @@ function loop(t) {
 async function startCam() {
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
-    vid.srcObject = st; await vid.play(); camOn = true; $('#msg').classList.add('hide'); tombol();
+    const [track] = st.getVideoTracks();
+    cameraZoom = { track, range: track.getCapabilities?.()?.zoom, normal: track.getSettings().zoom,
+      constraints: track.getConstraints?.() || {}, wide: false };
+    vid.srcObject = st; await vid.play();
+    if (S.zoom === .5) await setZoom(.5, false);
+    camOn = true; $('#msg').classList.add('hide'); tombol();
     outStream = me.captureStream(30); room?.setStream(outStream);
   } catch (e) {
     const nf = e.name === 'NotFoundError' || e.name === 'OverconstrainedError';
@@ -131,6 +188,7 @@ function tombol() {
   $('#retakeOne').disabled = S.busy || !S.shots.length || !camOn;
   $('#retakeMobile').disabled = $('#retakeOne').disabled;
   $('#done').disabled = S.busy || !full;
+  if (multi) updateEditReadiness();
 }
 // Frame di panel kiri, terisi tiap jepret. Nomor di bawahnya buat milih foto yang mau di-retake.
 function gambarFrame(shots, scale, filter = S.filter) {
@@ -216,15 +274,20 @@ mulaiSesi();
 const waktuHabis = async () => {
   if (!$('#camView') || $('#camView').classList.contains('hide')) return;
   while (S.busy) await sleep(300);
-  if (S.shots.length && S.shots.length < need()) { const n = S.shots.length; while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % n]); toast('Waktunya habis, fotomu langsung kita jadiin'); return showResult(); }
-  if (S.shots.length >= need()) { toast('Waktunya habis, lanjut ke edit'); return showResult(); }
+  if (S.shots.length && S.shots.length < need()) { const n = S.shots.length; while (S.shots.length < need()) S.shots.push(S.shots[S.shots.length % n]); toast('Waktunya habis, fotomu langsung kita jadiin');
+    if (multi) { tombol(); panel(); return; }
+    return showResult(); }
+  if (S.shots.length >= need()) {
+    if (multi) { tombol(); return; }
+    toast('Waktunya habis, lanjut ke edit'); return showResult();
+  }
   $('#shoot').disabled = true;
   const d = modal(`<h3>Waktu sesimu habis</h3><p class="mute">Sesi foto dibatasi ${SESI.menit} menit dari pilih frame. Pilih frame lagi buat mulai sesi baru, ya.</p><div class="row jc"><button class="btn pri" id="tmB">Mulai sesi baru</button></div>`, { closable: false });
   $('#tmB', d.box).onclick = async () => { resetSesi(); await room?.leave(); location.href = 'gaya'; };
 };
 const tmr = pasangTimer(waktuHabis);
 $('#bLatar').onclick = () => bukaLatar().catch(() => toast('Preview background gagal dibuka'));
-$$('#zoom button').forEach((b) => b.onclick = () => { S.zoom = +b.dataset.z; $$('#zoom button').forEach((x) => x.classList.toggle('on', x === b)); });
+$$('#zoom button').forEach(button => button.onclick = () => setZoom(Number(button.dataset.z)));
 $('#bFlash').onclick = () => { S.flash = !S.flash; $('#bFlash').style.background = S.flash ? 'var(--acc2)' : ''; toast(S.flash ? 'Kilat layar nyala' : 'Kilat layar mati'); }; $('#bFlash').style.background = 'var(--acc2)';
 $('#file').onchange = async (e) => {
   const fs = [...e.target.files].slice(0, need()); if (!fs.length) return; if (multi) return toast('Galeri cuma bisa dipakai di mode Sendirian');
@@ -349,7 +412,7 @@ async function runSession(timer, one = false) {
     await sleep(350);
   } while (!one && !lengkap());
   S.busy = false; badge(); tombol(); panel();
-  if (lengkap()) toast('Fotonya lengkap. Retake yang kurang sreg, atau tekan Selesai');
+  if (lengkap()) toast(multi ? 'Fotonya lengkap. Retake atau tekan Siap edit.' : 'Fotonya lengkap. Retake yang kurang sreg, atau tekan Selesai');
 }
 async function ulangFoto(i, timer) {
   if (S.busy || i < 0 || i >= S.shots.length) return; S.busy = true; S.ulang = i; tombol(); badge(i);
@@ -357,16 +420,106 @@ async function ulangFoto(i, timer) {
 }
 $('#shoot').onclick = () => {
   audioSiap(); const timer = hitung(), one = !sess.auto;
-  if (multi) { if (!mediaReady()) return toast('Tunggu sampai video teman tersambung'); room.send({ t: 'go', timer, one }); }
+  if (multi) {
+    if (!mediaReady()) return toast('Tunggu sampai video teman tersambung');
+    const round = crypto.randomUUID();
+    resetEditReadiness(round);
+    room.send({ t: 'go', timer, one, round });
+  }
   runSession(timer, one);
 };
 $('#retakeOne').onclick = () => {
   audioSiap(); const i = pilihan(), timer = hitung();
   if (multi && !mediaReady()) return toast('Tunggu sampai video teman tersambung');
-  if (multi && room) room.send({ t: 'ulang', i, timer });
+  if (multi && room) {
+    const round = crypto.randomUUID();
+    resetEditReadiness(round);
+    room.send({ t: 'ulang', i, timer, round });
+  }
   ulangFoto(i, timer);
 };
-$('#done').onclick = () => { if (lengkap() && !S.busy) showResult(); };
+$('#done').onclick = () => {
+  if (!lengkap() || S.busy) return;
+  if (multi) toggleEditReadiness();
+  else showResult();
+};
+
+/* ---------- kesiapan edit bersama ---------- */
+let editRound = 'initial', wantsEdit = false, savingReadiness = false, openingRound = null;
+
+function resetEditReadiness(round) {
+  editRound = round;
+  wantsEdit = false;
+  openingRound = null;
+}
+
+function updateEditReadiness() {
+  const button = $('#done');
+  const card = $('#editReadiness');
+  const peers = room?.peers || [];
+  const host = peers.find(peer => peer.host);
+  const ready = peers.filter(peer => peer.readyForEdit === editRound);
+  const canJoin = !!host && peers.length >= 2 && peers.some(peer => peer.id === room.id);
+  const opened = canJoin && host.editOpenedRound === editRound;
+  const canConfirm = canJoin && lengkap() && !S.busy;
+  const updating = canConfirm && savingReadiness;
+  const label = updating ? dlText('Menyimpan…', 'Saving…') : wantsEdit ?
+    dlText('Batal siap', 'Cancel ready') : dlText('Siap edit', 'Ready to edit');
+  if (button.textContent !== label) button.textContent = label;
+  button.disabled = !canConfirm || savingReadiness || (opened && wantsEdit);
+  if (button.getAttribute('aria-pressed') !== String(wantsEdit)) button.setAttribute('aria-pressed', String(wantsEdit));
+
+  const showStatus = !editorOpen && !!room && (lengkap() || ready.length > 0);
+  card.classList.toggle('hide', !showStatus);
+  if (!showStatus) return;
+  const summary = !host ? dlText('Host terputus. Tunggu host kembali.', 'Waiting for the host to reconnect.') :
+    peers.length < 2 ? dlText('Tunggu teman masuk ke sesi.', 'Wait for a friend to join.') :
+    dlText(`${ready.length} dari ${peers.length} siap edit`, `${ready.length} of ${peers.length} ready to edit`);
+  const status = $('#editReadinessStatus');
+  if (status.textContent !== summary) status.textContent = summary;
+  const list = peers.map((peer, index) => {
+    const name = peer.id === room.id ? dlText('Kamu', 'You') : dlText(`Teman ${index + 1}`, `Friend ${index + 1}`);
+    const isReady = ready.includes(peer);
+    const state = isReady ? dlText('Siap', 'Ready') : dlText('Belum siap', 'Not ready');
+    return `<li class="${isReady ? 'is-ready' : ''}">${name} · ${state}</li>`;
+  }).join('');
+  const roster = $('#editReadinessPeers');
+  if (roster.dataset.list !== list) { roster.dataset.list = list; roster.innerHTML = list; }
+
+  if (opened && canConfirm && wantsEdit && ready.length === peers.length) {
+    if (!editChoice && !editMode) { tmr.stop(); chooseEdit(); }
+  } else if (!opened && sess.host && canConfirm && wantsEdit && !savingReadiness && ready.length === peers.length && openingRound !== editRound) {
+    openReadyEditor(editRound);
+  }
+}
+
+async function toggleEditReadiness() {
+  if ($('#done').disabled) return;
+  const round = editRound;
+  const previous = wantsEdit;
+  wantsEdit = !wantsEdit;
+  savingReadiness = true;
+  updateEditReadiness();
+  try {
+    if (await room.update({ readyForEdit: wantsEdit ? round : null }) !== 'ok') throw new Error('presence');
+  } catch {
+    if (editRound === round) wantsEdit = previous;
+    toast(dlText('Status siap gagal dikirim. Coba lagi.', 'Could not send your ready status. Try again.'));
+  } finally {
+    savingReadiness = false;
+    updateEditReadiness();
+  }
+}
+
+async function openReadyEditor(round) {
+  openingRound = round;
+  try {
+    if (await room.update({ editOpenedRound: round }) !== 'ok') throw new Error('presence');
+  } catch {
+    if (openingRound === round) openingRound = null;
+    toast(dlText('Editor belum bisa dibuka. Coba batal siap, lalu siap lagi.', 'Could not open the editor. Cancel ready, then try again.'));
+  }
+}
 
 /* ---------- hasil ---------- */
 let outCanvas, previewCanvas, previewBase, outputScale, raf = 0, outputDirty = true;
@@ -843,11 +996,7 @@ async function saveToDeviceGallery(canvas, type) {
   } catch { }
 }
 async function showResult() {
-  if (multi && room && !editMode) {
-    tmr.stop();
-    if (!editChoice) chooseEdit();
-    return;
-  }
+  if (multi && !editMode) return;
   editorOpen = true;
   $('#camView').classList.add('hide'); $('#resView').classList.remove('hide'); tmr.stop(); resetSesi(); dipajang = false; langkah(5);
   if (!dihitung) { dihitung = true; catat('sesi'); if (localStorage.getItem('kb_login') === '1') { import('./akun.js').then((m) => m.sinkron(true)).catch(() => {}); } else pakaiJatah(); }
@@ -884,7 +1033,11 @@ function backToCam(keepShots = false) {
 }
 async function confirmRetake() {
   if (!(await confirmBox('Ulang sesi foto?', 'Foto dan editan sesi ini akan terhapus. Kamu akan mulai memotret dari awal.', 'Ulang sesi', 'Tetap edit'))) return;
-  if (multi && room) room.send({ t: 'retake' });
+  if (multi && room) {
+    const round = crypto.randomUUID();
+    resetEditReadiness(round);
+    room.send({ t: 'retake', round });
+  }
   backToCam();
 }
 $('#retake').onclick = confirmRetake;
@@ -1457,7 +1610,19 @@ async function initRoom() {
   $('#invite').classList.remove('hide'); $('#code').textContent = sess.code; $('#invT').textContent = sess.mode === 'duo' ? 'Ajak dia join sesi ini' : 'Ajak circle-mu join sesi ini';
   $('#cpLink').onclick = () => copyText(link); $('#shLink').onclick = () => shareSheet(link, `Foto bareng yuk di ${CFG.brand}! Kodenya: ${sess.code}`);
   const state = () => ({ t: 'state', kind: sess.kind, style: sess.style, cap: sess.cap, frame: sess.frame, couple: sess.couple, auto: sess.auto });
-  room.on('peers', (list) => { const h = list.find((p) => p.host); if (h?.cap) sess.cap = h.cap; layout(); badge(); if (sess.host) room.send(state()); });
+  let rosterKey;
+  room.on('peers', (list) => {
+    const host = list.find(peer => peer.host);
+    if (host?.cap) sess.cap = host.cap;
+    const key = `${sess.cap}:${list.map(peer => peer.id).join(',')}`;
+    if (key !== rosterKey) {
+      rosterKey = key;
+      layout();
+      badge();
+      if (sess.host) room.send(state());
+    }
+    updateEditReadiness();
+  });
   room.on('stream', (id, stream) => { const v = remoteVids.get(id); if (v) pasangTeman(v, stream); else layout(); });
   room.on('conn', (id, state) => { if (state === 'connected') { const v = remoteVids.get(id); if (v) pasangTeman(v, room.remote(id)); } });
   room.on('gone', (id) => { remoteVids.delete(id); toast('Ada yang cabut dari sesi'); });
@@ -1468,9 +1633,20 @@ async function initRoom() {
     if (m.t === 'edit-state' && peer) receiveEdit(m);
     if (m.t === 'state' && !sess.host) { sess.kind = m.kind; sess.style = m.style; sess.cap = m.cap; sess.frame = m.frame; sess.couple = m.couple; sess.auto = m.auto; muatFrame(); badge(); layout(); }
     if (m.t === 'state-request' && sess.host) room.send({ ...state(), to: m.from });
-    if (m.t === 'go') { if (!$('#resView').classList.contains('hide')) backToCam(); runSession(m.timer, m.one); }
-    if (m.t === 'retake') { backToCam(); toast('Temanmu balik ke kamera'); }
-    if (m.t === 'ulang') { if (!$('#resView').classList.contains('hide')) backToCam(true); ulangFoto(m.i, m.timer); }
+    if (peer && ['go', 'retake', 'ulang'].includes(m.t)) {
+      resetEditReadiness(m.round || crypto.randomUUID());
+      if (m.t === 'go') {
+        if (editorOpen || editChoice) backToCam();
+        runSession(m.timer, m.one);
+      } else if (m.t === 'retake') {
+        backToCam();
+        toast('Temanmu balik ke kamera');
+      } else {
+        if (editorOpen || editChoice) backToCam(true);
+        ulangFoto(m.i, m.timer);
+      }
+      updateEditReadiness();
+    }
   });
   if (!sess.host) room.send({ t: 'state-request' });
   layout();
