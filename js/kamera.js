@@ -830,9 +830,26 @@ function efekThumb(box) {
   }
 }
 const mobileEditTabs = matchMedia('(max-width:560px)');
-mobileEditTabs.addEventListener('change', () => {
+const syncEditTabs = () => {
   $('#tools .etabs')?.setAttribute('aria-orientation', mobileEditTabs.matches ? 'horizontal' : 'vertical');
-});
+};
+if (mobileEditTabs.addEventListener) mobileEditTabs.addEventListener('change', syncEditTabs);
+else mobileEditTabs.addListener(syncEditTabs);
+function pecahStiker(isi) {
+  if (typeof Intl.Segmenter === 'function') return [...new Intl.Segmenter().segment(isi)].map(({ segment }) => segment).filter(x => x.trim());
+  const hasil = [];
+  for (const huruf of Array.from(isi)) {
+    if (!huruf.trim()) continue;
+    const terakhir = hasil[hasil.length - 1] || '';
+    const kode = huruf.codePointAt(0), kodeTerakhir = terakhir.codePointAt(0);
+    const penggabung = huruf === '\u200d' || huruf === '\uFE0E' || huruf === '\uFE0F' || huruf === '\u20E3' ||
+      (kode >= 0x1F3FB && kode <= 0x1F3FF) || terakhir.endsWith('\u200d') ||
+      (kode >= 0x1F1E6 && kode <= 0x1F1FF && kodeTerakhir >= 0x1F1E6 && kodeTerakhir <= 0x1F1FF && Array.from(terakhir).length === 1);
+    if (penggabung && hasil.length) hasil[hasil.length - 1] += huruf;
+    else hasil.push(huruf);
+  }
+  return hasil;
+}
 function buildTools() {
   const t = $('#tools'), k = sess.kind;
   const tabs = k === 'instant' ? ['Efek', 'Stiker', 'Coret', 'Teks', 'Latar', 'Caption', 'Tanggal'] : ['Efek', 'Stiker', 'Coret', 'Teks'];
@@ -863,7 +880,7 @@ function buildTools() {
   });
   const sw = (box, cur, on) => COLORS.forEach((c) => { const b = el(`<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`); b.dataset.color = c; b.onclick = () => { $$('.sw', box).forEach((x) => x.classList.toggle('on', x === b)); on(c); }; box.append(b); });
   efekThumb($('#rF'));
-  $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${[...new Intl.Segmenter().segment(g.isi)].filter((x) => x.segment.trim()).map((x) => `<button class="stk">${x.segment}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
+  $('#stk').innerHTML = SESI.stiker.map((g) => `<div class="small mute">${esc(g.nama)}</div><div>${pecahStiker(g.isi).map((x) => `<button class="stk">${esc(x)}</button>`).join('')}${g.gambar.map((u) => `<button class="stk gb" data-u="${esc(u)}" aria-label="Stiker gambar"><img src="${esc(u)}" alt="" crossorigin="anonymous" loading="lazy"></button>`).join('')}</div>`).join('');
   $$('.stk').forEach((b) => b.onclick = async () => {
     const W = outCanvas.width, H = outCanvas.height; const k = { x: W * (.25 + Math.random() * .5), y: H * (.2 + Math.random() * .6), s: Math.round(W * (+$('#sz').value) / 100) };
     if (b.dataset.u) { try { k.img = await muatGambar(b.dataset.u); k.url = b.dataset.u; } catch { return toast('Stikernya gagal dimuat'); } } else k.e = b.textContent;
@@ -1116,7 +1133,12 @@ function bindCanvas(cv) {
   cv.onpointerdown = (e) => {
     const [x, y] = pt(e);
     if (S.drawing) { cv.setPointerCapture(e.pointerId); stroke = { c: S.drawCol, w: Math.round((S.drawW || 10) * cv.width / 1200), p: [[x, y]] }; S.opt.strokes.push(stroke); recompose(); return; }
-    const i = S.opt.stickers.findLastIndex((s) => Math.abs(s.x - x) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(s.y - y) < s.s * .6); if (i < 0) { pilihStiker(null); return; }
+    let i = -1;
+    for (let j = S.opt.stickers.length - 1; j >= 0; j--) {
+      const s = S.opt.stickers[j];
+      if (Math.abs(s.x - x) < (s.t != null ? (s.w || s.s) / 2 + s.s * .2 : s.s * .6) && Math.abs(s.y - y) < s.s * .6) { i = j; break; }
+    }
+    if (i < 0) { pilihStiker(null); return; }
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     const tapped = S.opt.stickers[i];
     if (tapped === lastSticker && Date.now() - lastTap < 320) { S.opt.stickers.splice(i, 1); pilihStiker(null); lastTap = 0; lastSticker = null; compose(); return; }
