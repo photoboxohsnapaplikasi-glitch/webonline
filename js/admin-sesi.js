@@ -128,12 +128,16 @@ async function uploadBackgrounds(files, box) {
 <p class="small mute" data-bg-summary role="status"></p>
 <progress class="bg-upload-progress" aria-label="File selesai diproses"></progress>
 <ul class="bg-upload-list" aria-label="Progres setiap file"></ul>
+<div class="row hide" data-bg-setup style="margin-top:10px">
+<a class="btn sm" href="https://raw.githubusercontent.com/photoboxohsnapaplikasi-glitch/webonline/main/supabase/skema-setelan-bulk.sql" target="_blank" rel="noopener">Buka SQL terbaru</a>
+<a class="btn sm" href="https://supabase.com/dashboard/project/phbvqsxoktrrgkuwnopy/sql/new" target="_blank" rel="noopener">Buka SQL Editor Supabase</a></div>
 <div class="row" style="margin-top:14px"><button type="button" class="btn sm" data-bg-done disabled>Selesai</button><button type="button" class="btn sm pri hide" data-bg-retry>Coba simpan lagi</button></div>`, { closable: false });
   const summary = $('[data-bg-summary]', dialog.box);
   const progress = $('progress', dialog.box);
   const list = $('.bg-upload-list', dialog.box);
   const done = $('[data-bg-done]', dialog.box);
   const retry = $('[data-bg-retry]', dialog.box);
+  const setup = $('[data-bg-setup]', dialog.box);
   const pageStatus = $('#lxStatus', section);
   progress.hidden = !files.length;
   progress.max = Math.max(1, files.length);
@@ -159,6 +163,7 @@ async function uploadBackgrounds(files, box) {
   const save = async () => {
     done.disabled = true;
     retry.disabled = true;
+    setup.classList.add('hide');
     controls.forEach(button => { button.disabled = true; });
     report('Menyimpan daftar background…');
     try {
@@ -193,10 +198,11 @@ async function uploadBackgrounds(files, box) {
         LIMIT: 'Daftar pengaturan mencapai batas penyimpanan.',
         INVALID: 'Ada metadata background yang ditolak database.',
         SETTINGS: 'Data pengaturan situs tidak ditemukan.',
-        MIGRATION: 'Database masih menolak penyimpanan versi lama. Jalankan ulang skema-setelan-bulk.sql terbaru di proyek Supabase situs.',
+        MIGRATION: 'Fungsi simpan bulk belum tersedia di database situs. Jalankan seluruh SQL terbaru di Supabase, lalu coba simpan lagi.',
       };
       report(`Daftar background belum tersimpan. ${notes[error?.message] || 'Coba simpan lagi tanpa mengunggah ulang.'}`);
       retry.classList.remove('hide');
+      if (error?.message === 'MIGRATION') setup.classList.remove('hide');
     } finally {
       controls.forEach(button => { button.disabled = false; });
       retry.disabled = false;
