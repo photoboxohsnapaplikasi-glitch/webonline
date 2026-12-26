@@ -35,8 +35,8 @@ export function terapkanSesi(s = {}) {
   }
   if (Array.isArray(s.latar)) {
     const l = s.latar.filter((b) => b && !b.off && (b.url || BD.has(b.id) || b.id === 'none' || b.id === 'blur')).map((b) => (b.url
-      ? { id: b.id, name: b.name, url: b.url, f: (c, W, H) => { const im = gbr.get(b.url)?.img; if (im) drawCover(c, im, 0, 0, W, H); else { c.fillStyle = '#f6d9e3'; c.fillRect(0, 0, W, H); } } }
-      : { id: b.id, name: b.name, f: BD.get(b.id) }));
+      ? { id: b.id, name: b.name, paket: b.paket || 'free', url: b.url, f: (c, W, H) => { const im = gbr.get(b.url)?.img; if (im) drawCover(c, im, 0, 0, W, H); else { c.fillStyle = '#f6d9e3'; c.fillRect(0, 0, W, H); } } }
+      : { id: b.id, name: b.name, paket: b.paket || 'free', f: BD.get(b.id) }));
     if (!l.some((b) => b.id === 'none')) l.unshift({ id: 'none', name: 'Tanpa' });
     ganti(BACKDROPS, l);
   }

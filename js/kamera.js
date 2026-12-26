@@ -237,11 +237,19 @@ async function bukaLatar() {
   const box = $('#lpv', m.box), cards = [];
   let selecting = false;
   for (const b of BACKDROPS) {
-    const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="240" height="180"></canvas><span>${esc(b.name)}${b.id === S.latar ? '<em>Dipakai</em>' : ''}</span></button>`);
+    const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="240" height="180"></canvas><span>${esc(b.name)}${b.id === S.latar ? '<em>Dipakai</em>' : b.paket && b.paket !== 'free' ? '<em>' + (b.paket === 'eksklusif' ? 'Eksklusif' : 'Premium') + '</em>' : ''}</span></button>`);
     c.onclick = async () => {
       if (selecting || b.id === S.latar) return;
       selecting = true;
       try {
+        if (b.paket && b.paket !== 'free') {
+          const h = await hakSaya();
+          const rank = { free: 0, premium: 1, eksklusif: 2, admin: 2, kode: 2 };
+          if ((rank[h.paket] ?? 0) < (rank[b.paket] ?? 0)) {
+            await tawarPaket({ judul: 'Background khusus paket ' + (b.paket === 'eksklusif' ? 'Eksklusif' : 'Premium'), fokus: b.paket });
+            return;
+          }
+        }
         if (!(await pakaiLatar(b.id))) return;
         cards.forEach(([x, bb]) => {
           const on = bb.id === b.id;

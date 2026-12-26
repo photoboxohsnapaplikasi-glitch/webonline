@@ -103,6 +103,7 @@ function gLatar(box) {
   box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}<div class="sxl" id="lxL"></div></div>`;
   $('#lxL').innerHTML = D.latar.map((b, i) => `<div class="sxr ${b.off ? 'off' : ''}" data-i="${i}"><div class="sxt">${thumbLatar(b)}</div><input class="inp" value="${esc(b.name)}" maxlength="30" data-a="nm" aria-label="Nama background">
 <span class="tag ${b.url ? 's-lunas' : 's-diambil'}">${b.url ? 'Upload' : 'Bawaan'}</span>
+<select class="inp sel" data-a="paket" aria-label="Paket background" ${b.id === 'none' ? 'disabled' : ''}>${[['free','Free'],['premium','Premium'],['eksklusif','Eksklusif']].map(([v,n]) => `<option value="${v}" ${(b.paket || 'free') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
 <label class="chk sm"><input type="checkbox" data-a="on" ${b.off ? '' : 'checked'} ${b.id === 'none' ? 'disabled' : ''}> Tampil</label>
 <div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.url ? `<label class="btn sm ico-only" title="Ganti gambar" aria-label="Ganti gambar" style="cursor:pointer">${ic('image')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden></label>` : ''}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus', 'red')}</div></div>`).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
@@ -115,6 +116,7 @@ function gLatar(box) {
     if (files.length && !backgroundBatchRunning) uploadBackgrounds(files, box);
   };
   baris($('#lxL'), D.latar, 'latar', () => gLatar(box), async (b, a, el) => {
+    if (a === 'paket') { b.paket = el.value; tandai('latar'); }
     if (a === 'gt') { const f = el.files[0]; if (!f) return; try { b.url = await upload(await kecilkan(f, 1920), 'sesi'); tandai('latar'); gLatar(box); } catch { toast('Upload gagal'); } }
   });
 }
