@@ -43,6 +43,10 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 #lxL .latar-actions .row{gap:6px}
 #lxL .latar-actions .btn{min-height:44px}
 #lxL .latar-actions .ico-only{width:44px}
+#lxL [data-a="geser"]{cursor:grab;touch-action:none;user-select:none}
+#lxL .latar-dragging [data-a="geser"]{cursor:grabbing}
+#lxL .latar-dragging{opacity:.55}
+#lxL .latar-target{outline:2px solid var(--acc);outline-offset:2px}
 .jt{font-weight:700;padding:2px 9px}.tag{font-weight:700;padding:3px 10px}
 .st-ok,.st-no{display:inline-flex;align-items:center;gap:6px;font-weight:700}.st-ok{color:#17733a}.st-no{color:#8a6400}
 @media(max-width:860px){.side .brandmark{display:none}.side button .ic{display:none}.main{padding:18px 14px 50px}}

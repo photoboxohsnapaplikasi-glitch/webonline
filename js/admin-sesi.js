@@ -102,7 +102,7 @@ function thumbLatar(b) {
   return `<canvas data-bd="${esc(b.id)}" width="160" height="120"></canvas>`;
 }
 function gLatar(box) {
-  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}</div><div class="fg" id="lxL"></div>`;
+  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · tarik pegangan untuk mengatur urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}</div><div class="fg" id="lxL"></div>`;
   $('#lxL').innerHTML = D.latar.map((b, i) => {
     const paket = paketLatar(b);
     return `<article class="fc${b.off ? ' off' : ''}" data-i="${i}">
@@ -112,7 +112,7 @@ function gLatar(box) {
 <button type="button" class="btn" data-a="edit">${ic('edit')} Edit</button>
 ${b.url ? `${tombol('file', 'folder', 'Ganti gambar')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden>` : ''}
 ${b.id === 'none' ? '' : tombol('paket', 'gem', 'Atur paket · ' + PAKET_LATAR[paket], paket === 'free' ? '' : 'on')}
-</div><div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus')}</div></div></article>`;
+</div><div class="row">${tombol('geser', 'grip', 'Tarik dan geser atau pakai tombol panah')}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus')}</div></div></article>`;
   }).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
   $('#lxPick').onclick = () => $('#lxU').click();
@@ -128,6 +128,77 @@ ${b.id === 'none' ? '' : tombol('paket', 'gem', 'Atur paket · ' + PAKET_LATAR[p
     if (a === 'file') el.parentElement.querySelector('[data-a="gt"]').click();
     if (a === 'gt') { const f = el.files[0]; if (!f) return; try { b.url = await upload(await kecilkan(f, 1920), 'sesi'); tandai('latar'); gLatar(box); } catch { toast('Upload gagal'); } }
   });
+  pasangGeserLatar($('#lxL'), box);
+}
+function pasangGeserLatar(list, box) {
+  let drag = null;
+  let frame = 0;
+  const handle = (event) => event.target.closest('[data-a="geser"]');
+  function pindah(dari, ke, keyboard = false) {
+    if (dari === ke || ke < 0 || ke >= D.latar.length) return;
+    const [latar] = D.latar.splice(dari, 1);
+    D.latar.splice(ke, 0, latar);
+    tandai('latar');
+    gLatar(box);
+    $(`[data-i="${ke}"] [data-a="geser"]`, box)?.focus({ preventScroll: !keyboard });
+    $('#lxStatus').textContent = `${latar.name} dipindah ke urutan ${ke + 1}.`;
+  }
+  function tandaiTujuan(x, y) {
+    const kartu = document.elementFromPoint(x, y)?.closest('#lxL [data-i]');
+    const tujuan = kartu === drag.asal ? null : kartu;
+    if (tujuan === drag.tujuan) return;
+    drag.tujuan?.classList.remove('latar-target');
+    tujuan?.classList.add('latar-target');
+    drag.tujuan = tujuan;
+  }
+  function gulir() {
+    if (!drag || !list.isConnected) return;
+    const { x, y } = drag;
+    const sisi = $('.side')?.getBoundingClientRect();
+    const batasAtas = sisi && sisi.height < 140 ? Math.max(72, sisi.bottom + 36) : 72;
+    const laju = y < batasAtas ? -8 : y > window.innerHeight - 64 ? 8 : 0;
+    if (laju) {
+      window.scrollBy({ top: laju, behavior: 'instant' });
+      tandaiTujuan(x, y);
+    }
+    frame = requestAnimationFrame(gulir);
+  }
+  list.onpointerdown = (event) => {
+    const pegangan = handle(event);
+    if (!pegangan || drag || event.button !== 0 || backgroundBatchRunning) return;
+    const asal = pegangan.closest('[data-i]');
+    pegangan.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, asal, x: event.clientX, y: event.clientY, tujuan: null };
+    asal.classList.add('latar-dragging');
+  };
+  list.onpointermove = (event) => {
+    if (event.pointerId !== drag?.id) return;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    tandaiTujuan(drag.x, drag.y);
+    if (!frame) frame = requestAnimationFrame(gulir);
+  };
+  function selesai(event) {
+    if (event.pointerId !== drag?.id) return;
+    if (event.type === 'pointerup') tandaiTujuan(event.clientX, event.clientY);
+    const { asal, tujuan } = drag;
+    drag = null;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    asal.classList.remove('latar-dragging');
+    tujuan?.classList.remove('latar-target');
+    if (event.type === 'pointerup' && tujuan) pindah(+asal.dataset.i, +tujuan.dataset.i);
+  }
+  list.onpointerup = list.onpointercancel = list.onlostpointercapture = selesai;
+  list.onkeydown = (event) => {
+    const pegangan = handle(event);
+    if (!pegangan || drag || backgroundBatchRunning) return;
+    const langkah = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+    if (!langkah) return;
+    event.preventDefault();
+    const dari = +pegangan.closest('[data-i]').dataset.i;
+    pindah(dari, dari + langkah, true);
+  };
 }
 function dialogLatar(b, aksi, box, opener) {
   const aturPaket = aksi === 'paket';
