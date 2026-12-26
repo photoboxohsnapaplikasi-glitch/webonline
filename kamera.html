@@ -89,7 +89,7 @@ body{min-height:100vh}.top{display:flex;justify-content:space-between;align-item
 @media(max-width:1100px){#editReadiness{grid-row:2}}
 @media(min-width:861px) and (pointer:fine){
  .fpan>#retakeOne{width:100%;min-width:0;min-height:44px;box-shadow:none;background:var(--card)}
- .ctl>.sbar{position:static;display:grid;gap:8px;pointer-events:auto}
+ .ctl>.sbar{position:static;display:grid;grid-template-columns:minmax(0,1fr);width:100%;justify-content:stretch;gap:8px;pointer-events:auto}
  .ctl>.sbar .sbtn{width:100%;min-width:0;min-height:44px;box-shadow:none}
  .ctl>.sbar #done{min-height:56px;font-size:1.05rem;font-weight:800;letter-spacing:.16em;justify-content:center}
  .ctl>.sbar .sbtn:not(.pri){background:var(--card)}
