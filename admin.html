@@ -78,7 +78,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <form class="card col hide" id="masuk"><div class="brandmark"><img src="assets/logo-ohsnap.png" alt="OH SNAP!"><div><b>OHSNAP PHOTOBOX</b><small>Backend</small></div></div><h3>Masuk backend</h3><label class="f" for="s0">Sandi admin</label><input class="inp" type="password" id="s0" required autocomplete="current-password"><button class="btn pri">Masuk</button></form></div>
 <div class="adm hide" id="panel">
 <nav class="side" id="nav"><div class="brandmark"><img src="assets/logo-ohsnap.png" alt="OH SNAP!"><div><b>OHSNAP PHOTOBOX</b><small>Backend</small></div></div>
-<span class="grp">Pantau</span><button data-s="ringkasan" class="on" data-ic="chart">Ringkasan</button><button data-s="pesanan" data-ic="receipt">Pesanan cetak<span class="nb" id="nbP" title="Lunas, siap dicetak"></span></button><button data-s="masukan" data-ic="mail">Masukan<span class="nb" id="nbM" title="Masukan baru"></span></button><button data-s="pajang" data-ic="image">Pajang foto<span class="nb" id="nbJp" title="Menunggu persetujuan"></span></button><button data-s="drive" data-ic="camera">Gallery</button><span class="grp">Jualan</span><button data-s="premium" data-ic="gem">Kode premium</button><button data-s="iklan" data-ic="zap">Iklan download</button><button data-s="bayar" data-ic="card">Pembayaran</button><button data-s="jasa" data-ic="frame">Pesanan jasa<span class="nb" id="nbJ" title="Pesanan baru atau minta revisi"></span></button><button data-s="paket" data-ic="gem">Paket &amp; addon</button><button data-s="email" data-ic="mail">Email otomatis</button><span class="grp">Sesi foto</span><button data-s="sesi-timer" data-ic="clock">Timer</button><button data-s="frame" data-ic="frame">Frame</button><button data-s="sesi-latar" data-ic="image">Background</button><button data-s="sesi-warna" data-ic="palette">Warna</button><button data-s="sesi-efek" data-ic="wand">Efek</button><button data-s="sesi-stiker" data-ic="star">Stiker</button><span class="grp">Login cust</span><button data-s="cust" data-ic="users">Daftar cust</button><span class="grp">Isi web</span><button data-s="contoh" data-ic="image">Foto contoh</button><button data-s="teks" data-ic="edit">Teks web</button><span class="grp">Pengaturan</span><button data-s="cabang" data-ic="pin">Cabang &amp; usaha</button><button data-s="akun" data-ic="user">Akun</button><div class="sp"></div><a class="navl" href="https://ldp.ohsnap.id" target="_blank" rel="noopener" data-ic="open">Buka web</a><button id="out" data-ic="logout">Keluar</button></nav>
+<span class="grp">Pantau</span><button data-s="ringkasan" class="on" data-ic="chart">Ringkasan</button><button data-s="trafik" data-ic="chart">Trafik web</button><button data-s="pesanan" data-ic="receipt">Pesanan cetak<span class="nb" id="nbP" title="Lunas, siap dicetak"></span></button><button data-s="masukan" data-ic="mail">Masukan<span class="nb" id="nbM" title="Masukan baru"></span></button><button data-s="pajang" data-ic="image">Pajang foto<span class="nb" id="nbJp" title="Menunggu persetujuan"></span></button><button data-s="drive" data-ic="camera">Gallery</button><span class="grp">Jualan</span><button data-s="premium" data-ic="gem">Kode premium</button><button data-s="iklan" data-ic="zap">Iklan download</button><button data-s="bayar" data-ic="card">Pembayaran</button><button data-s="jasa" data-ic="frame">Pesanan jasa<span class="nb" id="nbJ" title="Pesanan baru atau minta revisi"></span></button><button data-s="paket" data-ic="gem">Paket &amp; addon</button><button data-s="email" data-ic="mail">Email otomatis</button><span class="grp">Sesi foto</span><button data-s="sesi-timer" data-ic="clock">Timer</button><button data-s="frame" data-ic="frame">Frame</button><button data-s="sesi-latar" data-ic="image">Background</button><button data-s="sesi-warna" data-ic="palette">Warna</button><button data-s="sesi-efek" data-ic="wand">Efek</button><button data-s="sesi-stiker" data-ic="star">Stiker</button><span class="grp">Login cust</span><button data-s="cust" data-ic="users">Daftar cust</button><span class="grp">Isi web</span><button data-s="contoh" data-ic="image">Foto contoh</button><button data-s="teks" data-ic="edit">Teks web</button><span class="grp">Pengaturan</span><button data-s="harga" data-ic="card">Harga frame &amp; cetak</button><button data-s="cabang" data-ic="pin">Cabang &amp; usaha</button><button data-s="akun" data-ic="user">Akun</button><div class="sp"></div><a class="navl" href="https://ldp.ohsnap.id" target="_blank" rel="noopener" data-ic="open">Buka web</a><button id="out" data-ic="logout">Keluar</button></nav>
 <main class="main">
 <section data-p="ringkasan"><div class="top"><div><h2>Ringkasan</h2><p class="mute small" style="margin:0">Performa web photobox kamu</p></div><select class="inp sel" id="per1" aria-label="Periode"></select></div>
 <div class="pnl"><div class="row between"><h3 style="margin:0">Cek cepat</h3><span class="small mute" id="ckS">Mengecek…</span></div><div class="ck" id="ck"></div></div>
@@ -98,6 +98,17 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div class="row"><input class="inp" id="kc" maxlength="80" placeholder="Catatan (nama/nomor pembeli)" style="flex:2;min-width:180px"><input class="inp" id="kn" type="number" min="0" step="1" placeholder="Nominal (Rp)" style="flex:1;min-width:120px"><button class="btn sm pri" id="kb">Buat kode</button></div></div>
 <div class="pnl"><div class="tw"><table><thead><tr><th>Kode</th><th>Catatan</th><th>Nominal</th><th>Dibuat</th><th>Status</th><th></th></tr></thead><tbody id="kl"></tbody></table></div></div></section>
 
+
+<section data-p="harga" class="hide"><div class="top"><h2>Harga frame &amp; cetak booth</h2></div>
+<form class="pnl col" id="priceForm">
+<label class="f" for="priceCustom">Harga akses frame custom (Rp)</label><input class="inp" id="priceCustom" type="number" min="0" step="1" required>
+<label class="f" for="pricePrint">Harga cetak per lembar di booth (Rp)</label><input class="inp" id="pricePrint" type="number" min="1" step="1" required>
+<p class="small mute">Harga cetak dipakai untuk pesanan baru. Paket jasa desain frame diatur melalui Pesanan jasa → Paket jasa.</p>
+<button class="btn pri">Simpan harga</button></form></section>
+<section data-p="trafik" class="hide"><div class="top"><h2>Trafik web</h2><div class="row"><select class="inp" id="trafficPeriod" aria-label="Periode trafik"></select><button class="btn sm" id="trafficRefresh">Muat ulang</button></div></div>
+<p class="small mute" id="trafficStatus" role="status"></p><div class="stats" id="trafficStats"></div>
+<div class="pnl"><h3>Kunjungan harian</h3><div class="tw"><table><thead><tr><th>Tanggal (WIB)</th><th>Tampilan halaman</th><th>Pengunjung</th></tr></thead><tbody id="trafficDaily"></tbody></table></div></div>
+<div class="pnl"><h3>Halaman terpopuler</h3><div class="tw"><table><thead><tr><th>Halaman</th><th>Tampilan</th></tr></thead><tbody id="trafficPages"></tbody></table></div></div></section>
 
 <section data-p="cabang" class="hide"><div class="top"><h2>Cabang &amp; info usaha</h2></div>
 <form class="pnl col" id="usaha"><p class="mute small">Dipakai di halaman cetak, tombol follow, dan kontak. Perubahan langsung berlaku untuk pengunjung.</p>
@@ -205,8 +216,71 @@ const PER=[['hari','Hari ini'],['kemarin','Kemarin'],['minggu','7 hari terakhir'
 function rentang(v){const d=new Date();d.setHours(0,0,0,0);let a=new Date(d),b=new Date(d);b.setDate(b.getDate()+1);
  if(v==='kemarin'){a.setDate(a.getDate()-1);b=new Date(d)}else if(v==='minggu')a.setDate(a.getDate()-6);else if(v==='30')a.setDate(a.getDate()-29);else if(v==='bulan')a.setDate(1);else if(v==='tahun')a.setMonth(0,1);return [a.toISOString(),b.toISOString()]}
 const show=id=>{['awal','masuk'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));$('#panel').classList.toggle('hide',id!=='panel');$('.gate').classList.toggle('hide',id==='panel')};
-const buka=s=>{$$('#nav [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==s));history.replaceState(null,'','#'+s);if(s==='frame')frames();if(s==='drive')drive();if(s==='teks')teksWeb();if(s==='contoh')contoh();if(s==='masukan')masukan();if(s==='pajang')pajangMuat();if(s==='bayar')bayarDoku();if(s==='email')emailCfg();if(s==='cust')custs();if(s==='paket')paketEd();if(s==='jasa')bukaJasa();bukaSesi(s);window.scrollTo(0,0)};
+const buka=s=>{$$('#nav [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==s));history.replaceState(null,'','#'+s);if(s==='harga')loadPrices();if(s==='trafik')loadTraffic();if(s==='frame')frames();if(s==='drive')drive();if(s==='teks')teksWeb();if(s==='contoh')contoh();if(s==='masukan')masukan();if(s==='pajang')pajangMuat();if(s==='bayar')bayarDoku();if(s==='email')emailCfg();if(s==='cust')custs();if(s==='paket')paketEd();if(s==='jasa')bukaJasa();bukaSesi(s);window.scrollTo(0,0)};
 $('#nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)buka(b.dataset.s)};document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)buka(g.dataset.go)});
+
+function loadPrices() {
+  $('#priceCustom').value = Number(cur.hargaCustom) || 0;
+  $('#pricePrint').value = Number(cur.hargaCetak) || CFG.hargaCetak;
+}
+$('#priceForm').onsubmit = async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  const custom = Number($('#priceCustom').value), print = Number($('#pricePrint').value);
+  if (!Number.isSafeInteger(custom) || custom < 0 || !Number.isSafeInteger(print) || print < 1) return toast('Isi harga dalam rupiah bulat yang valid');
+  button.disabled = true;
+  try {
+    const patch = {hargaCustom: custom, hargaCetak: print};
+    if (!await simpan(patch)) throw new Error();
+    Object.assign(cur, patch);
+    CFG.hargaCustom = custom;
+    CFG.hargaCetak = print;
+    $('#uHr').value = print;
+    $('#hCu').value = custom;
+    toast('Harga tersimpan');
+  } catch { toast('Harga gagal disimpan'); }
+  finally { button.disabled = false; }
+};
+$('#trafficPeriod').innerHTML = PER.map(([value,label]) => `<option value="${value}">${label}</option>`).join('');
+$('#trafficPeriod').value = 'minggu';
+function trafficRange(period) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const value = key => parts.find(part => part.type === key).value;
+  const start = new Date(`${value('year')}-${value('month')}-${value('day')}T00:00:00+07:00`);
+  const end = new Date(start.getTime() + 86400000);
+  if (period === 'kemarin') { end.setTime(start.getTime()); start.setTime(start.getTime() - 86400000); }
+  if (period === 'minggu') start.setTime(start.getTime() - 6 * 86400000);
+  if (period === '30') start.setTime(start.getTime() - 29 * 86400000);
+  if (period === 'bulan') start.setTime(Date.parse(`${value('year')}-${value('month')}-01T00:00:00+07:00`));
+  if (period === 'tahun') start.setTime(Date.parse(`${value('year')}-01-01T00:00:00+07:00`));
+  return [start.toISOString(), end.toISOString()];
+}
+let trafficRequest = 0;
+async function loadTraffic() {
+  const request = ++trafficRequest;
+  $('#trafficStatus').textContent = 'Memuat trafik…';
+  try {
+    const data = await admin.trafik(...trafficRange($('#trafficPeriod').value));
+    if (request !== trafficRequest) return;
+    if (!data) throw new Error();
+    $('#trafficStats').innerHTML = st('Tampilan halaman', data.views, 'selama periode terpilih') +
+      st('Pengunjung', data.visitors, 'perkiraan perangkat browser berbeda');
+    $('#trafficDaily').innerHTML = data.daily.map(row => `<tr><td>${esc(row.day)}</td><td>${row.views}</td><td>${row.visitors}</td></tr>`).join('') || '<tr><td colspan="3">Belum ada kunjungan tercatat.</td></tr>';
+    $('#trafficPages').innerHTML = data.pages.map(row => `<tr><td>${esc(row.path)}</td><td>${row.views}</td></tr>`).join('') || '<tr><td colspan="2">Belum ada data.</td></tr>';
+    $('#trafficStatus').textContent = 'Data mulai dihitung setelah pencatatan trafik aktif. Periode mengikuti waktu Jakarta.';
+  } catch {
+    if (request !== trafficRequest) return;
+    $('#trafficStats').replaceChildren();
+    $('#trafficDaily').replaceChildren();
+    $('#trafficPages').replaceChildren();
+    $('#trafficStatus').textContent = 'Trafik belum dapat dimuat. Pastikan supabase/skema-trafik.sql sudah dijalankan dan koneksi tersedia.';
+  }
+}
+$('#trafficPeriod').onchange = loadTraffic;
+$('#trafficRefresh').onclick = loadTraffic;
+
 async function muatData(per){const [a,b]=rentang(per);const [p,s]=await Promise.all([admin.pesanan(a,b),admin.statistik(a,b)]);return {p:p||[],s:s||{}}}
 const st=(t,v,i='',hl)=>`<div class="st${hl?' hl':''}"><span>${t}</span><b>${v}</b><i>${i}</i></div>`;
 async function ringkasan(){const {p,s}=await muatData($('#per1').value);stat=s;const L=s.log||{};const paid=p.filter(x=>PAID.includes(x.status));const rc=paid.reduce((a,x)=>a+x.total,0);const pr=(s.premium||{}).rp||0;

@@ -1493,24 +1493,40 @@ function menuPremium() {
 <button type="button" class="sq" data-close aria-label="${t('Tutup','Close')}">${ic('x')}</button>
 <p class="small mute">${t('Satu jatah unduhan lengkap berlaku untuk semua file dari hasil foto ini.', 'One full-download credit unlocks every file from this photo result.')}${live || gif ? ' ' + t('Paket berbayar memakai jatah Live & GIF terpisah.', 'Paid plans use a separate Live & GIF credit.') : ''}</p>
 </header><div class="dl-options">
-<button type="button" class="dl-option dl-primary" id="pAll">${ic('download')}<span><b>${t('Unduh semua file (ZIP)','Download all files (ZIP)')}</b><small>${t('Foto HD, jepretan asli, GIF, dan Live yang tersedia.', 'HD photos, original shots, and available GIF and Live files.')}</small></span><span class="dl-tag">ZIP</span></button>
+<button type="button" class="dl-option dl-primary" id="pAll">${ic('download')}<span><b>${t('Unduh semua file','Download all files')}</b><small>${t('Foto HD, jepretan asli, GIF, dan Live yang tersedia.', 'HD photos, original shots, and available GIF and Live files.')}</small></span><span class="dl-tag">↓</span></button>
 <button type="button" class="dl-option dl-primary" id="pFoto">${ic('download')}<span><b>${t('Foto HD','HD photos')}</b><small>${t('Hasil foto dalam format PNG.', 'Your photos in PNG format.')}</small></span><span class="dl-tag">PNG</span></button>
 <button type="button" class="dl-option" id="pLive" ${live ? '' : 'disabled'}>${ic('film')}<span><b>${t('Live berbingkai','Framed Live video')}</b><small>${live ? t('Video singkat dengan frame dan editanmu.','A short video with your frame and edits.') : t('Sesi ini tidak punya rekaman Live.','This session has no Live clips.')}</small></span></button>
 <button type="button" class="dl-option" id="pGif" ${gif ? '' : 'disabled'}>${ic('layers')}<span><b>${t('GIF tanpa frame','GIF without a frame')}</b><small>${gif ? t('Animasi dari urutan jepretanmu.','An animation made from your shots.') : t('GIF butuh minimal dua jepretan.','GIFs need at least two shots.')}</small></span></button>
 ${sudahLogin() ? `<button type="button" class="dl-option" id="pQr">${ic('qr')}<span><b>${t('Ambil file lewat QR','Get files via QR')}</b><small>${t('Buka hasil sesi di perangkat lain.','Open the session files on another device.')}</small></span></button>` : ''}</div>`);
   m.box.classList.add('download-dialog');
   const sibuk = async (b, teks, fn) => { const t = b.innerHTML; b.disabled = true; b.textContent = teks; try { await fn(); } finally { b.disabled = false; b.innerHTML = t; } };
-  $('#pAll', m.box).onclick = (e) => sibuk(e.currentTarget, t('Menyiapkan ZIP…', 'Preparing ZIP…'), async () => {
+  $('#pAll', m.box).onclick = (e) => sibuk(e.currentTarget, t('Menyiapkan file…', 'Preparing files…'), async () => {
     if (!(await ensureFullAccess())) return;
     if ((live || gif) && !await bukaLiveGif()) return;
     try {
-      const { zipFiles } = await import('./zip.js');
-      const files = await fileHasil(true), archive = await zipFiles(files);
+      const files = (await fileHasil(true)).filter(([blob]) => blob?.size);
       const missing = [gif && !files.some(([, name]) => name === 'animasi.gif') ? 'GIF' : '', live && !files.some(([, name]) => name.startsWith('live.')) ? 'Live' : ''].filter(Boolean);
-      download(archive, fname('zip')); catat('unduh_pro');
-      toast(missing.length ? t(`ZIP terunduh, tapi ${missing.join(' & ')} gagal dibuat. Coba unduh terpisah.`, `ZIP downloaded, but ${missing.join(' & ')} could not be made. Try downloading them separately.`) : t('Semua file siap diunduh', 'All files are ready to download'), missing.length ? 5000 : 2600);
+      const batch = Date.now();
+      for (const [blob, name] of files) {
+        download(blob, `ohsnap-${batch}-${name}`);
+        await sleep(750);
+      }
+      const retry = el('<div class="col" style="gap:6px"><p class="small mute"></p></div>');
+      retry.querySelector('p').textContent = t('Izinkan beberapa unduhan jika browser meminta. File yang belum tersimpan bisa diunduh di bawah.', 'Allow multiple downloads if your browser asks. Download any missing files below.');
+      for (const [blob, name] of files) {
+        const button = document.createElement('button');
+        button.className = 'btn sm';
+        button.textContent = name;
+        button.onclick = () => download(blob, `ohsnap-${batch}-${name}`);
+        retry.append(button);
+      }
+      m.box.querySelector('[data-download-files]')?.remove();
+      retry.dataset.downloadFiles = '';
+      m.box.append(retry);
+      catat('unduh_pro');
+      toast(missing.length ? t(`File diunduh, tapi ${missing.join(' & ')} gagal dibuat. Coba unduh terpisah.`, `Files downloaded, but ${missing.join(' & ')} could not be made. Try downloading them separately.`) : t('Semua file siap diunduh', 'All files are ready to download'), missing.length ? 5000 : 2600);
       pajang(); if (!freeFullSesi) simpanCloud();
-    } catch { toast(t('ZIP gagal disiapkan. Coba lagi.', 'Could not prepare the ZIP. Try again.')); }
+    } catch { toast(t('File gagal disiapkan. Coba lagi.', 'Could not prepare the files. Try again.')); }
   });
   $('#pFoto', m.box).onclick = (e) => sibuk(e.currentTarget, t('Menyiapkan foto…', 'Preparing photos…'), async () => {
     if (!(await ensureFullAccess())) return;
@@ -1663,3 +1679,14 @@ badge(); layout(); applyFx(); panel(); tombol();
 if (sess.src === 'upload' && !multi) { $('#msg').innerHTML = '<div><h2>Unggah fotomu</h2><p>Pilih ' + need() + ' foto dari galeri untuk dimasukkan ke frame.</p><button class="btn yel" id="up3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg> Pilih foto</button> <button class="btn" id="cam3"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg> Pakai kamera</button></div>'; $('#up3').onclick = () => $('#file').click(); $('#cam3').onclick = startCam; } else await startCam();
 if (multi) initRoom();
 window.__kb = { S, sess, buatGif, buatLive, get klip() { return klip; }, get room() { return room; } };
+
+// Desktop controls sit below Background; touch devices keep their camera controls.
+const desktopControls = matchMedia('(min-width:861px) and (pointer:fine)');
+const cameraActions = $('.sbar');
+const cameraStage = $('.stage');
+const cameraPanel = $('.ctl');
+function placeCameraActions() {
+  (desktopControls.matches ? cameraPanel : cameraStage).append(cameraActions);
+}
+desktopControls.addEventListener('change', placeCameraActions);
+placeCameraActions();

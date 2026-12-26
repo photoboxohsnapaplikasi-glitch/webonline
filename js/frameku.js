@@ -25,6 +25,7 @@ export const admin = {
   frameUrut: (ids) => rpc('kb_admin_frame_urut', { p_sandi: sandiAdmin(), p_ids: ids }),
   katSimpan: (id, nama, banner = '') => rpc('kb_admin_kategori_simpan', { p_sandi: sandiAdmin(), p_id: id ?? null, p_nama: nama, p_banner: banner }),
   katHapus: (id) => rpc('kb_admin_kategori_hapus', { p_sandi: sandiAdmin(), p_id: id }),
+  trafik: (dari, sampai) => rpc('kb_admin_trafik', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   statistik: (dari, sampai) => rpc('kb_admin_statistik', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
   kodeDaftar: () => rpc('kb_admin_kode_daftar', { p_sandi: sandiAdmin() }),
   kodeUbah: (kode, aksi) => rpc('kb_admin_kode_ubah', { p_sandi: sandiAdmin(), p_kode: kode, p_aksi: aksi }),

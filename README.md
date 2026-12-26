@@ -43,3 +43,11 @@ Jatah akun disimpan di server dan tidak direset tiap bulan; jatah tamu disimpan 
 - Developer yang sudah masuk di `/admin.html` memakai `/frame.html` gratis.
 - Pengguna lain melihat layar bayar (QRIS + WhatsApp). Setelah bayar, buat kode aktivasi di `/admin.html` dan kirim ke pembeli. Satu kode berlaku untuk satu perangkat; tombol "Lepas" mengizinkan pindah perangkat.
 - Frame terbaik berupa PNG dengan lubang transparan di tiap tempat foto.
+
+## Trafik web
+
+Jalankan `supabase/skema-trafik.sql` sekali di SQL Editor proyek Supabase situs.
+Menu admin **Trafik web** menampilkan kunjungan, perkiraan pengunjung berdasarkan
+ID acak browser, dan halaman terpopuler. Data baru terkumpul setelah SQL aktif,
+dan rentang tanggal memakai Asia/Jakarta. Pencatatan tidak menyimpan query URL.
+Harga akses frame custom dan cetak booth ada di menu **Harga frame & cetak**.
