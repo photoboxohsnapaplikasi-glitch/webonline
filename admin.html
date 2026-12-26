@@ -109,6 +109,10 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 .traffic-day[aria-pressed=true] .traffic-pair{background-color:var(--soft)}
 .traffic-day[aria-pressed=true] .traffic-tick{background:var(--acc);color:#fff;font-weight:800}
 #trafficDayDetail:empty,#trafficLegend:empty{display:none}
+.bg-upload-progress{width:100%;height:10px;accent-color:var(--acc)}
+.bg-upload-list{list-style:none;margin:12px 0 0;padding:0 6px 0 0;max-height:34dvh;overflow:auto}
+.bg-upload-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:.85rem}
+.bg-upload-list li span:first-child{overflow-wrap:anywhere}
 </style></head><body>
 <div class="gate" role="main">
 <section class="card col" id="adminLoad" role="region" aria-label="Status backend"><p role="status" id="adminLoadText">Memuat backend…</p><button type="button" class="btn hide" id="adminRetry">Coba lagi</button></section>

@@ -3,7 +3,6 @@ import { $, $$, toast, esc, confirmBox, modal } from './common.js';
 import { upload } from './awan.js';
 import { BAWAAN, fBawaan } from './sesi.js';
 import { ic } from './ikon.js';
-import { uploadBatch, showBatchResult } from './admin-bulk.js';
 
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const MENU = {
@@ -25,7 +24,12 @@ function buatSeksi() {
     host.insertAdjacentHTML('afterend', `<section data-p="${p}" class="hide"><div class="top"><div><h2>${j}</h2><p class="mute small" style="margin:0">${k}</p></div><div class="row"><button class="btn sm" data-sx="reset">${ic('undo')} Pakai bawaan</button><button class="btn sm pri" data-sx="simpan">${ic('check')} Simpan</button></div></div><div id="sx-${g}"></div></section>`);
     const sec = $(`[data-p="${p}"]`);
     if (g === 'latar') $('#sx-latar', sec).insertAdjacentHTML('beforebegin', '<div class="small mute" id="lxStatus" role="status"></div>');
-    $('[data-sx=simpan]', sec).onclick = () => simpanG(g);
+    $('[data-sx=simpan]', sec).onclick = async () => {
+      try {
+        if (!await simpanG(g)) toast('Gagal menyimpan pengaturan');
+        else toast(MENU[p][0] + ' tersimpan. Pengunjung lihat perubahan paling lambat 5 menit');
+      } catch { toast('Gagal menyimpan pengaturan'); }
+    };
     $('[data-sx=reset]', sec).onclick = async () => { if (!(await confirmBox('Pakai pengaturan bawaan?', 'Isi ' + j + ' balik ke bawaan web. Belum tersimpan sampai kamu klik Simpan.', 'Pakai bawaan'))) return; for (const x of KUNCI[g]) D[x] = salin(BAWAAN[x]); tandai(g); gambar(g); };
   }
   const un = $('[data-p="premium"]');
@@ -40,9 +44,10 @@ function buatSeksi() {
 async function simpanG(g) {
   const s = { ...(ctx.cur().sesi || {}) };
   for (const k of KUNCI[g]) s[k] = salin(D[k]);
-  if (g === 'timer') { s.menit = Math.max(0, Math.min(60, Math.round(+s.menit || 0))); s.batas = Math.max(0, Math.min(100, Math.round(+s.batas || 0))); s.kuotaStandar = Math.max(0, Math.min(1000, Math.round(+s.kuotaStandar || 0))); s.kuotaPremium = Math.max(0, Math.min(1000, Math.round(+s.kuotaPremium || 0))); if (!s.hitung.length) return toast('Minimal satu pilihan hitung mundur'); }
+  if (g === 'timer') { s.menit = Math.max(0, Math.min(60, Math.round(+s.menit || 0))); s.batas = Math.max(0, Math.min(100, Math.round(+s.batas || 0))); s.kuotaStandar = Math.max(0, Math.min(1000, Math.round(+s.kuotaStandar || 0))); s.kuotaPremium = Math.max(0, Math.min(1000, Math.round(+s.kuotaPremium || 0))); if (!s.hitung.length) { toast('Minimal satu pilihan hitung mundur'); return false; } }
   const ok = await ctx.simpan({ sesi: s });
-  if (ok) { ctx.cur().sesi = s; bersih(g); toast(MENU['sesi-' + g][0] + ' tersimpan. Pengunjung lihat perubahan paling lambat 5 menit'); } else toast('Gagal menyimpan');
+  if (ok) { ctx.cur().sesi = s; bersih(g); }
+  return ok;
 }
 const tombol = (a, n, t, x = '') => `<button type="button" class="btn sm ico-only ${x}" data-a="${a}" title="${t}" aria-label="${t}">${ic(n)}</button>`;
 const geser = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
@@ -82,34 +87,105 @@ function gLatar(box) {
 <div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.url ? `<label class="btn sm ico-only" title="Ganti gambar" aria-label="Ganti gambar" style="cursor:pointer">${ic('image')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden></label>` : ''}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus', 'red')}</div></div>`).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
   $('#lxPick').onclick = () => $('#lxU').click();
-  $('#lxU').onchange = async event => {
+  $('#lxU').onchange = event => {
     const files = [...event.target.files];
     event.target.value = '';
-    if (!files.length || backgroundBatchRunning) return;
-    backgroundBatchRunning = true;
-    $('#lxPick').disabled = true;
-    const section = box.closest('section');
-    const controls = $$('[data-sx]', section);
-    controls.forEach(button => { button.disabled = true; });
-    const status = $('#lxStatus', section);
-    try {
-      const result = await uploadBatch(files, status, async file => {
-        const url = await upload(await kecilkan(file, 1920), 'sesi');
-        D.latar.push({ id: id('u'), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url });
-        tandai('latar');
-        return { added: 1 };
-      });
-      showBatchResult(status, result, 'background', 'Klik Simpan perubahan untuk menayangkannya.');
-    } finally {
-      backgroundBatchRunning = false;
-      controls.forEach(button => { button.disabled = false; });
-      gLatar(box);
-    }
+    if (files.length && !backgroundBatchRunning) uploadBackgrounds(files, box);
   };
   baris($('#lxL'), D.latar, 'latar', () => gLatar(box), async (b, a, el) => {
     if (a === 'gt') { const f = el.files[0]; if (!f) return; try { b.url = await upload(await kecilkan(f, 1920), 'sesi'); tandai('latar'); gLatar(box); } catch { toast('Upload gagal'); } }
   });
 }
+async function uploadBackgrounds(files, box) {
+  backgroundBatchRunning = true;
+  $('#lxPick', box).disabled = true;
+  const section = box.closest('section');
+  const controls = $$('[data-sx]', section);
+  controls.forEach(button => { button.disabled = true; });
+  const dialog = modal(`<h3>Unggah background</h3>
+<p class="small mute" data-bg-summary role="status"></p>
+<progress class="bg-upload-progress" aria-label="File selesai diproses"></progress>
+<ul class="bg-upload-list" aria-label="Progres setiap file"></ul>
+<div class="row" style="margin-top:14px"><button type="button" class="btn sm" data-bg-done disabled>Selesai</button><button type="button" class="btn sm pri hide" data-bg-retry>Coba simpan lagi</button></div>`, { closable: false });
+  const summary = $('[data-bg-summary]', dialog.box);
+  const progress = $('progress', dialog.box);
+  const list = $('.bg-upload-list', dialog.box);
+  const done = $('[data-bg-done]', dialog.box);
+  const retry = $('[data-bg-retry]', dialog.box);
+  const pageStatus = $('#lxStatus', section);
+  progress.max = files.length;
+  progress.value = 0;
+  done.onclick = dialog.close;
+  const rows = files.map(file => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = file.name;
+    const state = document.createElement('span');
+    state.textContent = 'Menunggu';
+    state.className = 'tag s-diambil';
+    item.append(name, state);
+    list.append(item);
+    return state;
+  });
+  let uploaded = 0;
+  const failed = () => files.length - uploaded;
+  const report = message => {
+    summary.textContent = message;
+    pageStatus.textContent = message;
+  };
+  const save = async () => {
+    done.disabled = true;
+    retry.disabled = true;
+    controls.forEach(button => { button.disabled = true; });
+    report('Menyimpan daftar background…');
+    try {
+      if (!await simpanG('latar')) throw new Error('Pengaturan ditolak');
+      report(`${uploaded} background tersimpan otomatis · ${failed()} gagal diunggah.`);
+      retry.classList.add('hide');
+    } catch {
+      report(`${uploaded} file terunggah, tetapi daftar background gagal disimpan. Coba simpan lagi tanpa mengunggah ulang.`);
+      retry.classList.remove('hide');
+    } finally {
+      controls.forEach(button => { button.disabled = false; });
+      retry.disabled = false;
+      done.disabled = false;
+    }
+  };
+  retry.onclick = save;
+
+  try {
+    for (const [index, file] of files.entries()) {
+      const state = rows[index];
+      report(`Memproses ${index + 1} dari ${files.length} background…`);
+      state.textContent = 'Menyiapkan';
+      state.scrollIntoView({ block: 'nearest' });
+      try {
+        const image = await kecilkan(file, 1920);
+        state.textContent = 'Mengunggah';
+        state.className = 'tag s-baru';
+        const url = await upload(image, 'sesi');
+        D.latar.push({ id: id('u'), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url });
+        uploaded++;
+        tandai('latar');
+        state.textContent = 'Terunggah';
+        state.className = 'tag s-lunas';
+      } catch {
+        state.textContent = 'Gagal diunggah';
+        state.className = 'tag s-batal';
+      }
+      progress.value = index + 1;
+    }
+    if (uploaded) await save();
+    else report('Semua file gagal diunggah. Periksa file gambar dan coba lagi.');
+  } finally {
+    backgroundBatchRunning = false;
+    controls.forEach(button => { button.disabled = false; });
+    done.disabled = false;
+    gLatar(box);
+    list.scrollTop = 0;
+  }
+}
+
 // perilaku umum baris: nama, tampil, naik/turun, hapus
 function baris(list, arr, g, ulang, lain) {
   list.oninput = (e) => { const r = e.target.closest('[data-i]'); if (r && e.target.dataset.a === 'nm') { arr[+r.dataset.i].name = e.target.value.slice(0, 30); tandai(g); } };

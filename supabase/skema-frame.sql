@@ -19,8 +19,8 @@ create or replace function public.kb_admin_sandi(p_sandi text, p_baru text) retu
 $$ begin if not kb_admin_ok(p_sandi) or char_length(p_baru) < 8 then return false; end if;
 update kb_setelan set sandi = crypt(p_baru, gen_salt('bf')) where id = 1; return true; end $$;
 create or replace function public.kb_admin_setelan(p_sandi text, p_data jsonb) returns boolean language plpgsql security definer set search_path = public, extensions as
-$$ begin if not kb_admin_ok(p_sandi) or pg_column_size(p_data) > 4000 then return false; end if;
-update kb_setelan set data = p_data where id = 1; return true; end $$;
+$$ begin if kb_admin_ok(p_sandi) is not true or jsonb_typeof(p_data) is distinct from 'object' or pg_column_size(p_data) > 262144 then return false; end if;
+update kb_setelan set data = p_data where id = 1; return found; end $$;
 create or replace function public.kb_admin_kode_buat(p_sandi text, p_catatan text) returns text language plpgsql security definer set search_path = public, extensions as
 $$ declare k text; begin if not kb_admin_ok(p_sandi) then return null; end if;
 k := 'KB-' || upper(substr(translate(encode(gen_random_bytes(9), 'base64'), '+/=O0Il', 'XYZQ8JK'), 1, 8));
