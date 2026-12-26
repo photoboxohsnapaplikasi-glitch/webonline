@@ -94,18 +94,26 @@ function gTimer(box) {
 }
 
 /* ---------- Background ---------- */
+const PAKET_LATAR = { free: 'Free', premium: 'Premium', eksklusif: 'Eksklusif' };
+const paketLatar = (b) => Object.hasOwn(PAKET_LATAR, b.paket) ? b.paket : 'free';
 function thumbLatar(b) {
-  if (b.url) return `<img src="${esc(b.url)}" alt="">`;
+  if (b.url) return `<img src="${esc(b.url)}" alt="" loading="lazy">`;
   const f = fBawaan(b.id); if (!f) return `<span>${b.id === 'blur' ? 'Buram' : 'Kamera asli'}</span>`;
   return `<canvas data-bd="${esc(b.id)}" width="160" height="120"></canvas>`;
 }
 function gLatar(box) {
-  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}<div class="sxl" id="lxL"></div></div>`;
-  $('#lxL').innerHTML = D.latar.map((b, i) => `<div class="sxr ${b.off ? 'off' : ''}" data-i="${i}"><div class="sxt">${thumbLatar(b)}</div><input class="inp" value="${esc(b.name)}" maxlength="30" data-a="nm" aria-label="Nama background">
-<span class="tag ${b.url ? 's-lunas' : 's-diambil'}">${b.url ? 'Upload' : 'Bawaan'}</span>
-<select class="inp sel" data-a="paket" aria-label="Paket background" ${b.id === 'none' ? 'disabled' : ''}>${[['free','Free'],['premium','Premium'],['eksklusif','Eksklusif']].map(([v,n]) => `<option value="${v}" ${(b.paket || 'free') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
-<label class="chk sm"><input type="checkbox" data-a="on" ${b.off ? '' : 'checked'} ${b.id === 'none' ? 'disabled' : ''}> Tampil</label>
-<div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.url ? `<label class="btn sm ico-only" title="Ganti gambar" aria-label="Ganti gambar" style="cursor:pointer">${ic('image')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden></label>` : ''}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus', 'red')}</div></div>`).join('');
+  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}</div><div class="fg" id="lxL"></div>`;
+  $('#lxL').innerHTML = D.latar.map((b, i) => {
+    const paket = paketLatar(b);
+    return `<article class="fc${b.off ? ' off' : ''}" data-i="${i}">
+<div class="latar-preview">${thumbLatar(b)}</div>
+<div class="bd"><b>${esc(b.name)}</b><small>${b.url ? 'Upload' : 'Bawaan'} · ${PAKET_LATAR[paket]}${b.off ? ' · Disembunyikan' : ''}</small></div>
+<div class="ac latar-actions"><div class="row">
+<button type="button" class="btn" data-a="edit">${ic('edit')} Edit</button>
+${b.url ? `${tombol('file', 'folder', 'Ganti gambar')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden>` : ''}
+${b.id === 'none' ? '' : tombol('paket', 'gem', 'Atur paket · ' + PAKET_LATAR[paket], paket === 'free' ? '' : 'on')}
+</div><div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus')}</div></div></article>`;
+  }).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
   $('#lxPick').onclick = () => $('#lxU').click();
   const resume = $('#lxResume', box);
@@ -116,9 +124,40 @@ function gLatar(box) {
     if (files.length && !backgroundBatchRunning) uploadBackgrounds(files, box);
   };
   baris($('#lxL'), D.latar, 'latar', () => gLatar(box), async (b, a, el) => {
-    if (a === 'paket') { b.paket = el.value; tandai('latar'); }
+    if (a === 'edit' || a === 'paket') dialogLatar(b, a, box, el);
+    if (a === 'file') el.parentElement.querySelector('[data-a="gt"]').click();
     if (a === 'gt') { const f = el.files[0]; if (!f) return; try { b.url = await upload(await kecilkan(f, 1920), 'sesi'); tandai('latar'); gLatar(box); } catch { toast('Upload gagal'); } }
   });
+}
+function dialogLatar(b, aksi, box, opener) {
+  const aturPaket = aksi === 'paket';
+  const pilihan = Object.entries(PAKET_LATAR).map(([id, nama]) =>
+    `<label class="chk"><input type="radio" name="paket" value="${id}" ${paketLatar(b) === id ? 'checked' : ''}> ${nama}</label>`).join('');
+  const dialog = modal(`<h3>${aturPaket ? 'Paket background' : 'Edit background'}</h3>
+<form class="col">${aturPaket ? `<p class="small mute">${esc(b.name)}</p>${pilihan}` : `
+<label>Nama background <input class="inp" name="nama" value="${esc(b.name)}" maxlength="30" required></label>
+<label class="chk"><input type="checkbox" name="tampil" ${b.off ? '' : 'checked'} ${b.id === 'none' ? 'disabled' : ''}> Tampil</label>`}
+<div class="row"><button class="btn sm" type="button" data-close>Batal</button><button class="btn sm pri" type="submit">Terapkan</button></div></form>`);
+  $('form', dialog.box).onsubmit = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (aturPaket) {
+      const paket = data.get('paket');
+      if (paket === 'free') delete b.paket;
+      else b.paket = paket;
+    } else {
+      const nama = data.get('nama').trim();
+      if (!nama) return;
+      b.name = nama;
+      if (b.id === 'none' || data.has('tampil')) delete b.off;
+      else b.off = true;
+    }
+    const indeks = opener.closest('[data-i]').dataset.i;
+    dialog.close();
+    tandai('latar');
+    gLatar(box);
+    $(`[data-i="${indeks}"] [data-a="${aksi}"]`, box)?.focus({ preventScroll: true });
+  };
 }
 async function uploadBackgrounds(files, box) {
   backgroundBatchRunning = true;
