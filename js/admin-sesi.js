@@ -15,6 +15,18 @@ const MENU = {
 const KUNCI = { timer: ['timerAktif', 'menit', 'hitung', 'hitungAwal', 'batas', 'kuotaStandar', 'kuotaPremium'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
 let ctx, D = {}, ubah = {};
 let backgroundBatchRunning = false;
+const backgroundDraftKey = 'kb_pending_backgrounds';
+let pendingBackgrounds = [];
+try {
+  const draft = JSON.parse(sessionStorage.getItem(backgroundDraftKey) || '[]');
+  if (Array.isArray(draft)) pendingBackgrounds = draft;
+} catch {}
+function storeBackgroundDraft() {
+  try {
+    if (pendingBackgrounds.length) sessionStorage.setItem(backgroundDraftKey, JSON.stringify(pendingBackgrounds));
+    else sessionStorage.removeItem(backgroundDraftKey);
+  } catch {}
+}
 const tandai = (g) => { ubah[g] = true; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) { b.classList.add('pri'); b.innerHTML = ic('check') + ' Simpan perubahan'; } };
 const bersih = (g) => { ubah[g] = false; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) b.innerHTML = ic('check') + ' Simpan'; };
 
@@ -46,7 +58,15 @@ async function simpanG(g) {
   for (const k of KUNCI[g]) s[k] = salin(D[k]);
   if (g === 'timer') { s.menit = Math.max(0, Math.min(60, Math.round(+s.menit || 0))); s.batas = Math.max(0, Math.min(100, Math.round(+s.batas || 0))); s.kuotaStandar = Math.max(0, Math.min(1000, Math.round(+s.kuotaStandar || 0))); s.kuotaPremium = Math.max(0, Math.min(1000, Math.round(+s.kuotaPremium || 0))); if (!s.hitung.length) { toast('Minimal satu pilihan hitung mundur'); return false; } }
   const ok = await ctx.simpan({ sesi: s });
-  if (ok) { ctx.cur().sesi = s; bersih(g); }
+  if (ok) {
+    ctx.cur().sesi = s;
+    bersih(g);
+    if (g === 'latar') {
+      const saved = new Set(s.latar.map(item => item.id));
+      pendingBackgrounds = pendingBackgrounds.filter(item => !saved.has(item.id));
+      storeBackgroundDraft();
+    }
+  }
   return ok;
 }
 const tombol = (a, n, t, x = '') => `<button type="button" class="btn sm ico-only ${x}" data-a="${a}" title="${t}" aria-label="${t}">${ic(n)}</button>`;
@@ -80,13 +100,15 @@ function thumbLatar(b) {
   return `<canvas data-bd="${esc(b.id)}" width="160" height="120"></canvas>`;
 }
 function gLatar(box) {
-  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div><div class="sxl" id="lxL"></div></div>`;
+  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div>${pendingBackgrounds.length && !backgroundBatchRunning ? '<div class="row" style="margin-bottom:12px"><button type="button" class="btn sm" id="lxResume">Lanjut simpan background tertunda</button></div>' : ''}<div class="sxl" id="lxL"></div></div>`;
   $('#lxL').innerHTML = D.latar.map((b, i) => `<div class="sxr ${b.off ? 'off' : ''}" data-i="${i}"><div class="sxt">${thumbLatar(b)}</div><input class="inp" value="${esc(b.name)}" maxlength="30" data-a="nm" aria-label="Nama background">
 <span class="tag ${b.url ? 's-lunas' : 's-diambil'}">${b.url ? 'Upload' : 'Bawaan'}</span>
 <label class="chk sm"><input type="checkbox" data-a="on" ${b.off ? '' : 'checked'} ${b.id === 'none' ? 'disabled' : ''}> Tampil</label>
 <div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.url ? `<label class="btn sm ico-only" title="Ganti gambar" aria-label="Ganti gambar" style="cursor:pointer">${ic('image')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden></label>` : ''}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus', 'red')}</div></div>`).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
   $('#lxPick').onclick = () => $('#lxU').click();
+  const resume = $('#lxResume', box);
+  if (resume) resume.onclick = () => uploadBackgrounds([], box);
   $('#lxU').onchange = event => {
     const files = [...event.target.files];
     event.target.value = '';
@@ -113,7 +135,8 @@ async function uploadBackgrounds(files, box) {
   const done = $('[data-bg-done]', dialog.box);
   const retry = $('[data-bg-retry]', dialog.box);
   const pageStatus = $('#lxStatus', section);
-  progress.max = files.length;
+  progress.hidden = !files.length;
+  progress.max = Math.max(1, files.length);
   progress.value = 0;
   done.onclick = dialog.close;
   const rows = files.map(file => {
@@ -139,11 +162,40 @@ async function uploadBackgrounds(files, box) {
     controls.forEach(button => { button.disabled = true; });
     report('Menyimpan daftar background…');
     try {
-      if (!await simpanG('latar')) throw new Error('Pengaturan ditolak');
-      report(`${uploaded} background tersimpan otomatis · ${failed()} gagal diunggah.`);
+      const count = pendingBackgrounds.length;
+      try {
+        const published = new Set((ctx.cur().sesi?.latar || BAWAAN.latar).map(item => item.id));
+        const result = await ctx.tambahLatar(pendingBackgrounds, BAWAAN.latar);
+        if (!Array.isArray(result?.latar)) throw new Error(result?.error || 'SETTINGS');
+        ctx.cur().sesi = { ...ctx.cur().sesi, latar: result.latar };
+        ctx.lupakanSetelan();
+        if (!ubah.latar) D.latar = salin(result.latar);
+        else {
+          const known = new Set(D.latar.map(item => item.id));
+          D.latar.push(...result.latar.filter(item => !known.has(item.id) && !published.has(item.id)));
+        }
+        pendingBackgrounds = [];
+        storeBackgroundDraft();
+      } catch (error) {
+        if (!['PGRST202', '42883'].includes(error?.code)) throw error;
+        // Older deployments still accept small lists through the existing settings RPC.
+        const known = new Set(D.latar.map(item => item.id));
+        const saved = new Set((ctx.cur().sesi?.latar || []).map(item => item.id));
+        D.latar.push(...pendingBackgrounds.filter(item => !known.has(item.id) && !saved.has(item.id)));
+        tandai('latar');
+        if (!await simpanG('latar')) throw new Error('MIGRATION');
+      }
+      report(`${count} background tersimpan otomatis · ${failed()} gagal diunggah.`);
       retry.classList.add('hide');
-    } catch {
-      report(`${uploaded} file terunggah, tetapi daftar background gagal disimpan. Coba simpan lagi tanpa mengunggah ulang.`);
+    } catch (error) {
+      const notes = {
+        AUTH: 'Sesi admin tidak diterima. Masuk kembali, lalu lanjutkan lewat tombol Lanjut simpan background tertunda.',
+        LIMIT: 'Daftar pengaturan mencapai batas penyimpanan.',
+        INVALID: 'Ada metadata background yang ditolak database.',
+        SETTINGS: 'Data pengaturan situs tidak ditemukan.',
+        MIGRATION: 'Database masih menolak penyimpanan versi lama. Jalankan ulang skema-setelan-bulk.sql terbaru di proyek Supabase situs.',
+      };
+      report(`Daftar background belum tersimpan. ${notes[error?.message] || 'Coba simpan lagi tanpa mengunggah ulang.'}`);
       retry.classList.remove('hide');
     } finally {
       controls.forEach(button => { button.disabled = false; });
@@ -164,9 +216,9 @@ async function uploadBackgrounds(files, box) {
         state.textContent = 'Mengunggah';
         state.className = 'tag s-baru';
         const url = await upload(image, 'sesi');
-        D.latar.push({ id: id('u'), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url });
+        pendingBackgrounds.push({ id: id('u'), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url });
+        storeBackgroundDraft();
         uploaded++;
-        tandai('latar');
         state.textContent = 'Terunggah';
         state.className = 'tag s-lunas';
       } catch {
@@ -175,7 +227,7 @@ async function uploadBackgrounds(files, box) {
       }
       progress.value = index + 1;
     }
-    if (uploaded) await save();
+    if (pendingBackgrounds.length) await save();
     else report('Semua file gagal diunggah. Periksa file gambar dan coba lagi.');
   } finally {
     backgroundBatchRunning = false;

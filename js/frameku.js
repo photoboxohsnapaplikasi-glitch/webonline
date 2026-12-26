@@ -12,6 +12,7 @@ export const admin = {
   keluar: () => localStorage.removeItem('kb_admin'),
   awal: (s) => rpc('kb_admin_awal', { p_sandi: s }),
   gantiSandi: async (baru) => { const ok = await rpc('kb_admin_sandi', { p_sandi: sandiAdmin(), p_baru: baru }); if (ok) localStorage.setItem('kb_admin', baru); return ok; },
+  tambahLatar: (items, defaults) => rpc('kb_admin_latar_tambah', { p_sandi: sandiAdmin(), p_items: items, p_defaults: defaults }),
   setelan: (data) => rpc('kb_admin_setelan', { p_sandi: sandiAdmin(), p_data: data }),
   kodeBuat: (catatan, nominal = 0) => rpc('kb_admin_kode_buat', { p_sandi: sandiAdmin(), p_catatan: catatan || '', p_nominal: Math.max(0, Math.round(+nominal || 0)) }),
   pesanan: (dari, sampai) => rpc('kb_admin_pesanan', { p_sandi: sandiAdmin(), p_dari: dari, p_sampai: sampai }),
