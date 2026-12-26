@@ -109,7 +109,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <form class="pnl col" id="usaha"><p class="mute small">Dipakai di halaman cetak, tombol follow, dan kontak. Perubahan langsung berlaku untuk pengunjung.</p>
 <div class="g2"><div><label class="f">Instagram (tanpa @)</label><input class="inp" id="uIg" maxlength="40"></div><div><label class="f">TikTok (tanpa @)</label><input class="inp" id="uTt" maxlength="40"></div>
 <div><label class="f">Email kontak</label><input class="inp" id="uEm" type="email" maxlength="80"></div><div><label class="f">Ukuran cetak</label><input class="inp" id="uUk" maxlength="20" placeholder="6x4"></div>
-<div><label class="f">Harga cetak per lembar (Rp)</label><input class="inp" id="uHr" type="number" min="0" step="500" required></div></div>
+<div><a href="#paket" data-go="paket">Atur harga cetak di Paket &amp; addon</a></div></div>
 <label class="f" style="margin-top:6px">Cabang pengambilan</label><div id="cbL" class="col" style="gap:8px"></div>
 <div class="row"><button type="button" class="btn sm" id="cbT" data-ic="plus">Tambah cabang</button></div>
 <button class="btn pri">Simpan info usaha</button></form></section>
@@ -120,7 +120,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div class="g2"><div><label class="f" for="dkM">Mode</label><select class="inp" id="dkM"><option value="sandbox">Sandbox (tes, uang bohongan)</option><option value="production">Production (uang asli)</option></select></div><div><label class="f" for="dkC">Client ID</label><input class="inp" id="dkC" autocomplete="off" spellcheck="false" placeholder="BRN-…"></div></div>
 <label class="f" for="dkS">Secret Key</label><input class="inp" type="password" id="dkS" autocomplete="new-password" spellcheck="false" placeholder="Belum diisi">
 <label class="f" for="dkU">Notification URL</label><div class="row"><input class="inp" id="dkU" readonly style="flex:1;min-width:0"><button type="button" class="btn sm" id="dkUc" data-ic="copy">Salin</button></div>
-<div hidden><input type="number" id="hPr"><input type="number" id="hCu"></div><input type="number" id="hJs" hidden><p class="mute small" style="margin:0">Paket dan harga Jasa custom frame diatur di menu Pesanan jasa, tombol Paket jasa.</p>
+<div hidden><input type="number" id="hPr"></div><input type="number" id="hJs" hidden><p class="mute small" style="margin:0">Paket dan harga Jasa custom frame diatur di menu Pesanan jasa, tombol Paket jasa.</p>
 <p class="small mute" style="margin:6px 0 0">Harga paket Premium, Eksklusif, dan addon diatur di menu <a href="#paket" data-go="paket"><u>Paket &amp; addon</u></a>.</p>
 <p class="small mute" id="dkH" style="margin:0"></p>
 <label class="chk"><input type="checkbox" id="dkA"> Aktifkan checkout otomatis</label>
@@ -132,12 +132,15 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <label class="f">Catatan untuk pembeli</label><input class="inp" id="cat" maxlength="200">
 <label class="f">Gambar QRIS (tampil di layar premium dan struk cetak)</label><img id="qv" alt="QRIS" class="hide" style="width:180px;border:1.5px solid var(--bd);border-radius:10px"><input class="inp" type="file" id="qf" accept="image/png,image/jpeg,image/webp">
 <button class="btn pri">Simpan</button></form></details></section>
-<section data-p="paket" class="hide"><div class="top"><div><h2>Paket &amp; addon</h2><p class="mute small" style="margin:0">Isi dan harga paket Free, Premium, Eksklusif, plus addon. Langsung dipakai di web dan checkout DOKU</p></div><button class="btn sm pri" id="pkS">Simpan</button></div>
-<form class="pnl col" id="priceForm"><h3 style="margin:0">Harga frame custom &amp; cetak booth</h3>
-<label class="f" for="priceCustom">Harga akses frame custom (Rp)</label><input class="inp" id="priceCustom" type="number" min="0" step="1" required>
-<label class="f" for="pricePrint">Harga cetak per lembar di booth (Rp)</label><input class="inp" id="pricePrint" type="number" min="1" step="1" required>
-<p class="small mute">Harga cetak dipakai untuk pesanan baru. Paket jasa desain frame diatur melalui Pesanan jasa → Paket jasa.</p>
-<button class="btn pri">Simpan harga</button></form>
+<section data-p="paket" class="hide"><div class="top"><div><h2>Paket &amp; addon</h2><p class="mute small" style="margin:0">Atur harga frame custom, cetak booth, paket, dan addon.</p></div><button class="btn sm pri" id="pkS">Simpan semua</button></div>
+<div class="pnl col">
+<h3 style="margin:0">Harga frame custom &amp; cetak booth</h3>
+<div class="g2">
+<div><label class="f" for="priceCustom">Harga akses frame custom (Rp)</label><input class="inp" id="priceCustom" type="number" min="0" max="2147483647" step="1" required></div>
+<div><label class="f" for="pricePrint">Harga cetak per lembar di booth (Rp)</label><input class="inp" id="pricePrint" type="number" min="1" max="42949672" step="1" required></div>
+</div>
+<p class="small mute" style="margin:0">Harga cetak berlaku untuk pesanan baru.</p>
+</div>
 <div class="pnl"><div class="row" style="gap:10px"><label class="f" for="pkH" style="margin:0">Masa paket berbayar</label><input class="inp" id="pkH" type="number" min="1" max="366" style="max-width:100px"><span class="small">hari</span></div><p class="small mute" style="margin:6px 0 0">Beli paket yang sama = diperpanjang. Pindah paket = mulai baru dan jatah Live &amp; GIF di-reset.</p></div>
 <div class="pnl"><div class="tw"><table><thead><tr><th></th><th>Free</th><th>Premium</th><th>Eksklusif</th></tr></thead><tbody id="pkT"></tbody></table></div><p class="small mute" style="margin:8px 0 0">Isi <b>-1</b> di Live &amp; GIF atau Bikin frame = unlimited. Live &amp; GIF dihitung selama masa paket (1 hasil foto = 1 jatah), bikin frame dihitung per bulan. Masa download = umur file di IDrive sebelum dihapus otomatis.</p></div>
 <div class="pnl"><div class="row between"><h3 style="margin:0">Addon</h3><button class="btn sm" id="adT">+ Tambah addon</button></div><div id="adL" class="col" style="gap:8px;margin-top:10px"></div><p class="small mute" style="margin:8px 0 0">Addon cuma bisa dibeli pelanggan Premium yang lagi aktif. Jatahnya nambah sampai paketnya habis.</p></div></section>
@@ -205,7 +208,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div data-tp="b" class="hide"><p class="mute small" style="margin-top:0">Tampil sebagai pita pengumuman di bagian atas halaman, misalnya info promo atau jam buka khusus.</p><div id="tB" class="col" style="gap:8px"></div><div class="row" style="margin-top:10px"><button class="btn sm" id="tBT" data-ic="plus">Tambah teks</button></div></div></div>
 <p class="small mute">Perubahan tampil untuk pengunjung paling lambat 5 menit setelah disimpan. Tombol Lihat halaman langsung menampilkan versi terbaru.</p></section>
 </main></div>
-<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import { jumlahCetakan, daftarFrameCetakan, buatCetakan, taruhCetakan } from './js/hero-prints.js';import {admin,sandiAdmin,gambarQR,setelanPublik,frameDaftar,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
+<script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import { jumlahCetakan, daftarFrameCetakan, buatCetakan, taruhCetakan } from './js/hero-prints.js';import {admin,sandiAdmin,gambarQR,setelanPublik,paketCfg,frameDaftar,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
@@ -223,24 +226,6 @@ function loadPrices() {
   $('#priceCustom').value = Number(cur.hargaCustom) || 0;
   $('#pricePrint').value = Number(cur.hargaCetak) || CFG.hargaCetak;
 }
-$('#priceForm').onsubmit = async event => {
-  event.preventDefault();
-  const button = event.currentTarget.querySelector('button');
-  const custom = Number($('#priceCustom').value), print = Number($('#pricePrint').value);
-  if (!Number.isSafeInteger(custom) || custom < 0 || !Number.isSafeInteger(print) || print < 1) return toast('Isi harga dalam rupiah bulat yang valid');
-  button.disabled = true;
-  try {
-    const patch = {hargaCustom: custom, hargaCetak: print};
-    if (!await simpan(patch)) throw new Error();
-    Object.assign(cur, patch);
-    CFG.hargaCustom = custom;
-    CFG.hargaCetak = print;
-    $('#uHr').value = print;
-    $('#hCu').value = custom;
-    toast('Harga tersimpan');
-  } catch { toast('Harga gagal disimpan'); }
-  finally { button.disabled = false; }
-};
 $('#trafficPeriod').innerHTML = PER.map(([value,label]) => `<option value="${value}">${label}</option>`).join('');
 $('#trafficPeriod').value = 'minggu';
 function trafficRange(period) {
@@ -319,7 +304,7 @@ async function mulai(){
  if(!sandiAdmin()||await admin.kodeDaftar()===null)return show('masuk');
  show('panel');
  $('#wa').value=s.wa||'';$('#harga').value=s.harga||'';$('#cat').value=s.catatan||'';if(s.qris){$('#qv').src=s.qris;$('#qv').classList.remove('hide')}
- $('#uIg').value=s.instagram||CFG.instagram;$('#uTt').value=s.tiktok||CFG.tiktok;$('#uEm').value=s.email||CFG.email;$('#uUk').value=s.ukuranCetak||CFG.ukuranCetak;$('#uHr').value=s.hargaCetak||CFG.hargaCetak;CFG.ukuranCetak=$('#uUk').value;$('#cbL').innerHTML='';(Array.isArray(s.cabang)&&s.cabang.length?s.cabang:CFG.cabang).forEach(cbRow);
+ $('#uIg').value=s.instagram||CFG.instagram;$('#uTt').value=s.tiktok||CFG.tiktok;$('#uEm').value=s.email||CFG.email;$('#uUk').value=s.ukuranCetak||CFG.ukuranCetak;CFG.ukuranCetak=$('#uUk').value;$('#cbL').innerHTML='';(Array.isArray(s.cabang)&&s.cabang.length?s.cabang:CFG.cabang).forEach(cbRow);
  const h=location.hash.slice(1)==='harga'?'paket':location.hash.slice(1);if(h&&$(`[data-p="${h}"]`))buka(h);try{await Promise.all([ringkasan(),pesanan(),kode()])}catch{toast('Sebagian data gagal dimuat')}cekCepat().catch(()=>{$('#ckS').textContent='Gagal dicek'});admin.pajang().then(l=>{$('#nbJp').textContent=(l||[]).filter(x=>x.status==='baru').length||''}).catch(()=>{})}
 $('#awal').onsubmit=async e=>{e.preventDefault();const s=$('#s1').value;if(await admin.awal(s)){await admin.masuk(s);toast('Sandi dibuat')}else toast('Sandi sudah pernah dibuat');mulai()};
 $('#masuk').onsubmit=async e=>{e.preventDefault();if(await admin.masuk($('#s0').value))mulai();else toast('Sandi salah')};
@@ -328,7 +313,7 @@ $('#adminRetry').onclick=async()=>{const b=$('#adminRetry');b.disabled=true;$('#
 $('#set').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{let qris=cur.qris||'';const f=$('#qf').files[0];if(f)qris=await upload(f,'qris');
  const ok=await simpan({wa:$('#wa').value.replace(/\D/g,'').replace(/^0/,'62'),harga:$('#harga').value,catatan:$('#cat').value,qris});toast(ok?'Tersimpan':'Gagal menyimpan');if(ok){$('#qf').value='';cur.qris=qris;cur.wa=$('#wa').value}}catch{toast('Gagal menyimpan')}b.disabled=false};
 $('#usaha').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button.pri');const cabang=[...document.querySelectorAll('.cbr')].map(r=>({kode:r.querySelector('[data-k]').value.trim().toUpperCase(),nama:r.querySelector('[data-n]').value.trim()})).filter(c=>c.kode&&c.nama);if(!cabang.length)return toast('Isi minimal satu cabang');b.disabled=true;
- try{const at=v=>v.trim().replace(/^@/,'');const patch={instagram:at($('#uIg').value),tiktok:at($('#uTt').value),email:$('#uEm').value.trim(),ukuranCetak:$('#uUk').value.trim()||'6x4',hargaCetak:Math.max(0,Math.round(+$('#uHr').value||0)),cabang};const ok=await simpan(patch);toast(ok?'Info usaha tersimpan':'Gagal menyimpan');if(ok)Object.assign(cur,patch)}catch{toast('Gagal menyimpan')}b.disabled=false};
+ try{const at=v=>v.trim().replace(/^@/,'');const patch={instagram:at($('#uIg').value),tiktok:at($('#uTt').value),email:$('#uEm').value.trim(),ukuranCetak:$('#uUk').value.trim()||'6x4',cabang};const ok=await simpan(patch);toast(ok?'Info usaha tersimpan':'Gagal menyimpan');if(ok)Object.assign(cur,patch)}catch{toast('Gagal menyimpan')}b.disabled=false};
 $('#kb').onclick=async()=>{const k=await admin.kodeBuat($('#kc').value,$('#kn').value);if(k){$('#kc').value=$('#kn').value='';copyText(k);toast('Kode '+k+' disalin');kode()}else toast('Gagal membuat kode')};
 $('#gs').onsubmit=async e=>{e.preventDefault();toast(await admin.gantiSandi($('#s2').value)?'Sandi diganti':'Gagal mengganti sandi');$('#s2').value=''};
 
@@ -518,8 +503,8 @@ $('#wSimpan').onclick=async()=>{const p={phone_id:$('#wPid').value,token:$('#wTk
  try{if(!(await admin.waSimpan(p)))return toast('Gagal menyimpan');$('#wTk').value='';toast('Tersimpan');waStatus()}catch(e){toast(e.message||'Gagal menyimpan')}};
 $('#wTes').onclick=async()=>{const b=$('#wTes');b.disabled=true;try{await admin.waTes();toast('Pesan tes terkirim. Cek WhatsApp admin')}catch(e){toast(e.message||'Gagal kirim tes')}b.disabled=false;waStatus()};
 const PRD={premium:'Premium',custom:'Custom frame',cetak:'Cetak'},STB={menunggu:['s-baru','Menunggu'],lunas:['s-lunas','Lunas'],gagal:['s-batal','Gagal'],kedaluwarsa:['s-batal','Kedaluwarsa']};
-async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hCu').value=+cur.hargaCustom||'';$('#hJs').value=+cur.hargaJasa||'';
- $('#dkH').textContent='Harga cetak ikut menu Cabang & usaha ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Jasa custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
+async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hJs').value=+cur.hargaJasa||'';
+ $('#dkH').textContent='Harga cetak ikut menu Paket & addon ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Jasa custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
  try{const d=await admin.doku();if(d){$('#dkM').value=d.mode;$('#dkC').value=d.client_id||'';$('#dkS').value='';$('#dkS').placeholder=d.rahasia?'Tersimpan '+d.rahasia+', kosongkan kalau tidak diganti':'Belum diisi';$('#dkA').checked=!!d.aktif;
   const on=d.aktif&&d.client_id&&d.rahasia;$('#dkSt').innerHTML='<span class="tag '+(on?'s-lunas':'s-baru')+'">'+(on?'Aktif · '+(d.mode==='production'?'Production':'Sandbox'):'Belum aktif')+'</span>'}}catch{$('#dkSt').textContent='Gagal memuat'}
  trx()}
@@ -528,7 +513,7 @@ async function trx(){$('#bxI').textContent='Memuat…';let l=[];try{l=await admi
  $('#bxT').innerHTML=l.length?l.map(r=>{const [c,t]=STB[r.status]||['',r.status];return '<tr><td>'+new Date(r.dibuat).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})+'</td><td><code>'+esc(r.inv)+'</code></td><td>'+esc(PRD[r.produk]||r.produk)+'</td><td><b>'+esc(r.nama)+'</b><br><span class="small mute">'+esc(r.email)+' · '+esc(r.hp)+'</span></td><td>Rp'+r.nominal.toLocaleString('id-ID')+'</td><td><span class="tag '+c+'">'+t+'</span></td><td>'+(r.kode?'<code>'+esc(r.kode)+'</code>':r.ref?'<button class="btn sm" data-go="pesanan">'+esc(r.ref)+'</button>':'<span class="mute">-</span>')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mute">Belum ada transaksi DOKU.</td></tr>'}
 let cust=[];const tgS=x=>x?new Date(x).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'-';
 let PK=null;const PKR=[['nama','Nama','text'],['harga','Harga (Rp)','number'],['unduh','Masa download (hari)','number'],['livegif','Live & GIF (x)','number'],['frame','Bikin frame / bulan','number'],['maksMB','Maks file (MB, 0 = bebas)','number'],['hd','Kualitas HD','chk'],['iklan','Tampilkan iklan','chk'],['framePremium','Frame premium','chk']];
-async function paketEd(){loadPrices();const {paketCfg}=await import('./js/frameku.js');PK=paketCfg(cur);$('#pkH').value=PK.hari;
+function paketEd(){loadPrices();PK=paketCfg(cur);$('#pkH').value=PK.hari;
  $('#pkT').innerHTML=PKR.map(([k,l,t])=>'<tr><th class="small" style="text-align:left;white-space:nowrap">'+l+'</th>'+['free','premium','eksklusif'].map(id=>'<td>'+(t==='chk'?'<label class="sw"><input type="checkbox" data-k="'+k+'" data-id="'+id+'"'+(PK[id][k]?' checked':'')+'><i></i></label>':'<input class="inp" style="min-width:96px" type="'+t+'" data-k="'+k+'" data-id="'+id+'" value="'+esc(String(PK[id][k]??''))+'"'+(k==='harga'&&id==='free'?' disabled':'')+'>')+'</td>').join('')+'</tr>').join('');adnR()}
 function adnR(){$('#adL').innerHTML=PK.addon.map((a,i)=>'<div class="row" style="gap:8px;flex-wrap:wrap" data-i="'+i+'"><input class="inp" data-a="nama" value="'+esc(a.nama||'')+'" placeholder="Nama addon" aria-label="Nama addon" style="flex:2;min-width:160px"><input class="inp" type="number" min="1" data-a="livegif" value="'+(+a.livegif||0)+'" style="max-width:100px" aria-label="Tambah Live & GIF"><span class="small">x Live &amp; GIF</span><span class="small">Rp</span><input class="inp" type="number" min="0" data-a="harga" value="'+(+a.harga||0)+'" style="max-width:120px" aria-label="Harga addon"><button class="btn sm" data-x>Hapus</button></div>').join('')||'<p class="small mute" style="margin:0">Belum ada addon.</p>';
  [...document.querySelectorAll('#adL [data-x]')].forEach(b=>b.onclick=()=>{bacaPk();PK.addon.splice(+b.parentNode.dataset.i,1);adnR()})}
@@ -536,8 +521,31 @@ function bacaPk(){[...document.querySelectorAll('#pkT [data-k]')].forEach(e=>{PK
  PK.addon=[...document.querySelectorAll('#adL [data-i]')].map(r=>{const o=PK.addon[+r.dataset.i]||{},g=k=>r.querySelector('[data-a="'+k+'"]').value;return {id:o.id||'ad'+Date.now().toString(36),nama:g('nama').trim()||'Addon',livegif:Math.max(1,Math.round(+g('livegif')||0)),harga:Math.max(0,Math.round(+g('harga')||0))}});
  PK.hari=Math.max(1,Math.min(366,Math.round(+$('#pkH').value||30)))}
 $('#adT').onclick=()=>{bacaPk();PK.addon.push({id:'ad'+Date.now().toString(36),nama:'+10 Live & GIF',livegif:10,harga:5000});adnR()};
-$('#pkS').onclick=async()=>{bacaPk();for(const id of ['free','premium','eksklusif']){const q=PK[id];q.nama=q.nama||id;q.unduh=Math.max(1,q.unduh);q.livegif=Math.max(-1,q.livegif);q.frame=Math.max(-1,q.frame);q.maksMB=Math.max(0,q.maksMB);q.harga=id==='free'?0:Math.max(0,q.harga)}
- const b=$('#pkS');b.disabled=true;try{if(await simpan({paket:PK})){cur.paket=JSON.parse(JSON.stringify(PK));toast('Paket tersimpan')}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
+$('#pkS').onclick = async () => {
+ const custom = $('#priceCustom'), print = $('#pricePrint');
+ if (!custom.reportValidity() || !print.reportValidity()) return;
+ bacaPk();
+ for (const id of ['free','premium','eksklusif']) {
+  const q = PK[id];
+  q.nama ||= id;
+  q.unduh = Math.max(1, q.unduh);
+  q.livegif = Math.max(-1, q.livegif);
+  q.frame = Math.max(-1, q.frame);
+  q.maksMB = Math.max(0, q.maksMB);
+  q.harga = id === 'free' ? 0 : Math.max(0, q.harga);
+ }
+ const patch = { paket: structuredClone(PK), hargaCustom: custom.valueAsNumber, hargaCetak: print.valueAsNumber };
+ const button = $('#pkS');
+ button.disabled = true;
+ try {
+  if (!await simpan(patch)) throw new Error();
+  Object.assign(cur, patch);
+  CFG.hargaCustom = patch.hargaCustom;
+  CFG.hargaCetak = patch.hargaCetak;
+  toast('Paket dan harga tersimpan');
+ } catch { toast('Gagal menyimpan paket dan harga'); }
+ finally { button.disabled = false; }
+};
 async function custs(){$('#cuI').textContent='Memuat…';try{cust=await admin.cust()||[];isiCust()}catch(e){$('#cuI').textContent=e.message||'Gagal memuat'}}
 function isiCust(){const q=$('#cuQ').value.trim().toLowerCase(),f=$('#cuF').value,np=cust.filter(c=>c.premium).length;
  const l=cust.filter(c=>(!f||(f==='premium')===!!c.premium)&&(!q||((c.nama||'')+' '+(c.email||'')).toLowerCase().includes(q)));
@@ -548,11 +556,11 @@ function isiCust(){const q=$('#cuQ').value.trim().toLowerCase(),f=$('#cuF').valu
 
 ['#cuQ','#cuF'].forEach(k=>$(k).oninput=isiCust);$('#cuR').onclick=custs;
 $('#dkR').onclick=bayarDoku;$('#dkUc').onclick=()=>copyText($('#dkU').value);
-$('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hc=Math.max(0,Math.round(+$('#hCu').value||0)),hj=Math.max(0,Math.round(+$('#hJs').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
- if((hp&&hp<1)||(hc&&hc<1))return toast('Harga minimal Rp1, atau kosongkan');
+$('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hj=Math.max(0,Math.round(+$('#hJs').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
+ if((hp&&hp<1))return toast('Harga minimal Rp1, atau kosongkan');
  if(aktif&&mode==='production'&&!await confirmBox('Aktifkan Production?','Pembeli akan membayar dengan uang asli lewat DOKU.','Aktifkan'))return;
- const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaCustom:hc||'',hargaJasa:hj||'',doku:aktif});
-  if(ok){cur.hargaPremium=hp||'';cur.hargaCustom=hc||'';cur.hargaJasa=hj||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
+ const b=e.target.querySelector('button.pri');b.disabled=true;try{const ok=await admin.dokuSimpan({aktif,mode,client_id:$('#dkC').value.trim(),rahasia:$('#dkS').value.trim()})&&await simpan({hargaPremium:hp||'',hargaJasa:hj||'',doku:aktif});
+  if(ok){cur.hargaPremium=hp||'';cur.hargaJasa=hj||'';toast('Tersimpan');bayarDoku()}else toast('Gagal menyimpan')}catch{toast('Gagal menyimpan')}b.disabled=false};
 const JEM={premium:'Kode premium',custom:'Kode custom',cetak:'Invoice cetak',softfile:'Softfile',tes:'Tes'};
 async function emailCfg(){$('#emI').textContent='Memuat…';let d=null;try{d=await admin.email()}catch{}if(!d){$('#emSt').textContent='Gagal memuat';$('#emI').textContent='';return}
  $('#emK').value='';$('#emK').placeholder=d.api_key?'Tersimpan '+d.api_key+', kosongkan kalau tidak diganti':'re_…';$('#emP').value=d.pengirim||'';$('#emB').value=d.balas||'';$('#emA').checked=!!d.aktif;
