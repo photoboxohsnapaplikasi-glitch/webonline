@@ -196,6 +196,10 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 </div>
 <p class="small mute" style="margin:0">Harga cetak berlaku untuk pesanan baru.</p>
 </div>
+<div class="pnl col">
+<div class="row between"><h3 style="margin:0">Jasa custom frame</h3><button type="button" class="btn sm" id="jpManage">Atur paket jasa</button></div>
+<div class="row" id="jpSummary" aria-live="polite"></div>
+</div>
 <div class="pnl"><div class="row" style="gap:10px"><label class="f" for="pkH" style="margin:0">Masa paket berbayar</label><input class="inp" id="pkH" type="number" min="1" max="366" style="max-width:100px"><span class="small">hari</span></div><p class="small mute" style="margin:6px 0 0">Beli paket yang sama = diperpanjang. Pindah paket = mulai baru dan jatah Live &amp; GIF di-reset.</p></div>
 <div class="pnl"><div class="tw"><table><thead><tr><th></th><th>Free</th><th>Premium</th><th>Eksklusif</th></tr></thead><tbody id="pkT"></tbody></table></div><p class="small mute" style="margin:8px 0 0">Isi <b>-1</b> di Live &amp; GIF atau Bikin frame = unlimited. Live &amp; GIF dihitung selama masa paket (1 hasil foto = 1 jatah), bikin frame dihitung per bulan. Masa download = umur file di IDrive sebelum dihapus otomatis.</p></div>
 <div class="pnl"><div class="row between"><h3 style="margin:0">Addon</h3><button class="btn sm" id="adT">+ Tambah addon</button></div><div id="adL" class="col" style="gap:8px;margin-top:10px"></div><p class="small mute" style="margin:8px 0 0">Addon cuma bisa dibeli pelanggan Premium yang lagi aktif. Jatahnya nambah sampai paketnya habis.</p></div></section>
@@ -265,6 +269,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 </main></div>
 <script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import { jumlahCetakan, daftarFrameCetakan, buatCetakan, taruhCetakan } from './js/hero-prints.js';import {admin,sandiAdmin,gambarQR,setelanPublik,paketCfg,frameDaftar,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
 import { uploadBatch, showBatchResult } from './js/admin-bulk.js';
+import { ringkasPaketJasa } from './js/admin-jasa.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
@@ -281,6 +286,7 @@ $('#nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)buka(b.dataset.s
 function loadPrices() {
   $('#priceCustom').value = Number(cur.hargaCustom) || 0;
   $('#pricePrint').value = Number(cur.hargaCetak) || CFG.hargaCetak;
+  ringkasPaketJasa();
 }
 $('#trafficPeriod').innerHTML = PER.map(([value,label]) => `<option value="${value}">${label}</option>`).join('');
 $('#trafficPeriod').value = 'minggu';

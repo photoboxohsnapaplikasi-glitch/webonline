@@ -1,6 +1,6 @@
 // Backend: menu Pesanan jasa (jasa custom frame) dan editor paket jasa.
 import { $, $$, toast, esc, modal, confirmBox, loadImg, canvasBlob } from './common.js';
-import { admin, deteksiSlot, JASA_BAWAAN, rupiah } from './frameku.js';
+import { admin, deteksiSlot, jasaPaket, rupiah } from './frameku.js';
 import { upload } from './awan.js';
 import { UKURAN } from './layout.js';
 import { ic } from './ikon.js';
@@ -26,6 +26,7 @@ function buatSeksi() {
   document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`);
   $('[data-p="bayar"]').insertAdjacentHTML('afterend', `<section data-p="jasa" class="hide"><div class="top"><div><h2>Pesanan jasa frame</h2><p class="mute small" style="margin:0">Brief dari pembeli yang udah bayar. Ubah status, kirim frame jadi ke akun pembeli, dan pantau revisi.</p></div><div class="row"><button class="btn sm" id="jsPk">${ic('gem')} Paket jasa</button><button class="btn sm" id="jsRl">${ic('refresh')} Muat ulang</button></div></div><div class="jsf" id="jsFl"></div><div class="jsl" id="jsLs"><p class="mute small">Memuat…</p></div><input type="file" id="jsUp" accept="image/png" hidden></section>`);
   $('#jsRl').onclick = muat; $('#jsPk').onclick = paketEd;
+  $('#jpManage').onclick = paketEd;
   $('#jsFl').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; fl = b.dataset.f; gambar(); };
 }
 function badge() { const n = L.filter((j) => j.status === 'baru' || j.status === 'revisi').length, b = $('#nbJ'); if (b) b.textContent = n || ''; }
@@ -83,19 +84,33 @@ export async function kirim(j, hasil) {
   toast(r.ok ? 'Frame masuk ke akun pembeli dan email terkirim' : 'Frame masuk ke akun pembeli. Email gagal: ' + (r.error || ''), 5000);
   await muat();
 }
+export function ringkasPaketJasa() {
+  $('#jpSummary').innerHTML = jasaPaket(ctx.cur()).map(p => `<div class="pnl" style="margin:0;padding:10px 14px"><strong>${esc(p.nama)}</strong><div>${Number(p.harga) > 0 ? rupiah(p.harga) : 'Disembunyikan'}</div><small class="mute">${Number(p.hari) || 3} hari kerja · ${Number(p.revisi) || 0}× revisi</small></div>`).join('');
+}
 function paketEd() {
-  let P = JSON.parse(JSON.stringify(Array.isArray(ctx.cur().jasa) && ctx.cur().jasa.length ? ctx.cur().jasa : JASA_BAWAAN));
+  const P = structuredClone(jasaPaket(ctx.cur()));
   const d = modal(`<h3>Paket jasa custom frame</h3><p class="mute small" style="margin:4px 0 12px">Tampil di jendela Jasa custom frame. Harga 0 = paket disembunyikan.</p><div id="jpL"></div><button class="btn sm" id="jpT">${ic('plus')} Tambah paket</button><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn sm" data-close>Batal</button><button class="btn sm pri" id="jpS">${ic('check')} Simpan</button></div>`);
   d.box.style.maxWidth = '760px';
-  const isi = () => { $('#jpL', d.box).innerHTML = P.map((p, i) => `<div class="jsp" data-i="${i}"><div><label>Nama</label><input class="inp" data-k="nama" maxlength="24" value="${esc(p.nama || '')}"></div><div><label>Harga (Rp)</label><input class="inp" type="number" min="0" step="500" data-k="harga" value="${+p.harga || 0}"></div><div><label>Revisi</label><input class="inp" type="number" min="0" max="10" data-k="revisi" value="${+p.revisi || 0}"></div><div><label>Hari kerja</label><input class="inp" type="number" min="1" max="30" data-k="hari" value="${+p.hari || 3}"></div><div><label>Keterangan</label><input class="inp" data-k="ket" maxlength="60" value="${esc(p.ket || '')}"></div><button class="btn sm" data-h aria-label="Hapus paket">${ic('trash')}</button></div>`).join(''); };
+  const field = (i, key, label, value, attrs = '') => `<div><label for="jp-${i}-${key}">${label}</label><input class="inp" id="jp-${i}-${key}" data-k="${key}" value="${esc(String(value))}" ${attrs}></div>`;
+  const isi = () => {
+    $('#jpL', d.box).innerHTML = P.map((p, i) => `<div class="jsp" data-i="${i}">
+${field(i, 'nama', 'Nama', p.nama || '', 'maxlength="24" required')}
+${field(i, 'harga', 'Harga (Rp)', p.harga ?? 0, 'type="number" min="0" max="2147483647" required')}
+${field(i, 'revisi', 'Revisi', p.revisi ?? 0, 'type="number" min="0" max="10" required')}
+${field(i, 'hari', 'Hari kerja', p.hari ?? 3, 'type="number" min="1" max="30" required')}
+${field(i, 'ket', 'Keterangan', p.ket || '', 'maxlength="60"')}
+<button class="btn sm" data-h aria-label="Hapus paket">${ic('trash')}</button></div>`).join('');
+  };
   const baca = () => $$('#jpL .jsp', d.box).forEach((r) => { const p = P[+r.dataset.i]; r.querySelectorAll('[data-k]').forEach((x) => { p[x.dataset.k] = x.type === 'number' ? Math.max(0, Math.round(+x.value || 0)) : x.value.trim(); }); });
   isi();
   $('#jpL', d.box).onclick = (e) => { const b = e.target.closest('[data-h]'); if (!b) return; baca(); P.splice(+b.closest('.jsp').dataset.i, 1); isi(); };
   $('#jpT', d.box).onclick = () => { baca(); if (P.length >= 4) return toast('Maksimal 4 paket'); P.push({ id: 'p' + Date.now().toString(36), nama: '', harga: 0, revisi: 1, hari: 3, ket: '' }); isi(); };
   $('#jpS', d.box).onclick = async () => {
+    if ($$('#jpL input', d.box).some(input => !input.reportValidity())) return;
     baca(); if (P.some((p) => !p.nama)) return toast('Isi nama tiap paket');
+    if (!P.length) return toast('Sisakan satu paket. Isi harga 0 untuk menyembunyikannya.');
     const b = $('#jpS', d.box); b.disabled = true;
-    try { if (!(await ctx.simpan({ jasa: P }))) throw 0; ctx.cur().jasa = P; toast('Paket jasa tersimpan'); d.close(); } catch { toast('Gagal menyimpan'); b.disabled = false; }
+    try { if (!(await ctx.simpan({ jasa: P }))) throw 0; ctx.cur().jasa = P; ringkasPaketJasa(); toast('Paket jasa tersimpan'); d.close(); } catch { toast('Gagal menyimpan'); b.disabled = false; }
   };
 }
 export function pasangJasa(c) { ctx = c; buatSeksi(); admin.jasa().then((l) => { L = l || []; badge(); }).catch(() => {}); }
