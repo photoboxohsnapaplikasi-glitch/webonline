@@ -72,6 +72,12 @@ Object.assign(window.LDP_EN, {
 });
 
 Object.assign(window.LDP_EN, {
+  "Biaya admin": "Admin fee",
+  "Harga berubah. Cek lagi totalnya sebelum bayar.": "The price changed. Review the new total before paying.",
+  "Biaya admin {0}. Konfirmasi total ke admin sebelum bayar.": "Admin fee {0}. Confirm the total with support before paying.",
+  "Total pembayaran berubah. Muat ulang halaman, ya.": "The total changed. Please refresh the page.",
+  "Total melebihi batas pembayaran": "The total exceeds the payment limit",
+  "Biaya admin belum bisa dimuat. Coba lagi, ya.": "Couldn't load the admin fee. Please try again.",
   "Unduh semua file": "Download all files",
   "1x tanpa login": "1 free download without signing in",
   "+2x setelah login": "+2 free downloads after signing in",

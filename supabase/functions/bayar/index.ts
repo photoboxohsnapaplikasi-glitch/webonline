@@ -38,10 +38,12 @@ async function doku(c: Cfg, method: 'GET' | 'POST', target: string, body?: unkno
   return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
 }
 
-async function buatLink(c: Cfg, inv: string, nominal: number, produk: string, p: { nama: string; email: string; hp: string }, kembali: string) {
+async function buatLink(c: Cfg, inv: string, subtotal: number, produk: string, p: { nama: string; email: string; hp: string }, kembali: string, biayaAdmin = 0) {
+  const items = [{ id: produk, name: NAMA_PRODUK[produk], price: subtotal, quantity: 1 }];
+  if (biayaAdmin) items.push({ id: 'admin', name: 'Biaya admin', price: biayaAdmin, quantity: 1 });
   const isi = (metode?: string[]) => ({
-    order: { amount: nominal, invoice_number: inv, currency: 'IDR', callback_url: kembali, callback_url_result: kembali, auto_redirect: true, language: 'ID',
-      line_items: [{ id: produk, name: NAMA_PRODUK[produk], price: nominal, quantity: 1 }] },
+    order: { amount: subtotal + biayaAdmin, invoice_number: inv, currency: 'IDR', callback_url: kembali, callback_url_result: kembali, auto_redirect: true, language: 'ID',
+      line_items: items },
     payment: { payment_due_date: 30, ...(metode ? { payment_method_types: metode } : {}) },
     customer: { id: p.hp, name: p.nama, email: p.email, phone: p.hp },
     additional_info: { override_notification_url: NOTIF_URL },
@@ -68,12 +70,14 @@ async function sinkron(c: Cfg, b: { inv: string; status: string; dibuat: string 
 }
 
 async function emailLunas(inv: string, ulang = '') {
-  const b = await satu(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&status=eq.lunas&select=inv,produk,nominal,nama,email,hp,ref,kode,dibayar`);
+  const b = await satu(`kb_bayar?inv=eq.${encodeURIComponent(inv)}&status=eq.lunas&select=inv,produk,nominal,biaya_admin,nama,email,hp,ref,kode,dibayar`);
   if (!b || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email || '')) return;
   const st = (await satu('kb_setelan?id=eq.1&select=data'))?.data || {};
   const wa = String(st.wa || '6285117548242').replace(/\D/g, '');
   const tgl = new Date(b.dibayar || Date.now()).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
   const produk = NAMA_PRODUK[b.produk] || b.produk;
+  const biaya: [string, string][] = b.biaya_admin > 0
+    ? [['Subtotal', rupiah(b.nominal - b.biaya_admin)], ['Biaya admin', rupiah(b.biaya_admin)]] : [];
   const kontak = [b.email, b.hp].filter(Boolean).join(' \u00b7 ');
   let subjek = '', html = '';
   if (b.kode) {
@@ -82,7 +86,7 @@ async function emailLunas(inv: string, ulang = '') {
     html = tiket({
       judul: 'Orderan Berhasil!', sub: `Hai ${esc(b.nama)}, pembayaranmu udah masuk dan kode ${jenis}-mu udah siap dipakai.`,
       label: `KODE ${jenis.toUpperCase()}`, nilai: b.kode, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Produk', produk], ['Status', 'Lunas']],
+      baris: [['Invoice', b.inv], ['Produk', produk], ...biaya, ['Status', 'Lunas']],
       tombol: [`${SITUS}/gaya?kode=${encodeURIComponent(b.kode)}`, 'Masukin kode sekarang'],
       catatan: 'Kodenya udah otomatis aktif di HP yang dipakai buat bayar. Kalau belum kebuka, tekan tombol di atas.', wa,
     });
@@ -97,7 +101,7 @@ async function emailLunas(inv: string, ulang = '') {
       judul: addon ? 'Addon Masuk!' : `Paket ${nm} Aktif!`,
       sub: addon ? `Hai ${esc(b.nama)}, jatah ${esc(addon.nama)} udah ditambahin ke akunmu. Berlaku sampai paketmu habis.` : `Hai ${esc(b.nama)}, pembayaranmu udah masuk. Semua fitur ${esc(nm)} kebuka selama paket aktif, cukup login pakai akun Google yang sama.`,
       label: 'AKTIF SAMPAI', nilai: sampai, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Produk', addon ? `Addon ${addon.nama}` : `Paket ${nm}`], ['Status', 'Lunas']],
+      baris: [['Invoice', b.inv], ['Produk', addon ? `Addon ${addon.nama}` : `Paket ${nm}`], ...biaya, ['Status', 'Lunas']],
       tombol: [`${SITUS}/profil`, 'Buka dashboard'], wa,
     });
   } else if (b.produk === 'cetak') {
@@ -108,7 +112,7 @@ async function emailLunas(inv: string, ulang = '') {
     html = tiket({
       judul: 'Orderan Cetak Berhasil!', sub: `Hai ${esc(b.nama)}, orderan cetakmu udah lunas. Tunjukin email ini pas ambil fotonya di booth Oh Snap, ya.`,
       label: 'NO. PESANAN', nilai: no, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Cabang ambil', cab], ['Tanggal ambil', o?.tgl ? new Date(o.tgl + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'long' }) : '-'], ['Jumlah', `${o?.jml || 1} lembar 6\u00d74`]],
+      baris: [['Invoice', b.inv], ['Cabang ambil', cab], ['Tanggal ambil', o?.tgl ? new Date(o.tgl + 'T00:00:00').toLocaleDateString('id-ID', { dateStyle: 'long' }) : '-'], ['Jumlah', `${o?.jml || 1} lembar 6\u00d74`], ...biaya],
       wa,
     });
   } else if (b.produk === 'jasa') {
@@ -117,7 +121,7 @@ async function emailLunas(inv: string, ulang = '') {
     html = tiket({
       judul: 'Orderan Berhasil!', sub: `Hai ${esc(b.nama)}, pembayaran dan brief kamu udah kami terima. Tim Oh Snap mulai ngerjain frame-nya. Begitu jadi, frame langsung masuk ke akunmu dan kamu dapet email lagi.`,
       label: 'NO. PESANAN', nilai: j?.id || b.inv, kanan: ['LUNAS', rupiah(b.nominal)], waktu: tgl, nama: b.nama, kontak,
-      baris: [['Invoice', b.inv], ['Paket', `Jasa ${j?.paket_nama || 'custom frame'}`], ['Tema', String(j?.brief?.tema || '-').slice(0, 60)], ['Estimasi', `${j?.hari || 3} hari kerja`], ['Jatah revisi', `${j?.revisi_max ?? 1}x`]],
+      baris: [['Invoice', b.inv], ['Paket', `Jasa ${j?.paket_nama || 'custom frame'}`], ['Tema', String(j?.brief?.tema || '-').slice(0, 60)], ['Estimasi', `${j?.hari || 3} hari kerja`], ['Jatah revisi', `${j?.revisi_max ?? 1}x`], ...biaya],
       tombol: [`${SITUS}/profil#custom`, 'Pantau pesanan di dashboard'], wa,
     });
   } else return;
@@ -153,11 +157,19 @@ Deno.serve(async (req) => {
     const b = JSON.parse(raw || '{}');
     const perangkat = String(b.perangkat || '').slice(0, 40);
 
+    if (b.aksi === 'simpan_biaya') {
+      if (!Number.isInteger(b.biayaAdmin) || b.biayaAdmin < 0 || b.biayaAdmin > 2147483647)
+        return json({ ok: false, error: 'Isi biaya admin dalam rupiah bulat, minimal Rp0' }, 400);
+      const ok = await rpc('kb_admin_biaya', { p_sandi: String(b.sandi || ''), p_biaya: b.biayaAdmin });
+      if (ok === null) return json({ ok: false, error: 'Gagal menyimpan. Pastikan skema-biaya-admin.sql sudah dijalankan.' }, 503);
+      return ok ? json({ ok: true }) : json({ ok: false, error: 'Sandi admin salah' }, 401);
+    }
+
     if (b.aksi === 'buat') {
       const c = await cfg();
       if (!c || !c.aktif) return json({ ok: false, error: 'Pembayaran otomatis belum aktif' }, 503);
       const produk = String(b.produk || '');
-      if (!NAMA_PRODUK[produk]) return json({ ok: false, error: 'Produk tidak dikenal' }, 400);
+      if (!Object.hasOwn(NAMA_PRODUK, produk)) return json({ ok: false, error: 'Produk tidak dikenal' }, 400);
       const nama = String(b.nama || '').trim().slice(0, 60), email = String(b.email || '').trim().toLowerCase().slice(0, 80);
       let hp = String(b.hp || '').replace(/\D/g, ''); if (hp.startsWith('0')) hp = '62' + hp.slice(1); else if (hp.startsWith('8')) hp = '62' + hp;
       if (!nama || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !/^62\d{8,13}$/.test(hp) || perangkat.length < 8) return json({ ok: false, error: 'Cek lagi nama, email, dan nomor HP-nya' }, 400);
@@ -165,7 +177,9 @@ Deno.serve(async (req) => {
       if (!ASAL.test(asal)) return json({ ok: false, error: 'Asal halaman tidak diizinkan' }, 400);
       const jam = await (await db(`kb_bayar?perangkat=eq.${encodeURIComponent(perangkat)}&dibuat=gt.${new Date(Date.now() - 3600_000).toISOString()}&select=inv`)).json().catch(() => []);
       if (Array.isArray(jam) && jam.length >= 10) return json({ ok: false, error: 'Kebanyakan percobaan bayar. Coba lagi sejam lagi, ya' }, 429);
-      let nominal = 0, ref: string | null = null, akun: string | null = null;
+      let subtotal = 0, ref: string | null = null, akun: string | null = null;
+      const setelan = produk === 'cetak' ? null : await satu('kb_setelan?id=eq.1&select=biaya_admin,data->hargaPremium,data->hargaCustom');
+      let biayaAdmin = setelan?.biaya_admin;
       if (produk === 'langganan' || produk === 'addon') {
         const t = req.headers.get('X-Akun') || '';
         const u = t ? await (await fetch(`${SB}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${t}` } })).json().catch(() => null) : null;
@@ -174,13 +188,13 @@ Deno.serve(async (req) => {
         const P = await rpc('kb_paket_cfg', {});
         if (produk === 'langganan') {
           if (!['premium', 'eksklusif'].includes(ref)) return json({ ok: false, error: 'Paket tidak dikenal' }, 400);
-          nominal = Math.round(+P?.[ref]?.harga || 0);
+          subtotal = Math.round(+P?.[ref]?.harga || 0);
         } else {
           const a = (P?.addon || []).find((x: { id: string }) => x.id === ref);
           if (!a) return json({ ok: false, error: 'Addon tidak dikenal' }, 400);
           const st = await rpc('kb_paket_akun', { p_akun: akun });
           if (st?.paket !== 'premium') return json({ ok: false, error: 'Addon cuma buat paket Premium yang lagi aktif' }, 400);
-          nominal = Math.round(+a.harga || 0);
+          subtotal = Math.round(+a.harga || 0);
         }
       } else if (produk === 'jasa') {
         const t = req.headers.get('X-Akun') || '';
@@ -191,24 +205,31 @@ Deno.serve(async (req) => {
         const j = await satu(`kb_jasa?id=eq.${ref}&select=akun,nominal,status`);
         if (!j || j.akun !== u.id) return json({ ok: false, error: 'Pesanan jasa tidak ditemukan' }, 404);
         if (j.status !== 'menunggu_bayar') return json({ ok: false, error: 'Pesanan ini sudah dibayar' }, 409);
-        akun = u.id; nominal = j.nominal;
+        akun = u.id; subtotal = j.nominal;
       } else if (produk === 'cetak') {
         ref = String(b.ref || '').toUpperCase();
-        const p = await satu(`kb_pesanan?no=eq.${encodeURIComponent(ref)}&select=total,status,perangkat`);
+        const p = await satu(`kb_pesanan?no=eq.${encodeURIComponent(ref)}&select=total,biaya_admin,status,perangkat`);
         if (!p || p.perangkat !== perangkat) return json({ ok: false, error: 'Pesanan cetak tidak ditemukan' }, 404);
         if (p.status !== 'baru') return json({ ok: false, error: 'Pesanan ini sudah dibayar' }, 409);
-        nominal = p.total;
+        biayaAdmin = p.biaya_admin;
+        subtotal = p.total - biayaAdmin;
       } else {
-        const s = await satu('kb_setelan?id=eq.1&select=data');
-        nominal = Math.round(+(s?.data?.[({ premium: 'hargaPremium', custom: 'hargaCustom', jasa: 'hargaJasa' } as Record<string, string>)[produk]]) || 0);
+        subtotal = Math.round(+setelan?.[produk === 'custom' ? 'hargaCustom' : 'hargaPremium'] || 0);
       }
-      if (!(nominal >= 1)) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
+      if (!Number.isInteger(biayaAdmin) || biayaAdmin < 0) return json({ ok: false, error: 'Biaya admin belum bisa dimuat. Coba lagi, ya.' }, 503);
+      if (!Number.isSafeInteger(subtotal) || subtotal < 1) return json({ ok: false, error: 'Harganya belum diatur admin' }, 400);
+      const nominal = subtotal + biayaAdmin;
+      if (nominal > 2147483647) return json({ ok: false, error: 'Total melebihi batas pembayaran' }, 400);
+      // Angka dari browser hanya untuk konfirmasi. Klien lama hanya bisa membayar tanpa biaya.
+      if ((b.biayaAdmin ?? 0) !== biayaAdmin || ((biayaAdmin > 0 || b.subtotal != null) && b.subtotal !== subtotal)) {
+        return json({ ok: false, error: 'Harga berubah. Cek lagi totalnya sebelum bayar.', subtotal, biayaAdmin, nominal }, 409);
+      }
       const inv = 'LDP' + Date.now().toString(36).toUpperCase() + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0, 4);
       const kembali = `${asal}/bayar?inv=${inv}`;
-      const url = await buatLink(c, inv, nominal, produk, { nama, email, hp }, kembali);
-      const ins = await db('kb_bayar', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ inv, produk, ref, nominal, nama, email, hp, perangkat, url, akun }) });
+      const url = await buatLink(c, inv, subtotal, produk, { nama, email, hp }, kembali, biayaAdmin);
+      const ins = await db('kb_bayar', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ inv, produk, ref, nominal, biaya_admin: biayaAdmin, nama, email, hp, perangkat, url, akun }) });
       if (!ins.ok) throw new Error('Gagal mencatat pesanan');
-      return json({ ok: true, inv, url, nominal });
+      return json({ ok: true, inv, url, nominal, subtotal, biayaAdmin });
     }
 
     if (b.aksi === 'cek') {

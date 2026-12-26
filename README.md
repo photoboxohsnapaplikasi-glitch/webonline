@@ -36,6 +36,25 @@ Jatah akun disimpan di server dan tidak direset tiap bulan; jatah tamu disimpan 
 - Warna dan huruf: `css/app.css` (`:root`)
 - Kiriman pengguna (sorotan, radio, masukan): tabel `kb_items` di Supabase; hapus baris untuk moderasi.
 
+## Biaya admin per transaksi
+
+Untuk situs yang sudah memakai DOKU, lakukan pembaruan ini sekali. Push ke GitHub saja tidak memperbarui Supabase.
+
+1. Jalankan [skema-biaya-admin.sql](supabase/skema-biaya-admin.sql) di SQL Editor proyek Supabase situs, setelah skema backend dan pembayaran yang sudah ada. Tarif awal Rp0. Invoice lama tidak berubah.
+2. Deploy fungsi [bayar](supabase/functions/bayar/index.ts) dari root repo dengan Supabase CLI yang sudah login. Endpoint menerima notifikasi DOKU bertanda tangan dan checkout tamu, jadi gunakan konfigurasi publik yang sama dengan integrasi sebelumnya.
+
+   ```sh
+   supabase functions deploy bayar --project-ref phbvqsxoktrrgkuwnopy --no-verify-jwt
+   ```
+
+3. Setelah situs diperbarui, buka **Admin → Pembayaran → Biaya admin**. Masukkan rupiah bulat, misalnya `500`, lalu pilih **Simpan biaya admin**. Isi `0` untuk mematikan. Uji pesanan di Sandbox sebelum memakai tarif baru di Production.
+
+Biaya berlaku satu kali per pesanan berbayar di semua metode pembayaran. Total pesanan cetak sudah termasuk biaya meski terdiri dari beberapa lembar. Kolom `kb_bayar.nominal` dan `kb_pesanan.total` adalah total akhir. Subtotal produk sama dengan total dikurangi `biaya_admin`. Tarif tersimpan terpisah dari setelan umum di `kb_setelan.biaya_admin`.
+
+Untuk QRIS manual, isi harga premium dengan satu nominal seperti `Rp10.000`. Jika harga berupa deskripsi, pembeli diminta mengonfirmasi total melalui WhatsApp. Admin tetap perlu memeriksa bukti pembayaran manual.
+
+Uji perhitungan dan permintaan DOKU tanpa transaksi asli dengan `node --test tests/biaya-admin.test.mjs` (Node 24).
+
 ## Frame Buatanmu (berbayar)
 
 - Jalankan `supabase/skema-frame.sql` di SQL Editor Supabase (sekali saja).

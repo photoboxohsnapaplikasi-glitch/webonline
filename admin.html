@@ -170,6 +170,15 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <button class="btn pri">Simpan info usaha</button></form></section>
 
 <section data-p="bayar" class="hide"><div class="top"><div><h2>Pembayaran</h2><p class="mute small" style="margin:0">Checkout otomatis DOKU (QRIS) untuk paket, addon, jasa custom frame, dan cetak</p></div><button class="btn sm" id="dkR" data-ic="refresh">Muat ulang</button></div>
+<form class="pnl col" id="biayaF">
+<h3 style="margin:0">Biaya admin</h3>
+<p class="small mute" style="margin:0">Dibayar pembeli sekali per pesanan, baik otomatis maupun manual. Isi 0 untuk menonaktifkan. Tarif baru hanya berlaku untuk pesanan baru.</p>
+<div class="g2"><div><label class="f" for="biayaAdmin">Biaya per transaksi (Rp)</label>
+<input class="inp" id="biayaAdmin" type="number" inputmode="numeric" min="0" max="2147483647" step="1" required aria-describedby="biayaContoh"></div>
+<div style="align-self:end"><button class="btn pri">Simpan biaya admin</button></div></div>
+<p class="small mute" id="biayaContoh" aria-live="polite" style="margin:0"></p>
+<p class="small hide" style="margin:0" id="biayaSetup">Pembaruan Supabase diperlukan. Jalankan <a href="https://github.com/photoboxohsnapaplikasi-glitch/webonline/blob/main/supabase/skema-biaya-admin.sql" target="_blank" rel="noopener"><u>SQL biaya admin</u></a>, lalu <a href="https://github.com/photoboxohsnapaplikasi-glitch/webonline#biaya-admin-per-transaksi" target="_blank" rel="noopener"><u>perbarui fungsi bayar</u></a> dan pilih Muat ulang.</p>
+</form>
 <form class="pnl col" id="dkF"><div class="row between"><h3 style="margin:0">DOKU Checkout</h3><span class="small" id="dkSt"></span></div>
 <ol class="small mute" style="margin:0 0 4px;padding-left:18px;line-height:1.6"><li>Di dashboard DOKU, pilih integrasi <b>Checkout</b>, lalu buka <b>Integrations → API Keys</b>.</li><li>Salin Client ID dan Secret Key ke kolom di bawah. Pakai kunci Sandbox dulu untuk tes, ganti ke Production setelah akun disetujui.</li><li>Isi harga, centang Aktifkan, lalu Simpan. Notification URL dikirim otomatis di tiap transaksi, tidak perlu diatur di DOKU.</li></ol>
 <div class="g2"><div><label class="f" for="dkM">Mode</label><select class="inp" id="dkM"><option value="sandbox">Sandbox (tes, uang bohongan)</option><option value="production">Production (uang asli)</option></select></div><div><label class="f" for="dkC">Client ID</label><input class="inp" id="dkC" autocomplete="off" spellcheck="false" placeholder="BRN-…"></div></div>
@@ -180,10 +189,11 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <p class="small mute" id="dkH" style="margin:0"></p>
 <label class="chk"><input type="checkbox" id="dkA"> Aktifkan checkout otomatis</label>
 <div class="row"><button class="btn pri">Simpan</button><button type="button" class="btn sm" id="dkT" data-ic="zap">Tes koneksi</button></div></form>
-<div class="pnl"><div class="row between"><h3 style="margin:0">Transaksi</h3><span class="small mute" id="bxI"></span></div><div class="tw"><table><thead><tr><th>Waktu</th><th>Invoice</th><th>Produk</th><th>Pembeli</th><th>Total</th><th>Status</th><th>Kode / pesanan</th></tr></thead><tbody id="bxT"></tbody></table></div></div>
+<div class="pnl"><div class="row between"><h3 style="margin:0">Transaksi</h3><span class="small mute" id="bxI"></span></div><div class="tw"><table><thead><tr><th>Waktu</th><th>Invoice</th><th>Produk</th><th>Pembeli</th><th>Subtotal</th><th>Biaya admin</th><th>Total</th><th>Status</th><th>Kode / pesanan</th></tr></thead><tbody id="bxT"></tbody></table></div></div>
 <details class="pnl tx"><summary><b>Cara manual (cadangan)</b><span class="small mute">QRIS statis dan WA admin, dipakai selama DOKU belum aktif</span></summary>
 <form class="col" id="set" style="margin-top:12px"><label class="f">Nomor WhatsApp admin (format 628…)</label><input class="inp" id="wa" inputmode="numeric" required>
 <label class="f">Harga premium yang ditampilkan</label><input class="inp" id="harga" maxlength="40" placeholder="mis. Rp10.000">
+<p class="small mute" style="margin:0">Agar biaya admin bisa dijumlahkan, tulis satu harga seperti Rp10.000. Jika harga berupa deskripsi, pembeli perlu mengonfirmasi total lewat WhatsApp.</p>
 <label class="f">Catatan untuk pembeli</label><input class="inp" id="cat" maxlength="200">
 <label class="f">Gambar QRIS (tampil di layar premium dan struk cetak)</label><img id="qv" alt="QRIS" class="hide" style="width:180px;border:1.5px solid var(--bd);border-radius:10px"><input class="inp" type="file" id="qf" accept="image/png,image/jpeg,image/webp">
 <button class="btn pri">Simpan</button></form></details></section>
@@ -273,7 +283,7 @@ import { ringkasPaketJasa } from './js/admin-jasa.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
-const simpan=async patch=>{const {siap,...base}=cur;const ok=await admin.setelan({...base,...patch});if(ok)lupakanSetelan();return ok};
+const simpan=async patch=>{const {siap,biayaAdmin,...base}=cur;const ok=await admin.setelan({...base,...patch});if(ok)lupakanSetelan();return ok};
 pasangSesi({cur:()=>cur,simpan,tambahLatar:admin.tambahLatar,lupakanSetelan});pasangJasa({cur:()=>cur,simpan});const temaHost=document.createElement('section');temaHost.dataset.p='tema';temaHost.className='hide';$('.main').prepend(temaHost);let muatTema=()=>{};const tmNav=document.createElement('button');tmNav.dataset.s='tema';tmNav.dataset.ic='sparkles';tmNav.textContent='Tema hari besar';$('#nav').insertBefore(tmNav,$('#nav [data-s="cabang"]'));import('./js/admin-tema.js').then(({pasangTema})=>{muatTema=pasangTema({cur:()=>cur,simpan});}).catch(()=>{temaHost.textContent='Tema gagal dimuat. Muat ulang halaman.';});pasangIkon();
 const PER=[['hari','Hari ini'],['kemarin','Kemarin'],['minggu','7 hari terakhir'],['bulan','Bulan ini'],['30','30 hari terakhir'],['tahun','Tahun ini']];
 ['#per1','#per2'].forEach(s=>$(s).innerHTML=PER.map(([v,t])=>`<option value="${v}">${t}</option>`).join(''));$('#per1').value=$('#per2').value='minggu';
@@ -693,15 +703,44 @@ async function waStatus(){try{const w=await admin.wa()||{},siap=w.phone_id&&w.to
 $('#wSimpan').onclick=async()=>{const p={phone_id:$('#wPid').value,token:$('#wTk').value,tujuan:$('#wTj').value,template:$('#wTp').value,bahasa:$('#wBh').value,aktif:$('#wAk').checked};
  try{if(!(await admin.waSimpan(p)))return toast('Gagal menyimpan');$('#wTk').value='';toast('Tersimpan');waStatus()}catch(e){toast(e.message||'Gagal menyimpan')}};
 $('#wTes').onclick=async()=>{const b=$('#wTes');b.disabled=true;try{await admin.waTes();toast('Pesan tes terkirim. Cek WhatsApp admin')}catch(e){toast(e.message||'Gagal kirim tes')}b.disabled=false;waStatus()};
-const PRD={premium:'Premium',custom:'Custom frame',cetak:'Cetak'},STB={menunggu:['s-baru','Menunggu'],lunas:['s-lunas','Lunas'],gagal:['s-batal','Gagal'],kedaluwarsa:['s-batal','Kedaluwarsa']};
-async function bayarDoku(){$('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hJs').value=+cur.hargaJasa||'';
+const PRD={premium:'Premium',custom:'Custom frame',cetak:'Cetak',langganan:'Langganan',addon:'Addon',jasa:'Jasa custom frame'},STB={menunggu:['s-baru','Menunggu'],lunas:['s-lunas','Lunas'],gagal:['s-batal','Gagal'],kedaluwarsa:['s-batal','Kedaluwarsa']};
+const tarif = $('#biayaAdmin');
+tarif.oninput = () => {
+ const biaya = tarif.valueAsNumber;
+ $('#biayaContoh').textContent = tarif.validity.valid
+   ? 'Contoh pesanan ' + rp(15000) + ' + ' + rp(biaya) + ' biaya admin = ' + rp(15000 + biaya)
+   : 'Isi angka rupiah bulat mulai dari 0.';
+};
+$('#biayaF').onsubmit = async e => {
+ e.preventDefault();
+ if (!tarif.reportValidity()) return;
+ const biaya = tarif.valueAsNumber, tombol = e.target.querySelector('button');
+ tombol.disabled = tarif.disabled = true;
+ try {
+  await admin.biayaSimpan(biaya);
+  cur.biayaAdmin = biaya;
+  lupakanSetelan();
+  toast(biaya ? 'Biaya admin tersimpan · ' + rp(biaya) : 'Biaya admin dinonaktifkan');
+ } catch (err) {
+  const perluUpdate = err.message === 'Aksi tidak dikenal';
+  if (perluUpdate) $('#biayaSetup').classList.remove('hide');
+  toast(perluUpdate ? 'Perbarui fungsi Supabase bayar dulu.' : err.message || 'Gagal menyimpan biaya admin');
+ } finally { tombol.disabled = tarif.disabled = false; }
+};
+async function bayarDoku(){
+ const siap = Number.isInteger(cur.biayaAdmin);
+ $('#biayaSetup').classList.toggle('hide', siap);
+ $('#biayaF button').disabled = tarif.disabled = !siap;
+ tarif.value = cur.biayaAdmin ?? 0;
+ tarif.oninput();
+ $('#dkU').value=CFG.supabaseUrl+'/functions/v1/bayar';$('#hPr').value=+cur.hargaPremium||'';$('#hJs').value=+cur.hargaJasa||'';
  $('#dkH').textContent='Harga cetak ikut menu Paket & addon ('+'Rp'+(+cur.hargaCetak||+CFG.hargaCetak).toLocaleString('id-ID')+' per lembar). Jasa custom frame baru bisa dibayar otomatis kalau harganya minimal Rp1. Selama DOKU belum aktif, pembeli tetap pakai cara manual.';
  try{const d=await admin.doku();if(d){$('#dkM').value=d.mode;$('#dkC').value=d.client_id||'';$('#dkS').value='';$('#dkS').placeholder=d.rahasia?'Tersimpan '+d.rahasia+', kosongkan kalau tidak diganti':'Belum diisi';$('#dkA').checked=!!d.aktif;
   const on=d.aktif&&d.client_id&&d.rahasia;$('#dkSt').innerHTML='<span class="tag '+(on?'s-lunas':'s-baru')+'">'+(on?'Aktif · '+(d.mode==='production'?'Production':'Sandbox'):'Belum aktif')+'</span>'}}catch{$('#dkSt').textContent='Gagal memuat'}
  trx()}
 async function trx(){$('#bxI').textContent='Memuat…';let l=[];try{l=await admin.bayarDaftar()||[]}catch{$('#bxI').textContent='Gagal memuat';return}
  const lunas=l.filter(r=>r.status==='lunas');$('#bxI').textContent=l.length+' transaksi · '+lunas.length+' lunas · Rp'+lunas.reduce((a,r)=>a+r.nominal,0).toLocaleString('id-ID');
- $('#bxT').innerHTML=l.length?l.map(r=>{const [c,t]=STB[r.status]||['',r.status];return '<tr><td>'+new Date(r.dibuat).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})+'</td><td><code>'+esc(r.inv)+'</code></td><td>'+esc(PRD[r.produk]||r.produk)+'</td><td><b>'+esc(r.nama)+'</b><br><span class="small mute">'+esc(r.email)+' · '+esc(r.hp)+'</span></td><td>Rp'+r.nominal.toLocaleString('id-ID')+'</td><td><span class="tag '+c+'">'+t+'</span></td><td>'+(r.kode?'<code>'+esc(r.kode)+'</code>':r.ref?'<button class="btn sm" data-go="pesanan">'+esc(r.ref)+'</button>':'<span class="mute">-</span>')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mute">Belum ada transaksi DOKU.</td></tr>'}
+ $('#bxT').innerHTML=l.length?l.map(r=>{const [c,t]=STB[r.status]||['',r.status];return '<tr><td>'+new Date(r.dibuat).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})+'</td><td><code>'+esc(r.inv)+'</code></td><td>'+esc(PRD[r.produk]||r.produk)+'</td><td><b>'+esc(r.nama)+'</b><br><span class="small mute">'+esc(r.email)+' · '+esc(r.hp)+'</span></td><td>'+rp(r.nominal-(r.biaya_admin||0))+'</td><td>'+rp(r.biaya_admin)+'</td><td>'+rp(r.nominal)+'</td><td><span class="tag '+c+'">'+t+'</span></td><td>'+(r.kode?'<code>'+esc(r.kode)+'</code>':r.ref?'<button class="btn sm" data-go="pesanan">'+esc(r.ref)+'</button>':'<span class="mute">-</span>')+'</td></tr>'}).join(''):'<tr><td colspan="9" class="mute">Belum ada transaksi DOKU.</td></tr>'}
 let cust=[];const tgS=x=>x?new Date(x).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}):'-';
 let PK=null;const PKR=[['nama','Nama','text'],['harga','Harga (Rp)','number'],['unduh','Masa download (hari)','number'],['livegif','Live & GIF (x)','number'],['frame','Bikin frame / bulan','number'],['maksMB','Maks file (MB, 0 = bebas)','number'],['hd','Kualitas HD','chk'],['iklan','Tampilkan iklan','chk'],['framePremium','Frame premium','chk']];
 function paketEd(){loadPrices();PK=paketCfg(cur);$('#pkH').value=PK.hari;
@@ -746,7 +785,7 @@ function isiCust(){const q=$('#cuQ').value.trim().toLowerCase(),f=$('#cuF').valu
  const hr=p==='stop'?0:Math.round(+prompt('Berapa hari?',h)||0);if(p!=='stop'&&hr<1)return;try{const s=await admin.paket(b.dataset.lg,p==='stop'?'premium':p,hr);if(s){toast(p==='stop'?'Paket dihentikan':'Paket aktif s/d '+tgS(s));custs()}else toast('Gagal')}catch{toast('Gagal')}});}
 
 ['#cuQ','#cuF'].forEach(k=>$(k).oninput=isiCust);$('#cuR').onclick=custs;
-$('#dkR').onclick=bayarDoku;$('#dkUc').onclick=()=>copyText($('#dkU').value);
+$('#dkR').onclick=async()=>{try{cur.biayaAdmin=(await setelanPublik()).biayaAdmin;bayarDoku()}catch{toast('Gagal memuat pembayaran')}};$('#dkUc').onclick=()=>copyText($('#dkU').value);
 $('#dkF').onsubmit=async e=>{e.preventDefault();const hp=Math.max(0,Math.round(+$('#hPr').value||0)),hj=Math.max(0,Math.round(+$('#hJs').value||0)),aktif=$('#dkA').checked,mode=$('#dkM').value;
  if((hp&&hp<1))return toast('Harga minimal Rp1, atau kosongkan');
  if(aktif&&mode==='production'&&!await confirmBox('Aktifkan Production?','Pembeli akan membayar dengan uang asli lewat DOKU.','Aktifkan'))return;

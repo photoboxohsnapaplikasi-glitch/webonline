@@ -6,6 +6,7 @@ let janji;
 export function terapkan(s = {}) {
   if (Array.isArray(s.cabang) && s.cabang.length) CFG.cabang = s.cabang;
   if (+s.hargaCetak > 0) CFG.hargaCetak = +s.hargaCetak;
+  CFG.biayaAdmin = s.biayaAdmin ?? 0;
   if (Array.isArray(s.contoh)) CFG.contoh = s.contoh;
   if (s.sesi && typeof s.sesi === 'object') CFG.sesi = s.sesi;
   if (s.iklan && typeof s.iklan === 'object') CFG.iklan = s.iklan;
