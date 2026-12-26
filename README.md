@@ -50,4 +50,4 @@ Jalankan `supabase/skema-trafik.sql` sekali di SQL Editor proyek Supabase situs.
 Menu admin **Trafik web** menampilkan kunjungan, perkiraan pengunjung berdasarkan
 ID acak browser, dan halaman terpopuler. Data baru terkumpul setelah SQL aktif,
 dan rentang tanggal memakai Asia/Jakarta. Pencatatan tidak menyimpan query URL.
-Harga akses frame custom dan cetak booth ada di menu **Harga frame & cetak**.
+Harga akses frame custom dan cetak booth ada di menu **Paket & addon**.

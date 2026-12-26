@@ -1680,13 +1680,20 @@ if (sess.src === 'upload' && !multi) { $('#msg').innerHTML = '<div><h2>Unggah fo
 if (multi) initRoom();
 window.__kb = { S, sess, buatGif, buatLive, get klip() { return klip; }, get room() { return room; } };
 
-// Desktop controls sit below Background; touch devices keep their camera controls.
+// Place desktop Retake beside the photo selector and readiness below Background.
 const desktopControls = matchMedia('(min-width:861px) and (pointer:fine)');
 const cameraActions = $('.sbar');
 const cameraStage = $('.stage');
 const cameraPanel = $('.ctl');
 function placeCameraActions() {
-  (desktopControls.matches ? cameraPanel : cameraStage).append(cameraActions);
+  const retake = $('#retakeOne');
+  if (desktopControls.matches) {
+    $('#fthumbs').after(retake);
+    cameraPanel.append(cameraActions);
+  } else {
+    cameraActions.prepend(retake);
+    cameraStage.append(cameraActions);
+  }
 }
 desktopControls.addEventListener('change', placeCameraActions);
 placeCameraActions();
