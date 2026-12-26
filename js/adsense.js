@@ -51,7 +51,7 @@ export async function showFreeAd(target) {
   section.append(label, ad);
   target.append(section);
 
-  if (!document.querySelector('script[data-ohsnap-adsense]')) {
+  if (!document.querySelector('script[src*=' + JSON.stringify(publisher) + ']')) {
     const script = document.createElement('script');
     script.dataset.ohsnapAdsense = '';
     script.async = true;
