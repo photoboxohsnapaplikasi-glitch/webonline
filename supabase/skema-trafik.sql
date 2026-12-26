@@ -25,21 +25,22 @@ create or replace function public.kb_admin_trafik(p_sandi text, p_dari timestamp
 returns jsonb language plpgsql security definer set search_path = public, extensions stable as $$
 declare result jsonb;
 begin
-  if not kb_admin_ok(p_sandi) then return null; end if;
+  if kb_admin_ok(p_sandi) is not true then return null; end if;
   if p_dari is null or p_sampai is null or p_sampai <= p_dari
      or p_sampai - p_dari > interval '367 days' then return null; end if;
   with visits as (
     select * from kb_traffic where created_at >= p_dari and created_at < p_sampai
   ), daily as (
-    select (created_at at time zone 'Asia/Jakarta')::date day, count(*) views, count(distinct visitor) visitors
+    select (created_at at time zone 'Asia/Jakarta')::date as "day",
+           count(*) as views, count(distinct visitor) as visitors
     from visits group by 1
   ), pages as (
-    select path, count(*) views from visits group by path order by views desc, path limit 30
+    select path, count(*) as views from visits group by path order by views desc, path limit 30
   )
   select jsonb_build_object(
     'views', (select count(*) from visits),
     'visitors', (select count(distinct visitor) from visits),
-    'daily', coalesce((select jsonb_agg(to_jsonb(daily) order by day) from daily), '[]'::jsonb),
+    'daily', coalesce((select jsonb_agg(to_jsonb(daily) order by daily."day") from daily), '[]'::jsonb),
     'pages', coalesce((select jsonb_agg(to_jsonb(pages) order by views desc, path) from pages), '[]'::jsonb)
   ) into result;
   return result;
