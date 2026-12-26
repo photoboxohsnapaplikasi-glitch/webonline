@@ -1,7 +1,7 @@
 import { $, $$, el, esc, toast, modal, confirmBox, copyText, shareSheet, download, flowHeader, LANGKAH, canvasBlob, loadImg, fileToDataURL, qs, sleep, gallery, sementara, pageUrl, CFG } from './common.js';
 import { STRIPS, INSTANTS, FILTERS, PATTERNS, COLORS, STICKERS, stripById, instantById, filterById, renderStrip, renderInstant, lembar4R, drawCover, drawPhoto, skalaMaks, stamp } from './frames.js';
 import { muat, renderKustom, akses, hakSaya, pakaiJatah as pakaiPaket, statusHdGratis, pakaiHdGratis, tawarPaket, beliAddon, paketCfg, setelanPublik, masaTeks, catat, jumlahFoto, framePakai, kirimGaleri, gambarQR } from './frameku.js';
-import { BACKDROPS, loadSegmenter, composite, gambarLatar } from './latar.js';
+import { BACKDROPS, loadSegmenter, composite, gambarLatar, potongSubjek, gambarKomposit } from './latar.js';
 import { muatSetelan } from './setelan.js';
 import { pakaiJatah, SESI, muatSesi, siapLatar, muatGambar, mulaiSesi, resetSesi, pasangTimer } from './sesi.js';
 import { upload, putItem } from './awan.js';
@@ -231,13 +231,17 @@ function isiKontrol() {
   const sw = $('#lSw'); if (sw) gambarPreview(sw, S.latar);
 }
 async function bukaLatar() {
-  const m = modal(`<div class="lhd"><div><h3>Background</h3><p class="mute small">Pilih background untuk melihat hasilnya di kamera.</p></div><div class="lnav"><button type="button" data-g="-1" aria-label="Geser ke kiri">&#8249;</button><button type="button" data-g="1" aria-label="Geser ke kanan">&#8250;</button></div></div>
+  const m = modal(`<div class="lhd"><div><h3>Background</h3><p class="mute small" data-latar-status>Menyiapkan cuplikan kamera untuk semua background…</p></div><div class="lnav"><button type="button" data-g="-1" aria-label="Geser ke kiri">&#8249;</button><button type="button" data-g="1" aria-label="Geser ke kanan">&#8250;</button></div></div>
 <div class="lpv" id="lpv" role="listbox" aria-label="Pilihan background"></div><div class="row jc" style="margin-top:6px"><button class="btn pri" data-close>Selesai</button></div>`);
   m.box.classList.add('lbox');
   const box = $('#lpv', m.box), cards = [];
+  const status = $('[data-latar-status]', m.box);
+  const lebar = 320, tinggi = 240;
+  const label = (b, on) => esc(b.name) + (on ? '<em>Dipakai</em>' : b.paket && b.paket !== 'free'
+    ? '<em>' + (b.paket === 'eksklusif' ? 'Eksklusif' : 'Premium') + '</em>' : '');
   let selecting = false;
   for (const b of BACKDROPS) {
-    const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="240" height="180"></canvas><span>${esc(b.name)}${b.id === S.latar ? '<em>Dipakai</em>' : b.paket && b.paket !== 'free' ? '<em>' + (b.paket === 'eksklusif' ? 'Eksklusif' : 'Premium') + '</em>' : ''}</span></button>`);
+    const c = el(`<button type="button" class="lpc ${b.id === S.latar ? 'on' : ''}" role="option" aria-selected="${b.id === S.latar}"><canvas width="${lebar}" height="${tinggi}" aria-hidden="true"></canvas><span>${label(b, b.id === S.latar)}</span></button>`);
     c.onclick = async () => {
       if (selecting || b.id === S.latar) return;
       selecting = true;
@@ -255,26 +259,53 @@ async function bukaLatar() {
           const on = bb.id === b.id;
           x.classList.toggle('on', on);
           x.setAttribute('aria-selected', on);
-          x.querySelector('span').innerHTML = esc(bb.name) + (on ? '<em>Dipakai</em>' : '');
-          if (!on) gambarPreview(x.querySelector('canvas'), bb.id);
+          x.querySelector('span').innerHTML = label(bb, on);
         });
-        selectedFrame();
       } finally { selecting = false; }
     };
     box.append(c); cards.push([c, b]);
-    gambarPreview(c.querySelector('canvas'), b.id);
-    if (b.url) siapLatar(b.id).then(() => {
-      if (c.isConnected && S.latar !== b.id) gambarPreview(c.querySelector('canvas'), b.id);
-    }).catch(() => {});
+    if (!b.url) gambarPreview(c.querySelector('canvas'), b.id);
   }
   $$('[data-g]', m.box).forEach((b) => b.onclick = () => box.scrollBy({ left: +b.dataset.g * box.clientWidth * .8, behavior: 'smooth' }));
-  function selectedFrame() {
-    if (!camOn) return;
-    const cv = $('.lpc.on canvas', box);
-    cv?.getContext('2d').drawImage(me, 0, 0, cv.width, cv.height);
+  // Satu cuplikan dan satu segmentasi per buka menu. Gunakan hasilnya di semua kartu.
+  const cuplikan = document.createElement('canvas');
+  cuplikan.width = lebar;
+  cuplikan.height = tinggi;
+  const kameraSiap = () => camOn && vid.readyState >= 2 && vid.videoWidth > 0;
+  for (let tunggu = 0; m.box.isConnected && !kameraSiap() && tunggu < 20; tunggu++) await sleep(150);
+  if (!m.box.isConnected) return;
+  let subjek = null;
+  if (kameraSiap()) {
+    bingkai(cuplikan.getContext('2d'), lebar, tinggi);
+    for (const [kartu, latar] of cards) {
+      if (latar.id === 'none') kartu.querySelector('canvas').getContext('2d').drawImage(cuplikan, 0, 0);
+    }
+    try {
+      await loadSegmenter();
+      if (!m.box.isConnected) return;
+      subjek = potongSubjek(cuplikan, performance.now(), document.createElement('canvas'));
+    } catch { /* Tetap tampilkan contoh latar saat segmentasi gagal. */ }
   }
-  selectedFrame();
-  const t = setInterval(() => { if (!m.box.isConnected) return clearInterval(t); selectedFrame(); }, 200);
+  if (!m.box.isConnected) return;
+  status.textContent = subjek ? 'Semua preview memakai cuplikan kamera yang sama.'
+    : 'Preview kamera belum tersedia. Contoh background tetap bisa dilihat.';
+  async function gambarKartu([kartu, latar]) {
+    if (latar.url) {
+      try { await siapLatar(latar.id); } catch { return; }
+    }
+    if (!kartu.isConnected || latar.id === 'none') return;
+    const cv = kartu.querySelector('canvas');
+    if (subjek) gambarKomposit(cv.getContext('2d'), cuplikan, latar.id, subjek);
+    else gambarPreview(cv, latar.id);
+  }
+  const unggahan = [];
+  for (const kartu of cards) {
+    if (kartu[1].url) unggahan.push(kartu);
+    else gambarKartu(kartu);
+  }
+  for (let i = 0; m.box.isConnected && i < unggahan.length; i += 4) {
+    await Promise.all(unggahan.slice(i, i + 4).map(gambarKartu));
+  }
 }
 isiKontrol(); muatSesi().then(isiKontrol);
 /* ---------- timer sesi (dari pilih frame sampai foto kelar) ---------- */
