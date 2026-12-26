@@ -72,32 +72,43 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 .cxrot canvas{display:block;width:100%;height:auto;max-height:145px;object-fit:contain;margin:8px auto;border-radius:7px}
 @media(max-width:540px){.cxrot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.traffic-chart{--visitors:var(--acc);--sessions:#187068;--plot-height:clamp(160px,26vw,244px);min-width:0}
-.traffic-chart h3{margin:0 0 12px}
-.traffic-selection{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;margin:0 0 18px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
-.traffic-selection time{font-weight:800}
-.traffic-selection span{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:.8rem}
-.traffic-selection b{color:var(--ink);font-size:.95rem}
-.traffic-selection i{width:9px;height:9px;border-radius:3px;background:var(--series);flex:none}
-.traffic-plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px}
+.traffic-chart{
+ --visitors:var(--acc);--sessions:#176a63;
+ --plot-height:clamp(156px,24vw,225px);
+ --chart-grid:color-mix(in srgb,var(--mute) 17%,transparent);
+ min-width:0;padding:clamp(12px,2vw,22px)
+}
+.traffic-chart h3{margin:0}
+.traffic-chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:14px}
+.traffic-legend{display:flex;flex-wrap:wrap;gap:6px}
+.traffic-legend .btn{display:inline-flex;gap:6px;min-height:36px;align-items:center;border-color:var(--bd);color:var(--ink);padding:5px 9px}
+.traffic-legend button[aria-pressed=true]{background:color-mix(in srgb,var(--series) 8%,var(--card));border-color:color-mix(in srgb,var(--series) 45%,var(--card))}
+.traffic-legend button[aria-pressed=false] .traffic-marker{opacity:.4}
+.traffic-marker{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--series);flex:none}
+.traffic-selection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:14px 0 0;padding:10px 14px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
+.traffic-selection time{grid-column:1/-1;font-weight:800;margin-bottom:5px}
+.traffic-selection span{display:flex;align-items:start;flex-wrap:wrap;gap:3px 6px;color:var(--mute);font-size:.78rem}
+.traffic-selection b{flex-basis:100%;padding-left:16px;color:var(--ink);font-size:1.1rem;line-height:1.2}
+.traffic-selection .traffic-marker{margin-top:4px}
+.traffic-plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;padding-top:10px}
 .traffic-axis{height:var(--plot-height);position:relative;text-align:right;font-size:.72rem;font-variant-numeric:tabular-nums}
 .traffic-axis .traffic-scale-width{visibility:hidden}
 .traffic-axis .traffic-scale-label{position:absolute;top:var(--tick);right:0;transform:translateY(-50%);line-height:1}
-.traffic-scroll{overflow-x:auto;padding-top:6px;margin-top:-6px}
+.traffic-scroll{overflow-x:auto;padding-top:8px;margin-top:-8px;overscroll-behavior-inline:contain}
 .traffic-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr)}
-.traffic-day{display:grid;grid-template-rows:var(--plot-height) minmax(26px,auto);gap:4px;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;font:inherit}
+.traffic-day{display:grid;grid-template-rows:var(--plot-height) 29px;gap:4px;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;font:inherit}
 .traffic-day:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
-.traffic-pair{display:flex;align-items:flex-end;justify-content:center;gap:4px;border-top:1px solid var(--bd);box-shadow:inset 0 -1px var(--bd);background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),var(--bd) calc(25% - 1px) 25%)}
-.traffic-pair i{width:clamp(9px,24%,22px);height:var(--height);background:var(--series);border-radius:4px 4px 0 0}
-.traffic-tick{justify-self:center;align-self:center;padding:2px 4px;border-radius:6px;font-size:.69rem;line-height:1.2;white-space:nowrap}
-.traffic-day:is(:hover,[aria-pressed=true]) .traffic-pair{background-color:var(--soft)}
-.traffic-day[aria-pressed=true] .traffic-tick{background:var(--soft);color:var(--ink);font-weight:800}
-#trafficDayDetail:empty{display:none}
-@media(max-width:540px){
- .traffic-chart{padding:14px}
- .traffic-selection{gap:6px 12px}
- .traffic-selection time{flex-basis:100%}
+.traffic-pair{
+ display:flex;align-items:flex-end;justify-content:center;gap:4px;
+ background:repeating-linear-gradient(to top,var(--chart-grid) 0 1px,transparent 1px 25%);
+ border-top:1px solid var(--chart-grid)
 }
+.traffic-pair i{width:clamp(9px,26%,22px);height:var(--height);background:var(--series);border-radius:4px 4px 0 0}
+.traffic-tick{justify-self:center;align-self:center;padding:2px 4px;border-radius:5px;font-size:.7rem;line-height:1.2;white-space:nowrap}
+.traffic-day:hover .traffic-pair{background-color:color-mix(in srgb,var(--acc) 5%,transparent)}
+.traffic-day[aria-pressed=true] .traffic-pair{background-color:var(--soft)}
+.traffic-day[aria-pressed=true] .traffic-tick{background:var(--acc);color:#fff;font-weight:800}
+#trafficDayDetail:empty,#trafficLegend:empty{display:none}
 </style></head><body>
 <div class="gate" role="main">
 <section class="card col" id="adminLoad" role="region" aria-label="Status backend"><p role="status" id="adminLoadText">Memuat backend…</p><button type="button" class="btn hide" id="adminRetry">Coba lagi</button></section>
@@ -129,8 +140,9 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 
 <section data-p="trafik" class="hide"><div class="top"><h2>Trafik web</h2><div class="row"><select class="inp" id="trafficPeriod" aria-label="Periode trafik"></select><button class="btn sm" id="trafficRefresh">Muat ulang</button></div></div>
 <p class="small mute" id="trafficStatus" role="status"></p><div class="stats" id="trafficStats"></div>
-<div class="pnl traffic-chart"><h3>Pengunjung dan sesi foto selesai</h3>
-<div id="trafficDayDetail" class="traffic-selection" aria-live="polite"></div><div id="trafficChart"></div></div>
+<div class="pnl traffic-chart">
+<div class="traffic-chart-head"><h3>Pengunjung dan sesi foto selesai</h3><div class="traffic-legend" id="trafficLegend" role="group" aria-label="Seri pada grafik"></div></div>
+<div id="trafficChart"></div><div id="trafficDayDetail" class="traffic-selection" aria-live="polite"></div></div>
 <div class="pnl"><h3>Kunjungan harian</h3><div class="tw"><table><thead><tr><th>Tanggal (WIB)</th><th>Tampilan halaman</th><th>Pengunjung</th><th>Sesi foto selesai</th></tr></thead><tbody id="trafficDaily"></tbody></table></div></div>
 <div class="pnl"><h3>Halaman terpopuler</h3><div class="tw"><table><thead><tr><th>Halaman</th><th>Tampilan</th></tr></thead><tbody id="trafficPages"></tbody></table></div></div></section>
 
@@ -184,9 +196,9 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <div class="pnl"><div class="row between"><h3 style="margin:0">Riwayat kirim</h3><span class="small mute" id="emI"></span></div><div class="tw"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Tujuan</th><th>Status</th><th>Keterangan</th></tr></thead><tbody id="emL"></tbody></table></div></div>
 </section>
 
-<section data-p="frame" class="hide"><div class="top"><div><h2>Frame</h2><p class="mute small" style="margin:0">Layout frame yang tampil gratis untuk semua pengunjung</p></div><div class="row"><button class="btn sm" id="fKat" data-ic="folder">Kategori</button><label class="btn sm" style="cursor:pointer" data-ic="upload">Import<input type="file" id="fImp" accept="image/png,image/webp,application/json,.json" multiple hidden></label><a class="btn sm pri" href="frame-builder" data-ic="plus">Buat baru</a></div></div>
+<section data-p="frame" class="hide"><div class="top"><div><h2>Frame</h2><p class="mute small" style="margin:0">Layout frame yang tampil gratis untuk semua pengunjung</p></div><div class="row"><button class="btn sm" id="fKat" data-ic="folder">Kategori</button><button type="button" class="btn sm" id="fImpPick" data-ic="upload">Tambah bulk frame</button><input type="file" id="fImp" accept="image/png,image/webp,application/json,.json" multiple hidden><a class="btn sm pri" href="frame-builder" data-ic="plus">Buat baru</a></div></div>
 <div class="flt"><input class="inp" id="fQ" placeholder="Cari nama frame…" style="flex:1;min-width:180px"><select class="inp" id="fFK"></select><select class="inp" id="fFJ"></select><select class="inp" id="fFS"><option value="">Semua status</option><option value="1">Aktif</option><option value="0">Nonaktif</option><option value="r">Menunggu review</option><option value="t">Ditolak</option></select><select class="inp" id="fFU"><option value="urut">Urutan tampil</option><option value="baru">Terbaru</option><option value="lama">Terlama</option><option value="nama">Nama A–Z</option><option value="pakai">Paling sering dipakai</option></select></div>
-<p class="small mute" id="fInfo"></p><div class="fg" id="frG"></div>
+<div class="small mute" id="fImportStatus" role="status"></div><p class="small mute" id="fInfo"></p><div class="fg" id="frG"></div>
 <div class="pnl" style="margin-top:16px"><p class="small mute" style="margin:0 0 8px">Custom Frame (upload per perangkat, khusus premium) tetap ada terpisah.</p><a class="btn sm" href="frame">Buka Custom Frame</a> <a class="btn sm" href="gaya">Lihat halaman pilih frame</a></div></section>
 
 <section data-p="drive" class="hide"><div class="top"><div><h2>Gallery</h2><p class="mute small" style="margin:0">Hasil foto pengunjung, kehapus otomatis sesuai masa paket. Klik QR buat download</p></div><button class="btn sm" id="dBuka" data-ic="settings">Penyimpanan IDrive</button></div>
@@ -238,6 +250,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <p class="small mute">Perubahan tampil untuk pengunjung paling lambat 5 menit setelah disimpan. Tombol Lihat halaman langsung menampilkan versi terbaru.</p></section>
 </main></div>
 <script type="module">import {$,$$,toast,esc,copyText,confirmBox,modal,download,loadImg,canvasBlob} from './js/common.js';import { jumlahCetakan, daftarFrameCetakan, buatCetakan, taruhCetakan } from './js/hero-prints.js';import {admin,sandiAdmin,gambarQR,setelanPublik,paketCfg,frameDaftar,muat,renderKustom,jumlahFoto,cariSlot,slotBawaan,deteksiSlot,nomorFoto} from './js/frameku.js';import {JENIS,UKURAN,tebakJenis} from './js/layout.js';import {upload} from './js/awan.js';import {CFG} from './js/config.js';import {lupakanSetelan,hashUnduh,namaCabang} from './js/setelan.js';import {ic,pasangIkon} from './js/ikon.js';import {pasangSesi,bukaSesi,ringkasSesi} from './js/admin-sesi.js';import {pasangJasa,bukaJasa} from './js/admin-jasa.js';
+import { uploadBatch, showBatchResult } from './js/admin-bulk.js';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');const tgl=s=>s?new Date(s).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
 const ST={baru:'Baru',lunas:'Lunas',dicetak:'Dicetak',diambil:'Diambil',batal:'Batal'};const PAID=['lunas','dicetak','diambil'];
 let cur={},data=[],stat=null;
@@ -278,14 +291,35 @@ const trafficSeries = [
   { key: 'sessions', label: 'Sesi foto selesai', color: '--sessions' },
 ];
 
-function renderTrafficChart(days, series) {
-  const chart = $('#trafficChart'), detail = $('#trafficDayDetail');
+const hiddenTrafficSeries = new Set();
+
+function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrollLeft = null) {
+  const chart = $('#trafficChart'), detail = $('#trafficDayDetail'), legend = $('#trafficLegend');
   detail.textContent = '';
+  legend.replaceChildren();
   if (!series.length || !days.some(day => series.some(item => day[item.key] > 0))) {
     chart.innerHTML = '<p class="small mute">Belum ada data untuk grafik pada periode ini.</p>';
     return;
   }
-  const peak = Math.max(...days.flatMap(day => series.map(item => day[item.key])));
+  const visibleSeries = series.filter(item => !hiddenTrafficSeries.has(item.key));
+  if (!visibleSeries.length) {
+    hiddenTrafficSeries.delete(series[0].key);
+    visibleSeries.push(series[0]);
+  }
+  legend.innerHTML = series.map(item => `<button type="button" class="btn sm" data-series="${item.key}" style="--series:var(${item.color})" aria-pressed="${visibleSeries.includes(item)}"><i class="traffic-marker" aria-hidden="true"></i>${item.label}</button>`).join('');
+  legend.onclick = event => {
+    const key = event.target.closest('[data-series]')?.dataset.series;
+    if (!key) return;
+    if (hiddenTrafficSeries.has(key)) hiddenTrafficSeries.delete(key);
+    else {
+      if (visibleSeries.length === 1) return;
+      hiddenTrafficSeries.add(key);
+    }
+    renderTrafficChart(days, series, selectedIndex, chart.querySelector('.traffic-scroll').scrollLeft);
+    legend.querySelector(`[data-series="${key}"]`)?.focus({ preventScroll: true });
+  };
+
+  const peak = Math.max(1, ...days.flatMap(day => visibleSeries.map(item => day[item.key])));
   const target = peak / 4;
   const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, target)));
   const step = Math.ceil(magnitude * [1, 2, 2.5, 5, 10].find(value => value * magnitude >= target));
@@ -298,14 +332,15 @@ function renderTrafficChart(days, series) {
     <div class="traffic-scroll"><div class="traffic-days">${days.map((day, index) => {
       const date = dates[index];
       const label = `${date} · ${series.map(item => `${item.label}: ${trafficNumber.format(day[item.key])}`).join(' · ')}`;
-      return `<button type="button" class="traffic-day" aria-label="${esc(label)}" aria-pressed="false"><span class="traffic-pair" aria-hidden="true">${series.map(item => `<i style="--height:${day[item.key] / max * 100}%;--series:var(${item.color})"></i>`).join('')}</span><span class="traffic-tick" aria-hidden="true">${esc(date)}</span></button>`;
+      return `<button type="button" class="traffic-day" aria-label="${esc(label)}" aria-pressed="false"><span class="traffic-pair" aria-hidden="true">${visibleSeries.map(item => `<i style="--height:${day[item.key] / max * 100}%;--series:var(${item.color})"></i>`).join('')}</span><span class="traffic-tick" aria-hidden="true">${esc(date)}</span></button>`;
     }).join('')}</div></div></div>`;
   const buttons = [...chart.querySelectorAll('.traffic-day')];
   function selectDay(index) {
+    selectedIndex = index;
     chart.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
     buttons[index].setAttribute('aria-pressed', 'true');
     detail.innerHTML = `<time datetime="${esc(days[index].date)}">${esc(dates[index])}</time>` +
-      series.map(item => `<span><i style="--series:var(${item.color})" aria-hidden="true"></i>${item.label} <b>${trafficNumber.format(days[index][item.key])}</b></span>`).join('');
+      series.map(item => `<span><i class="traffic-marker" style="--series:var(${item.color})" aria-hidden="true"></i>${item.label} <b>${trafficNumber.format(days[index][item.key])}</b></span>`).join('');
   }
   buttons.forEach((button, index) => {
     button.onclick = () => selectDay(index);
@@ -318,9 +353,9 @@ function renderTrafficChart(days, series) {
       next.click();
     };
   });
-  selectDay(buttons.length - 1);
+  selectDay(selectedIndex);
   const scroll = chart.querySelector('.traffic-scroll');
-  scroll.scrollLeft = scroll.scrollWidth;
+  scroll.scrollLeft = scrollLeft ?? scroll.scrollWidth;
 }
 
 let trafficRequest = 0;
@@ -416,7 +451,7 @@ function gridF(){const q=$('#fQ').value.trim().toLowerCase(),k=+$('#fFK').value|
  const so={baru:(a,b)=>b.dibuat.localeCompare(a.dibuat),lama:(a,b)=>a.dibuat.localeCompare(b.dibuat),nama:(a,b)=>a.nama.localeCompare(b.nama),pakai:(a,b)=>b.dipakai-a.dipakai}[u];if(so)l=[...l].sort(so);
  const man=u==='urut'&&!q&&!k&&!j&&!st;
  $('#fInfo').textContent=FR.frame.length?`${l.length} dari ${FR.frame.length} frame · ${FR.frame.filter(f=>f.aktif).length} aktif`+(FR.frame.some(f=>f.status==='review')?` · ${FR.frame.filter(f=>f.status==='review').length} menunggu review`:'')+(u==='urut'&&!man?' · kosongkan filter untuk mengatur urutan':''):'';
- const g=$('#frG');g.innerHTML=l.length?'':'<div class="pnl" style="grid-column:1/-1;text-align:center"><p class="mute">'+(FR.frame.length?'Nggak ada frame yang cocok sama filter.':'Belum ada frame. Klik <b>+ Buat baru</b> atau <b>Import</b> PNG frame.')+'</p></div>';
+ const g=$('#frG');g.innerHTML=l.length?'':'<div class="pnl" style="grid-column:1/-1;text-align:center"><p class="mute">'+(FR.frame.length?'Nggak ada frame yang cocok sama filter.':'Belum ada frame. Klik <b>+ Buat baru</b> atau <b>Tambah bulk frame</b> untuk unggah PNG.')+'</p></div>';
  for(const f of l){const kn=FR.kategori.filter(x=>f.kategori.includes(x.id)).map(x=>esc(x.nama)).join(', ');
   const d=document.createElement('div');d.className='fc'+(f.aktif?'':' off');
   d.innerHTML=`<div class="pv" title="Edit">${f.event?'<span class="tag s-lunas">Event</span>':''}${f.premium?'<span class="tag-pro">Premium</span>':''}${f.status==='review'?'<span class="tag s-review">Menunggu review</span>':f.status==='tolak'?'<span class="tag s-batal">Ditolak</span>':''}</div><div class="bd"><div class="row between" style="gap:8px"><b>${esc(f.nama)}</b><label class="sw" title="Aktif/nonaktif"><input type="checkbox" ${f.aktif?'checked':''}><i></i></label></div><div>${f.jenis.map(x=>`<span class="jt">${esc((JENIS.find(y=>y.id===x)||{nama:x}).nama)}</span>`).join('')}</div><small>${jumlahFoto(f)} foto · ${esc(f.ukuran)} · ${f.w}×${f.h}px</small><small>${kn?esc(kn)+' · ':''}dipakai ${f.dipakai}× · diubah ${tgl(f.diubah)}</small>${f.pembuat?`<small>Dibuat pelanggan${f.pembuatEmail?' · '+esc(f.pembuatEmail):''}</small>`:''}${f.deskripsi?`<small>${esc(f.deskripsi)}</small>`:''}${f.tag?.length?`<small>Tag: ${f.tag.map(esc).join(', ')}</small>`:''}${f.status==='tolak'&&f.catatan?`<small>Alasan: ${esc(f.catatan)}</small>`:''}${f.status==='review'?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-a="ok">${ic('check')}Setujui</button><button class="btn sm" data-a="no">${ic('x')}Tolak</button></div>`:''}</div><div class="ac"><a class="btn" href="frame-builder?id=${encodeURIComponent(f.id)}">${ic('edit')}Edit</a><button class="btn ico-only" data-a="k" title="Kategori">${ic('folder')}</button><button class="btn ico-only${f.premium?' on':''}" data-a="pr" title="${f.premium?'Frame premium (klik buat jadi gratis)':'Jadikan frame premium'}" aria-pressed="${!!f.premium}">${ic('gem')}</button>${man?`<button class="btn ico-only" data-a="u" title="Naikkan">${ic('up')}</button><button class="btn ico-only" data-a="d" title="Turunkan">${ic('down')}</button>`:''}<button class="btn ico-only" data-a="x" title="Hapus">${ic('trash')}</button></div>`;
@@ -442,16 +477,62 @@ $('#fKat').onclick=()=>{const m=modal(`<h3>Kategori frame</h3><p class="small mu
  $('#kl',m.box).onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id,k=FR.kategori.find(x=>x.id===id);
   if(b.dataset.a==='r'){const n=prompt('Nama kategori',k.nama);if(n&&n.trim()&&await admin.katSimpan(id,n.trim()))ulang()}
   else if(confirm('Hapus kategori '+k.nama+'? Frame-nya tetap ada.')){if(await admin.katHapus(id))ulang()}}};
-const muatGbr=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
-$('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let n=0;toast('Lagi import '+fs.length+' file…');
- for(const file of fs){try{let p;
-  if(/json/.test(file.type)||file.name.endsWith('.json')){const j=JSON.parse(await file.text());const l=Array.isArray(j)?j:[j];for(const x of l){if(!x.bg||!x.slots?.length||!x.w||!x.h)continue;const {id,dibuat,diubah,dipakai,urutan,aktif,...r}=x;if(await admin.frameSimpan({...r,kategori:[]}))n++}continue}
-  const img=await muatGbr(file),k=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const dt=deteksiSlot(c),atas=!dt,slots=dt?dt.slots:nomorFoto(slotBawaan(c.width,c.height,3),c.height);
-  const bg=await upload(await new Promise(r=>c.toBlob(r,'image/png')),'frame-admin');
-  p={nama:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Frame',jenis:[tebakJenis(c.width,c.height,slots)],kategori:[],ukuran:'4R',orientasi:c.width>c.height?'lanskap':'potret',w:c.width,h:c.height,bg,atas,slots,event:false};
-  if(await admin.frameSimpan(p))n++}catch(err){console.warn(err)}}
- toast(n?n+' frame diimport. Cek slot-nya lewat Edit ya':'Import gagal');frames()};
+async function importFrameFile(file) {
+ if (/json/.test(file.type) || /\.json$/i.test(file.name)) {
+  const data = JSON.parse(await file.text());
+  const entries = Array.isArray(data) ? data : [data];
+  if (!entries.length) throw new Error('File JSON kosong');
+  let added = 0;
+  const failures = [];
+  for (const [index, entry] of entries.entries()) {
+   try {
+    if (!entry?.bg || !entry.slots?.length || !entry.w || !entry.h) throw new Error('Data frame belum lengkap');
+    const { id, dibuat, diubah, dipakai, urutan, aktif, ...frame } = entry;
+    if (!await admin.frameSimpan({ ...frame, kategori: [] })) throw new Error('Frame gagal disimpan');
+    added++;
+   } catch {
+    failures.push(`${file.name} (frame ${index + 1})`);
+   }
+  }
+  return { added, failures };
+ }
+ const url = URL.createObjectURL(file);
+ try {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  const detected = deteksiSlot(canvas);
+  const slots = detected?.slots || nomorFoto(slotBawaan(canvas.width, canvas.height, 3), canvas.height);
+  const bg = await upload(await canvasBlob(canvas, 'image/png'), 'frame-admin');
+  const frame = {
+   nama: file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Frame',
+   jenis: [tebakJenis(canvas.width, canvas.height, slots)], kategori: [], ukuran: '4R',
+   orientasi: canvas.width > canvas.height ? 'lanskap' : 'potret',
+   w: canvas.width, h: canvas.height, bg, atas: !detected, slots, event: false,
+  };
+  if (!await admin.frameSimpan(frame)) throw new Error('Frame gagal disimpan');
+  return { added: 1 };
+ } finally { URL.revokeObjectURL(url); }
+}
+$('#fImpPick').onclick = () => $('#fImp').click();
+$('#fImp').onchange = async event => {
+ const files = [...event.target.files];
+ event.target.value = '';
+ const button = $('#fImpPick'), status = $('#fImportStatus');
+ if (!files.length || button.disabled) return;
+ button.disabled = true;
+ try {
+  const result = await uploadBatch(files, status, importFrameFile);
+  showBatchResult(status, result, 'frame', 'Periksa slot fotonya lewat Edit.');
+  if (result.added) await frames();
+ } catch { toast('Daftar frame gagal dimuat. Buka ulang menu Frame.'); }
+ finally { button.disabled = false; }
+};
 const DEMO=[['kamu-1','Kamu','kiri atas'],['doi-1','Doi','kanan atas'],['kamu-2','Kamu','kiri bawah'],['doi-2','Doi','kanan bawah']];
 const defC=i=>'/assets/demo/'+DEMO[i][0]+'.jpg';
 let CX=null,cxUbah=false,cxN=0;

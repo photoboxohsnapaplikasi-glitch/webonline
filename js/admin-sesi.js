@@ -3,6 +3,7 @@ import { $, $$, toast, esc, confirmBox, modal } from './common.js';
 import { upload } from './awan.js';
 import { BAWAAN, fBawaan } from './sesi.js';
 import { ic } from './ikon.js';
+import { uploadBatch, showBatchResult } from './admin-bulk.js';
 
 const salin = (o) => JSON.parse(JSON.stringify(o));
 const MENU = {
@@ -14,6 +15,7 @@ const MENU = {
 };
 const KUNCI = { timer: ['timerAktif', 'menit', 'hitung', 'hitungAwal', 'batas', 'kuotaStandar', 'kuotaPremium'], latar: ['latar'], warna: ['warna'], efek: ['efek'], stiker: ['stiker'] };
 let ctx, D = {}, ubah = {};
+let backgroundBatchRunning = false;
 const tandai = (g) => { ubah[g] = true; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) { b.classList.add('pri'); b.innerHTML = ic('check') + ' Simpan perubahan'; } };
 const bersih = (g) => { ubah[g] = false; const b = $(`[data-p="sesi-${g}"] [data-sx=simpan]`); if (b) b.innerHTML = ic('check') + ' Simpan'; };
 
@@ -22,6 +24,7 @@ function buatSeksi() {
   for (const [p, [j, k, g]] of Object.entries(MENU).reverse()) {
     host.insertAdjacentHTML('afterend', `<section data-p="${p}" class="hide"><div class="top"><div><h2>${j}</h2><p class="mute small" style="margin:0">${k}</p></div><div class="row"><button class="btn sm" data-sx="reset">${ic('undo')} Pakai bawaan</button><button class="btn sm pri" data-sx="simpan">${ic('check')} Simpan</button></div></div><div id="sx-${g}"></div></section>`);
     const sec = $(`[data-p="${p}"]`);
+    if (g === 'latar') $('#sx-latar', sec).insertAdjacentHTML('beforebegin', '<div class="small mute" id="lxStatus" role="status"></div>');
     $('[data-sx=simpan]', sec).onclick = () => simpanG(g);
     $('[data-sx=reset]', sec).onclick = async () => { if (!(await confirmBox('Pakai pengaturan bawaan?', 'Isi ' + j + ' balik ke bawaan web. Belum tersimpan sampai kamu klik Simpan.', 'Pakai bawaan'))) return; for (const x of KUNCI[g]) D[x] = salin(BAWAAN[x]); tandai(g); gambar(g); };
   }
@@ -72,13 +75,37 @@ function thumbLatar(b) {
   return `<canvas data-bd="${esc(b.id)}" width="160" height="120"></canvas>`;
 }
 function gLatar(box) {
-  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><label class="btn sm pri" style="cursor:pointer">${ic('upload')} Upload background<input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></label></div><div class="sxl" id="lxL"></div></div>`;
+  box.innerHTML = `<div class="pnl"><div class="row between" style="margin-bottom:12px"><span class="small mute">${D.latar.length} background · urutan di sini = urutan di kamera</span><button type="button" class="btn sm pri" id="lxPick" ${backgroundBatchRunning ? 'disabled' : ''}>${ic('upload')} Tambah bulk background</button><input type="file" id="lxU" accept="image/png,image/jpeg,image/webp" multiple hidden></div><div class="sxl" id="lxL"></div></div>`;
   $('#lxL').innerHTML = D.latar.map((b, i) => `<div class="sxr ${b.off ? 'off' : ''}" data-i="${i}"><div class="sxt">${thumbLatar(b)}</div><input class="inp" value="${esc(b.name)}" maxlength="30" data-a="nm" aria-label="Nama background">
 <span class="tag ${b.url ? 's-lunas' : 's-diambil'}">${b.url ? 'Upload' : 'Bawaan'}</span>
 <label class="chk sm"><input type="checkbox" data-a="on" ${b.off ? '' : 'checked'} ${b.id === 'none' ? 'disabled' : ''}> Tampil</label>
 <div class="row">${tombol('up', 'up', 'Naikkan')}${tombol('dn', 'down', 'Turunkan')}${b.url ? `<label class="btn sm ico-only" title="Ganti gambar" aria-label="Ganti gambar" style="cursor:pointer">${ic('image')}<input type="file" data-a="gt" accept="image/png,image/jpeg,image/webp" hidden></label>` : ''}${b.id === 'none' ? '' : tombol('rm', 'trash', 'Hapus', 'red')}</div></div>`).join('');
   $$('#lxL canvas[data-bd]').forEach((c) => { const g = c.getContext('2d'); g.save(); g.scale(160 / 960, 120 / 720); try { fBawaan(c.dataset.bd)(g, 960, 720); } catch { } g.restore(); });
-  $('#lxU').onchange = async (e) => { const fs = [...e.target.files]; if (!fs.length) return; toast('Mengunggah…'); try { for (const f of fs) D.latar.push({ id: id('u'), name: f.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url: await upload(await kecilkan(f, 1920), 'sesi') }); tandai('latar'); gLatar(box); toast('Background ditambahkan. Klik Simpan'); } catch { toast('Upload gagal'); } };
+  $('#lxPick').onclick = () => $('#lxU').click();
+  $('#lxU').onchange = async event => {
+    const files = [...event.target.files];
+    event.target.value = '';
+    if (!files.length || backgroundBatchRunning) return;
+    backgroundBatchRunning = true;
+    $('#lxPick').disabled = true;
+    const section = box.closest('section');
+    const controls = $$('[data-sx]', section);
+    controls.forEach(button => { button.disabled = true; });
+    const status = $('#lxStatus', section);
+    try {
+      const result = await uploadBatch(files, status, async file => {
+        const url = await upload(await kecilkan(file, 1920), 'sesi');
+        D.latar.push({ id: id('u'), name: file.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Background', url });
+        tandai('latar');
+        return { added: 1 };
+      });
+      showBatchResult(status, result, 'background', 'Klik Simpan perubahan untuk menayangkannya.');
+    } finally {
+      backgroundBatchRunning = false;
+      controls.forEach(button => { button.disabled = false; });
+      gLatar(box);
+    }
+  };
   baris($('#lxL'), D.latar, 'latar', () => gLatar(box), async (b, a, el) => {
     if (a === 'gt') { const f = el.files[0]; if (!f) return; try { b.url = await upload(await kecilkan(f, 1920), 'sesi'); tandai('latar'); gLatar(box); } catch { toast('Upload gagal'); } }
   });
@@ -94,10 +121,16 @@ function baris(list, arr, g, ulang, lain) {
     else if (lain) lain(arr[i], a, b); };
 }
 async function kecilkan(file, maks) {
-  const bm = await createImageBitmap(file); const k = Math.min(1, maks / Math.max(bm.width, bm.height));
-  if (k === 1 && file.size < 2.5e6) return file;
-  const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-  const png = file.type === 'image/png'; return new Promise((r) => c.toBlob(r, png ? 'image/png' : 'image/jpeg', .92));
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  try {
+    const scale = Math.min(1, maks / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 2.5e6) return file;
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } finally { bitmap.close(); }
+  return new Promise(resolve => canvas.toBlob(resolve, file.type === 'image/png' ? 'image/png' : 'image/jpeg', .92));
 }
 
 /* ---------- Warna ---------- */
