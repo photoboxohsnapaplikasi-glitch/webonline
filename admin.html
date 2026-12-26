@@ -72,19 +72,32 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 .cxrot canvas{display:block;width:100%;height:auto;max-height:145px;object-fit:contain;margin:8px auto;border-radius:7px}
 @media(max-width:540px){.cxrot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.traffic-chart{--visitors:#9b2861;--sessions:#287471}
-.traffic-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}
-.traffic-legend span{display:inline-flex;align-items:center;gap:6px}
-.traffic-legend i{width:11px;height:11px;border-radius:3px;background:var(--series)}
-.traffic-plot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
-.traffic-axis{height:180px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}
-.traffic-scroll{overflow-x:auto}
-.traffic-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(40px,1fr)}
-.traffic-day{display:grid;grid-template-rows:180px auto;gap:5px;border:0;padding:0 2px 5px;background:none;color:inherit;cursor:pointer;font:inherit}
-.traffic-day:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.traffic-pair{display:flex;align-items:flex-end;justify-content:center;gap:3px;background:repeating-linear-gradient(to top,var(--bd) 0 1px,transparent 1px 25%)}
-.traffic-pair i{width:min(14px,40%);height:var(--height);background:var(--series);border-radius:4px 4px 0 0}
-.traffic-day[aria-pressed=true]{background:var(--soft)}
+.traffic-chart{--visitors:var(--acc);--sessions:#187068;--plot-height:clamp(160px,26vw,244px);min-width:0}
+.traffic-chart h3{margin:0 0 12px}
+.traffic-selection{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;margin:0 0 18px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
+.traffic-selection time{font-weight:800}
+.traffic-selection span{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:.8rem}
+.traffic-selection b{color:var(--ink);font-size:.95rem}
+.traffic-selection i{width:9px;height:9px;border-radius:3px;background:var(--series);flex:none}
+.traffic-plot{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:9px}
+.traffic-axis{height:var(--plot-height);position:relative;text-align:right;font-size:.72rem;font-variant-numeric:tabular-nums}
+.traffic-axis .traffic-scale-width{visibility:hidden}
+.traffic-axis .traffic-scale-label{position:absolute;top:var(--tick);right:0;transform:translateY(-50%);line-height:1}
+.traffic-scroll{overflow-x:auto;padding-top:6px;margin-top:-6px}
+.traffic-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr)}
+.traffic-day{display:grid;grid-template-rows:var(--plot-height) minmax(26px,auto);gap:4px;border:0;padding:0;background:none;color:var(--mute);cursor:pointer;font:inherit}
+.traffic-day:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+.traffic-pair{display:flex;align-items:flex-end;justify-content:center;gap:4px;border-top:1px solid var(--bd);box-shadow:inset 0 -1px var(--bd);background:repeating-linear-gradient(to bottom,transparent 0 calc(25% - 1px),var(--bd) calc(25% - 1px) 25%)}
+.traffic-pair i{width:clamp(9px,24%,22px);height:var(--height);background:var(--series);border-radius:4px 4px 0 0}
+.traffic-tick{justify-self:center;align-self:center;padding:2px 4px;border-radius:6px;font-size:.69rem;line-height:1.2;white-space:nowrap}
+.traffic-day:is(:hover,[aria-pressed=true]) .traffic-pair{background-color:var(--soft)}
+.traffic-day[aria-pressed=true] .traffic-tick{background:var(--soft);color:var(--ink);font-weight:800}
+#trafficDayDetail:empty{display:none}
+@media(max-width:540px){
+ .traffic-chart{padding:14px}
+ .traffic-selection{gap:6px 12px}
+ .traffic-selection time{flex-basis:100%}
+}
 </style></head><body>
 <div class="gate" role="main">
 <section class="card col" id="adminLoad" role="region" aria-label="Status backend"><p role="status" id="adminLoadText">Memuat backend…</p><button type="button" class="btn hide" id="adminRetry">Coba lagi</button></section>
@@ -117,7 +130,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <section data-p="trafik" class="hide"><div class="top"><h2>Trafik web</h2><div class="row"><select class="inp" id="trafficPeriod" aria-label="Periode trafik"></select><button class="btn sm" id="trafficRefresh">Muat ulang</button></div></div>
 <p class="small mute" id="trafficStatus" role="status"></p><div class="stats" id="trafficStats"></div>
 <div class="pnl traffic-chart"><h3>Pengunjung dan sesi foto selesai</h3>
-<div id="trafficChart"></div><p class="small mute" id="trafficDayDetail" aria-live="polite"></p></div>
+<div id="trafficDayDetail" class="traffic-selection" aria-live="polite"></div><div id="trafficChart"></div></div>
 <div class="pnl"><h3>Kunjungan harian</h3><div class="tw"><table><thead><tr><th>Tanggal (WIB)</th><th>Tampilan halaman</th><th>Pengunjung</th><th>Sesi foto selesai</th></tr></thead><tbody id="trafficDaily"></tbody></table></div></div>
 <div class="pnl"><h3>Halaman terpopuler</h3><div class="tw"><table><thead><tr><th>Halaman</th><th>Tampilan</th></tr></thead><tbody id="trafficPages"></tbody></table></div></div></section>
 
@@ -273,22 +286,39 @@ function renderTrafficChart(days, series) {
     return;
   }
   const peak = Math.max(...days.flatMap(day => series.map(item => day[item.key])));
-  const step = Math.max(1, Math.ceil(peak / 4));
+  const target = peak / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, target)));
+  const step = Math.ceil(magnitude * [1, 2, 2.5, 5, 10].find(value => value * magnitude >= target));
   const max = step * 4;
-  chart.innerHTML = `<div class="traffic-legend small">${series.map(item => `<span><i style="--series:var(${item.color})" aria-hidden="true"></i>${item.label}</span>`).join('')}</div>
-    <div class="traffic-plot"><div class="traffic-axis small mute" aria-hidden="true">${[4,3,2,1,0].map(n => `<span>${trafficNumber.format(n * step)}</span>`).join('')}</div>
-    <div class="traffic-scroll"><div class="traffic-days">${days.map(day => {
-      const date = trafficDate.format(new Date(day.date + 'T00:00:00+07:00'));
+  const ticks = [4, 3, 2, 1, 0];
+  const dates = days.map(day => trafficDate.format(new Date(day.date + 'T00:00:00+07:00')));
+  chart.innerHTML = `<div class="traffic-plot">
+    <div class="traffic-axis mute" aria-hidden="true"><span class="traffic-scale-width">${trafficNumber.format(max)}</span>${ticks.map(n =>
+      `<span class="traffic-scale-label" style="--tick:${(4 - n) * 25}%">${trafficNumber.format(n * step)}</span>`).join('')}</div>
+    <div class="traffic-scroll"><div class="traffic-days">${days.map((day, index) => {
+      const date = dates[index];
       const label = `${date} · ${series.map(item => `${item.label}: ${trafficNumber.format(day[item.key])}`).join(' · ')}`;
-      return `<button type="button" class="traffic-day" aria-label="${esc(label)}" aria-pressed="false"><span class="traffic-pair" aria-hidden="true">${series.map(item => `<i style="--height:${day[item.key] / max * 100}%;--series:var(${item.color})"></i>`).join('')}</span><span class="small" aria-hidden="true">${esc(date)}</span></button>`;
+      return `<button type="button" class="traffic-day" aria-label="${esc(label)}" aria-pressed="false"><span class="traffic-pair" aria-hidden="true">${series.map(item => `<i style="--height:${day[item.key] / max * 100}%;--series:var(${item.color})"></i>`).join('')}</span><span class="traffic-tick" aria-hidden="true">${esc(date)}</span></button>`;
     }).join('')}</div></div></div>`;
-  function selectDay(button) {
+  const buttons = [...chart.querySelectorAll('.traffic-day')];
+  function selectDay(index) {
     chart.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-pressed', 'true');
-    detail.textContent = button.getAttribute('aria-label');
+    buttons[index].setAttribute('aria-pressed', 'true');
+    detail.innerHTML = `<time datetime="${esc(days[index].date)}">${esc(dates[index])}</time>` +
+      series.map(item => `<span><i style="--series:var(${item.color})" aria-hidden="true"></i>${item.label} <b>${trafficNumber.format(days[index][item.key])}</b></span>`).join('');
   }
-  for (const button of chart.querySelectorAll('.traffic-day')) button.onclick = () => selectDay(button);
-  selectDay(chart.querySelector('.traffic-day:last-child'));
+  buttons.forEach((button, index) => {
+    button.onclick = () => selectDay(index);
+    button.onkeydown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const next = buttons[index + (event.key === 'ArrowLeft' ? -1 : 1)];
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      next.click();
+    };
+  });
+  selectDay(buttons.length - 1);
   const scroll = chart.querySelector('.traffic-scroll');
   scroll.scrollLeft = scroll.scrollWidth;
 }
