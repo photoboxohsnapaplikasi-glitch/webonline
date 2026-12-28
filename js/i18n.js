@@ -16,9 +16,11 @@
     return;
   }
   try { localStorage.setItem(KEY, 'en'); } catch (e) {}
+  var translated = document.documentElement.lang === 'en';
   document.documentElement.lang = 'en';
-  if (P === '/en') document.write('<base href="/en/">');
-  document.write('<style id="i18nW">body{visibility:hidden}</style><script src="/js/en.js"><\/script>');
+  if (P === '/en' && !document.querySelector('base')) document.write('<base href="/en/">');
+  if (!translated) document.write('<style id="i18nW">body{visibility:hidden}</style>');
+  if (!window.LDP_EN) document.write('<script src="/js/en.js"><\/script>');
 
   var D = null, PAT = [], C = new Map();
   var norm = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
@@ -134,6 +136,12 @@
     for (var c = n.firstChild; c; c = c.nextSibling) {
       if (c.nodeType === 3) teks(c); else if (c.nodeType === 1) rek(c);
     }
+  }
+  // The build translates a complete document once. Only the browser needs observers.
+  if (window.__LDP_STATIC_BUILD__) {
+    seo();
+    jalan(document.documentElement);
+    return;
   }
   var antre = new Set(), jadwal = false;
   function proses() {
