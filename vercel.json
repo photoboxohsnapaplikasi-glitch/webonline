@@ -46,6 +46,8 @@
     }
   ],
   "redirects": [
+    {"source":"/(karya|karya-kota|kaset|radio|rakit-bareng|surat)","destination":"/","permanent":true},
+    {"source":"/en/(karya|karya-kota|kaset|radio|rakit-bareng|surat)","destination":"/en","permanent":true},
     {
       "source": "/en/admin",
       "destination": "/admin",
