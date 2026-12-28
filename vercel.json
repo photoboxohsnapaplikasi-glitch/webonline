@@ -95,12 +95,14 @@
   ],
   "rewrites": [
     {
-      "source": "/en",
-      "destination": "/"
+      "source": "/en/:dir(js|css|assets)/:path*",
+      "destination": "/:dir/:path*"
     },
     {
-      "source": "/en/:path*",
-      "destination": "/:path*"
+      "source": "/en/:page(ambil|bayar|cetak|frame-builder|kamera|profil|404)",
+      "destination": "/:page"
     }
-  ]
+  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
 }

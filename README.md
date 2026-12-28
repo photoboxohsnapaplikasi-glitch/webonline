@@ -1,7 +1,7 @@
 # Long Distance Photobox
 
 Bilik foto online: sendiri, berdua jarak jauh, atau rame-rame (3–4 orang), plus Pojok Seru
-(Kota Mini 3D, Susun Bareng, Pesan Suara, Surat, Radio). Situs statis, tanpa proses build.
+(Kota Mini 3D, Susun Bareng, Pesan Suara, Surat, Radio). Situs statis. Halaman Indonesia menjadi sumber untuk versi Inggris saat build.
 
 ## Menjalankan di komputer
 ```
@@ -12,7 +12,15 @@ Buka http://localhost:8080. Kamera hanya aktif di `localhost` atau `https`.
 ## Memasang online (GitHub + Vercel)
 1. Buat repositori baru di GitHub, unggah seluruh isi folder ini (Add file > Upload files).
 2. Di vercel.com: Add New > Project > pilih repositori > Framework Preset **Other** > Deploy.
-3. Selesai. Tidak ada perintah build maupun variabel lingkungan.
+3. Gunakan setelan di `vercel.json`. Vercel menjalankan `npm run build` dan menyajikan folder `dist`. Hapus pengaturan proyek yang menimpa perintah build atau direktori keluaran jika ada.
+
+## Halaman yang diindeks
+
+Jalankan `npm ci` dan `npm test` dengan Node 24 untuk membangun situs dan memeriksa hasil. Untuk pratinjau lokal dengan URL bersih, arahkan server ke `dist/` dan gunakan aturan di `vercel.json`. Server Python di atas hanya untuk membuka berkas sumber.
+
+- Ubah konten Indonesia di HTML sumber dan padanan Inggris di `js/en.js`. Gunakan jalur relatif antarhalaman agar tautan di /en tetap menuju halaman Inggris. Modul `js/i18n.js` juga menerjemahkan isi dinamis setelah dimuat.
+- Tambahkan kedua URL ke `sitemap.xml` hanya untuk halaman publik yang boleh diindeks. Sertakan canonical mandiri dan tautan bahasa timbal balik. Periksa tampilan kedua bahasa dengan JavaScript dinonaktifkan dan diaktifkan.
+- Sebelum rilis, uji /en, /en/photobooth-online, /en/paket, perpindahan bahasa dan alur kamera di pratinjau Vercel. Setelah rilis, periksa /photobooth-online dan /paket di Search Console. Kirim ulang sitemap bila Google belum membaca pembaruannya.
 
 ## Supabase
 Dipakai untuk bilik bareng (Realtime), link surat/kaset/rakit, radio, sorotan, dan masukan.
