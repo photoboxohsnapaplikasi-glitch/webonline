@@ -137,7 +137,7 @@ export const gallery = {
 };
 
 /* ---------- kerangka halaman ---------- */
-const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['paket', 'Paket'], ['karya', 'Pojok Seru'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
+const NAV = [['bilik', 'Foto'], ['gaya', 'Frame'], ['paket', 'Paket'], ['cerita', 'Tips'], ['hubungi', 'Kontak']];
 const LOGO = '<a class="logo" href="./"><span>Long Distance <i>Photobox</i></span><small>by Oh Snap</small></a>';
 function langHTML() {
   const L = window.LDP, en = L?.lang === 'en';
