@@ -1,0 +1,88 @@
+name: Terapkan skema trafik LDP
+
+on:
+  push:
+    branches:
+      - codex/jalankan-sql-trafik
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skema-trafik-ldp
+  cancel-in-progress: false
+
+jobs:
+  apply-traffic-schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ambil berkas SQL dari commit ini
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Terapkan skema ke Supabase LDP
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          from urllib.parse import parse_qs, unquote, urlsplit
+
+          project = "phbvqsxoktrrgkuwnopy"
+          uri = os.environ.pop("SUPABASE_DB_URL", "")
+          if not uri:
+              raise SystemExit("::error::Secret SUPABASE_DB_URL belum tersedia pada repository ini.")
+
+          try:
+              parsed = urlsplit(uri)
+              host = parsed.hostname or ""
+              user = unquote(parsed.username or "")
+              password = unquote(parsed.password or "")
+              port = parsed.port or 5432
+              dbname = unquote(parsed.path.lstrip("/"))
+              sslmode = parse_qs(parsed.query).get("sslmode", ["require"])[0]
+          except ValueError:
+              raise SystemExit("::error::Format connection string Supabase tidak valid.") from None
+
+          direct = host == f"db.{project}.supabase.co" and user == "postgres"
+          pooler = re.fullmatch(r"aws-\d+-[a-z0-9-]+\.pooler\.supabase\.com", host)
+          session = pooler and user == f"postgres.{project}"
+          if (parsed.scheme not in ("postgres", "postgresql") or not (direct or session)
+                  or port != 5432 or dbname != "postgres" or not password
+                  or sslmode not in ("require", "verify-ca", "verify-full")):
+              raise SystemExit("::error::Gunakan URI Direct atau Session pooler untuk proyek Supabase LDP, port 5432 dan TLS.")
+
+          os.environ.update(PGHOST=host, PGPORT=str(port), PGUSER=user, PGPASSWORD=password,
+                            PGDATABASE=dbname, PGSSLMODE=sslmode, PGCONNECT_TIMEOUT="15")
+          if sslmode in ("verify-ca", "verify-full"):
+              os.environ["PGSSLROOTCERT"] = "/etc/ssl/certs/ca-certificates.crt"
+
+          preflight = """DO $$
+          BEGIN
+            IF to_regprocedure('public.kb_admin_ok(text)') IS NULL THEN
+              RAISE EXCEPTION 'Fungsi admin LDP belum ada di basis data ini';
+            END IF;
+          END $$;"""
+          verify = """DO $$
+          BEGIN
+            IF to_regclass('public.kb_traffic') IS NULL
+               OR NOT has_function_privilege('anon', 'public.kb_traffic_view(uuid,text)', 'EXECUTE')
+               OR NOT has_function_privilege('anon', 'public.kb_admin_trafik(text,timestamptz,timestamptz)', 'EXECUTE')
+               OR has_table_privilege('anon', 'public.kb_traffic', 'SELECT') THEN
+              RAISE EXCEPTION 'Pemeriksaan skema trafik gagal';
+            END IF;
+          END $$;
+          NOTIFY pgrst, 'reload schema';"""
+          result = subprocess.run([
+              "psql", "-X", "--no-password", "--single-transaction",
+              "-v", "ON_ERROR_STOP=1",
+              "-c", "SET LOCAL lock_timeout = '10s'; SET LOCAL statement_timeout = '60s';",
+              "-c", preflight, "-f", "supabase/skema-trafik.sql", "-c", verify,
+          ])
+          raise SystemExit(result.returncode)
+          PY
