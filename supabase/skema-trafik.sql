@@ -34,6 +34,13 @@ begin
     select (created_at at time zone 'Asia/Jakarta')::date as "day",
            count(*) as views, count(distinct visitor) as visitors
     from visits group by 1
+  ), hourly as (
+    select extract(hour from created_at at time zone 'Asia/Jakarta')::int as hour,
+           count(*) as views, count(distinct visitor) as visitors
+    from visits
+    where (p_dari at time zone 'Asia/Jakarta')::date =
+          ((p_sampai - interval '1 microsecond') at time zone 'Asia/Jakarta')::date
+    group by 1
   ), pages as (
     select path, count(*) as views from visits group by path order by views desc, path limit 30
   )
@@ -41,6 +48,7 @@ begin
     'views', (select count(*) from visits),
     'visitors', (select count(distinct visitor) from visits),
     'daily', coalesce((select jsonb_agg(to_jsonb(daily) order by daily."day") from daily), '[]'::jsonb),
+    'hourly', coalesce((select jsonb_agg(to_jsonb(hourly) order by hour) from hourly), '[]'::jsonb),
     'pages', coalesce((select jsonb_agg(to_jsonb(pages) order by views desc, path) from pages), '[]'::jsonb)
   ) into result;
   return result;

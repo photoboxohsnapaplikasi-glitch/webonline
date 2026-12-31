@@ -73,8 +73,9 @@ Uji perhitungan dan permintaan DOKU tanpa transaksi asli dengan `node --test tes
 
 ## Trafik web
 
-Jalankan `supabase/skema-trafik.sql` sekali di SQL Editor proyek Supabase situs.
-Menu admin **Trafik web** menampilkan kunjungan, perkiraan pengunjung berdasarkan
-ID acak browser, dan halaman terpopuler. Data baru terkumpul setelah SQL aktif,
-dan rentang tanggal memakai Asia/Jakarta. Pencatatan tidak menyimpan query URL.
+Jalankan versi terbaru `supabase/skema-trafik.sql` di SQL Editor proyek Supabase LDP. Bila skema lama sudah aktif, jalankan ulang file untuk menambah ringkasan per jam tanpa menghapus riwayat.
+
+Masuk ke backend LDP dan buka **Trafik web**. Pilih **Hari ini** untuk melihat tampilan halaman dan perkiraan jumlah browser per jam dengan pembaruan setiap menit selama tab terlihat. Rentang tanggal memakai WIB. Satu browser bisa tercatat di beberapa jam, sehingga jumlah pengunjung harian dihitung terpisah.
+
+Data mulai terkumpul sejak pencatat kunjungan terpasang dan SQL aktif. Untuk memeriksa pencatatan, kunjungi LDP dari browser yang tidak sedang masuk admin, lalu klik **Muat ulang**. Pencatat memakai ID acak yang disimpan di browser dan hanya mengirim jalur halaman, tanpa query URL.
 Harga akses frame custom dan cetak booth ada di menu **Paket & addon**.
