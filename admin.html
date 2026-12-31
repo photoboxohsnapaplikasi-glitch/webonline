@@ -83,7 +83,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 @media(max-width:540px){.cxrot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .traffic-chart{
- --visitors:var(--acc);--sessions:#176a63;
+ --views:#385dc1;--visitors:var(--acc);--sessions:#176a63;
  --plot-height:clamp(156px,24vw,225px);
  --chart-grid:color-mix(in srgb,var(--mute) 17%,transparent);
  min-width:0;padding:clamp(12px,2vw,22px)
@@ -95,7 +95,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 .traffic-legend button[aria-pressed=true]{background:color-mix(in srgb,var(--series) 8%,var(--card));border-color:color-mix(in srgb,var(--series) 45%,var(--card))}
 .traffic-legend button[aria-pressed=false] .traffic-marker{opacity:.4}
 .traffic-marker{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--series);flex:none}
-.traffic-selection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:14px 0 0;padding:10px 14px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
+.traffic-selection{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px 14px;margin:14px 0 0;padding:10px 14px;background:var(--soft);border-radius:12px;font-variant-numeric:tabular-nums}
 .traffic-selection time{grid-column:1/-1;font-weight:800;margin-bottom:5px}
 .traffic-selection span{display:flex;align-items:start;flex-wrap:wrap;gap:3px 6px;color:var(--mute);font-size:.78rem}
 .traffic-selection b{flex-basis:100%;padding-left:16px;color:var(--ink);font-size:1.1rem;line-height:1.2}
@@ -155,7 +155,7 @@ td,th{padding:11px 10px}th{font-size:.7rem;font-weight:700}
 <section data-p="trafik" class="hide"><div class="top"><h2>Trafik web</h2><div class="row"><select class="inp" id="trafficPeriod" aria-label="Periode trafik"></select><button class="btn sm" id="trafficRefresh">Muat ulang</button></div></div>
 <p class="small mute" id="trafficStatus" role="status"></p><div class="stats" id="trafficStats"></div>
 <div class="pnl traffic-chart">
-<div class="traffic-chart-head"><h3>Pengunjung dan sesi foto selesai</h3><div class="traffic-legend" id="trafficLegend" role="group" aria-label="Seri pada grafik"></div></div>
+<div class="traffic-chart-head"><h3 id="trafficChartTitle">Trafik harian</h3><div class="traffic-legend" id="trafficLegend" role="group" aria-label="Seri pada grafik"></div></div>
 <div id="trafficChart"></div><div id="trafficDayDetail" class="traffic-selection" aria-live="polite"></div></div>
 <div class="pnl"><h3>Kunjungan harian</h3><div class="tw"><table><thead><tr><th>Tanggal (WIB)</th><th>Tampilan halaman</th><th>Pengunjung</th><th>Sesi foto selesai</th></tr></thead><tbody id="trafficDaily"></tbody></table></div></div>
 <div class="pnl"><h3>Halaman terpopuler</h3><div class="tw"><table><thead><tr><th>Halaman</th><th>Tampilan</th></tr></thead><tbody id="trafficPages"></tbody></table></div></div></section>
@@ -299,7 +299,7 @@ function loadPrices() {
   ringkasPaketJasa();
 }
 $('#trafficPeriod').innerHTML = PER.map(([value,label]) => `<option value="${value}">${label}</option>`).join('');
-$('#trafficPeriod').value = 'minggu';
+$('#trafficPeriod').value = 'hari';
 function trafficRange(period) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -315,15 +315,19 @@ function trafficRange(period) {
   return [start.toISOString(), end.toISOString()];
 }
 const trafficDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' });
+const trafficHour = new Intl.DateTimeFormat('id-ID', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Jakarta',
+});
 const trafficNumber = new Intl.NumberFormat('id-ID');
 const trafficSeries = [
+  { key: 'views', label: 'Tampilan halaman', color: '--views' },
   { key: 'visitors', label: 'Pengunjung', color: '--visitors' },
   { key: 'sessions', label: 'Sesi foto selesai', color: '--sessions' },
 ];
 
 const hiddenTrafficSeries = new Set();
 
-function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrollLeft = null) {
+function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrollLeft = null, hourly = false) {
   const chart = $('#trafficChart'), detail = $('#trafficDayDetail'), legend = $('#trafficLegend');
   detail.textContent = '';
   legend.replaceChildren();
@@ -345,7 +349,7 @@ function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrol
       if (visibleSeries.length === 1) return;
       hiddenTrafficSeries.add(key);
     }
-    renderTrafficChart(days, series, selectedIndex, chart.querySelector('.traffic-scroll').scrollLeft);
+    renderTrafficChart(days, series, selectedIndex, chart.querySelector('.traffic-scroll').scrollLeft, hourly);
     legend.querySelector(`[data-series="${key}"]`)?.focus({ preventScroll: true });
   };
 
@@ -355,7 +359,9 @@ function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrol
   const step = Math.ceil(magnitude * [1, 2, 2.5, 5, 10].find(value => value * magnitude >= target));
   const max = step * 4;
   const ticks = [4, 3, 2, 1, 0];
-  const dates = days.map(day => trafficDate.format(new Date(day.date + 'T00:00:00+07:00')));
+  const dates = days.map(day => hourly
+    ? trafficHour.format(new Date(day.date))
+    : trafficDate.format(new Date(day.date + 'T00:00:00+07:00')));
   chart.innerHTML = `<div class="traffic-plot">
     <div class="traffic-axis mute" aria-hidden="true"><span class="traffic-scale-width">${trafficNumber.format(max)}</span>${ticks.map(n =>
       `<span class="traffic-scale-label" style="--tick:${(4 - n) * 25}%">${trafficNumber.format(n * step)}</span>`).join('')}</div>
@@ -388,13 +394,16 @@ function renderTrafficChart(days, series, selectedIndex = days.length - 1, scrol
   scroll.scrollLeft = scrollLeft ?? scroll.scrollWidth;
 }
 
-let trafficRequest = 0;
-async function loadTraffic() {
+let trafficRequest = 0, trafficLoading = false, lastChartDate = null;
+async function loadTraffic({ automatic = false } = {}) {
   const request = ++trafficRequest;
-  const range = trafficRange($('#trafficPeriod').value);
-  $('#trafficStatus').textContent = 'Memuat trafik…';
+  const period = $('#trafficPeriod').value;
+  const range = trafficRange(period);
+  trafficLoading = true;
+  if (!automatic) $('#trafficStatus').textContent = 'Memuat trafik…';
   const [traffic, activity] = await Promise.allSettled([admin.trafik(...range), admin.statistik(...range)]);
   if (request !== trafficRequest) return;
+  trafficLoading = false;
 
   const data = traffic.status === 'fulfilled' ? traffic.value : null;
   const stats = activity.status === 'fulfilled' ? activity.value : null;
@@ -406,7 +415,36 @@ async function loadTraffic() {
     days.push({ date, views: Number(visits.get(date)?.views) || 0,
       visitors: Number(visits.get(date)?.visitors) || 0, sessions: Number(sessions.get(date)) || 0 });
   }
-  renderTrafficChart(days, trafficSeries.filter(item => item.key === 'visitors' ? data : stats));
+  const hourly = (period === 'hari' || period === 'kemarin') && Array.isArray(data?.hourly);
+  const series = trafficSeries.filter(item => item.key === 'sessions' ? stats && !hourly : data);
+  const currentDate = days[days.length - 1].date;
+  let points = days;
+  if (hourly) {
+    const rows = new Map(data.hourly.map(row => [row.hour, row]));
+    const start = Date.parse(range[0]), hour = 3600000;
+    const count = period === 'kemarin' ? 24 : Math.min(24, Math.floor((Date.now() - start) / hour) + 1);
+    points = Array.from({ length: count }, (_, index) => ({
+      date: new Date(start + index * hour).toISOString(),
+      views: Number(rows.get(index)?.views) || 0,
+      visitors: Number(rows.get(index)?.visitors) || 0,
+    }));
+  }
+  const oldChart = $('#trafficChart');
+  const selectedTime = $('#trafficDayDetail time')?.getAttribute('datetime');
+  const oldIndex = points.findIndex(point => point.date === selectedTime);
+  const preserve = automatic && currentDate === lastChartDate && oldIndex >= 0 && oldIndex < points.length - 1;
+  $('#trafficChartTitle').textContent = hourly ? 'Kunjungan per jam (WIB)' : 'Trafik harian';
+  const focused = document.activeElement;
+  const focusedPoint = [...oldChart.querySelectorAll('.traffic-day')].indexOf(focused);
+  const focusedSeries = focused?.getAttribute('data-series');
+  const scrollLeft = preserve ? oldChart.querySelector('.traffic-scroll').scrollLeft : null;
+  renderTrafficChart(points, series, preserve ? oldIndex : undefined, scrollLeft, hourly);
+  if (automatic && focusedPoint >= 0) oldChart.querySelectorAll('.traffic-day')[focusedPoint]?.focus({ preventScroll: true });
+  if (automatic && focusedSeries) {
+    [...$('#trafficLegend').querySelectorAll('[data-series]')].find(button => button.dataset.series === focusedSeries)
+      ?.focus({ preventScroll: true });
+  }
+  lastChartDate = currentDate;
   $('#trafficStats').innerHTML = (data ? st('Tampilan halaman', trafficNumber.format(data.views), 'selama periode terpilih') +
     st('Pengunjung', trafficNumber.format(data.visitors), 'perkiraan browser berbeda') : '') +
     (stats ? st('Sesi foto selesai', trafficNumber.format(stats.log?.sesi || 0), 'selama periode terpilih') : '');
@@ -415,11 +453,19 @@ async function loadTraffic() {
 
   const notes = ['Periode mengikuti waktu Jakarta.'];
   if (!data) notes.push('Data pengunjung belum dapat dimuat. Pastikan skema trafik sudah dijalankan di Supabase.');
+  else {
+    if (!hourly && (period === 'hari' || period === 'kemarin')) notes.push('Untuk melihat grafik per jam, jalankan versi terbaru skema trafik di Supabase.');
+    if (period === 'hari') notes.push(`Diperbarui ${trafficHour.format(new Date())} WIB · Otomatis setiap menit.`);
+  }
   if (!stats) notes.push('Data sesi foto belum dapat dimuat. Coba muat ulang.');
   $('#trafficStatus').textContent = notes.join(' ');
 }
 $('#trafficPeriod').onchange = loadTraffic;
 $('#trafficRefresh').onclick = loadTraffic;
+setInterval(() => {
+  const visible = document.visibilityState === 'visible' && $('[data-p="trafik"]').getClientRects().length > 0;
+  if (visible && !trafficLoading && $('#trafficPeriod').value === 'hari') loadTraffic({ automatic: true });
+}, 60000);
 
 async function muatData(per){const [a,b]=rentang(per);const [p,s]=await Promise.all([admin.pesanan(a,b),admin.statistik(a,b)]);return {p:p||[],s:s||{}}}
 const st=(t,v,i='',hl)=>`<div class="st${hl?' hl':''}"><span>${t}</span><b>${v}</b><i>${i}</i></div>`;
